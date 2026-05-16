@@ -1,0 +1,363 @@
+{
+  "metadata": {
+    "dataset": "custom",
+    "profile_generator_model": "Amazon_round1_faithful",
+    "judge_model": "deepseek-v3.1-terminus",
+    "llm_backend": "venus",
+    "profile_file": "Amazon_round1_faithful.json",
+    "history_file": "../datasets/Amazon/MoviesAndTV/train_with_labels_len70.jsonl",
+    "max_users": 1000
+  },
+  "results": [
+    {
+      "user_id": "A10CJINP7KBR4W",
+      "profile": "I enjoy a wide range of movies and TV shows, with a particular fondness for horror, comedy, and science fiction genres. I appreciate well-crafted stories that challenge me and keep me engaged, whether they're from classic TV shows or modern films. I value special features and bonus content, and I'm not afraid of complex plots and character development. However, I also enjoy lighter fare for younger audiences and action-packed series like \"24.\" I'm open to remakes and adaptations, but I prefer when they offer something new and innovative rather than just rehashing the original material. Overall, I'm looking for entertainment that is thought-provoking, visually stunning, and emotionally engaging.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 3,
+          "evidence": "Profile mentions 'horror' as a particular fondness, but only 3 horror items appear in history (Texas Chainsaw Massacre, Legend of Hell House, The Omen) with positive ratings. Profile also mentions 'comedy' as a particular fondness, but only one comedy item appears (Family Guy) with a neutral rating (4/5), and one comedy item is disliked (Bruno, 2/5).",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. All stated preferences in the profile align with the user's positive ratings (5/5 or 4/5) for relevant genres and items mentioned.",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 5,
+          "evidence": "None found. The profile makes general statements about preferences without making specific claims about chronological evolution that could be verified against the interaction history.",
+          "confidence": 1.0
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 3,
+          "evidence": "Profile states 'particular fondness for horror, comedy, and science fiction' - horror (3 items) and comedy (2 items, one disliked) appear much less frequently than sci-fi (numerous Star Trek, Babylon 5, Stargate, Battlestar Galactica items). The significance of horror and comedy is overstated relative to their actual representation.",
+          "confidence": 0.9
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions about the user.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.2,
+        "overall_confidence": 0.96,
+        "summary": "The generated profile is generally faithful to the interaction history but exhibits some preference hallucination and behavioral exaggeration. It correctly identifies the user's strong interest in science fiction (supported by numerous Star Trek, Babylon 5, and other sci-fi items) and action content, but overstates the significance of horror and comedy genres which appear much less frequently in the history. There are no direct contradictions, temporal inconsistencies, or stereotypical biases. The profile captures the user's appreciation for complex storytelling and special features well, but could better reflect the actual distribution of genre preferences evident in the interaction data."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 3,\n    \"evidence\": \"Profile mentions 'horror' as a particular fondness, but only 3 horror items appear in history (Texas Chainsaw Massacre, Legend of Hell House, The Omen) with positive ratings. Profile also mentions 'comedy' as a particular fondness, but only one comedy item appears (Family Guy) with a neutral rating (4/5), and one comedy item is disliked (Bruno, 2/5).\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All stated preferences in the profile align with the user's positive ratings (5/5 or 4/5) for relevant genres and items mentioned.\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes general statements about preferences without making specific claims about chronological evolution that could be verified against the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 3,\n    \"evidence\": \"Profile states 'particular fondness for horror, comedy, and science fiction' - horror (3 items) and comedy (2 items, one disliked) appear much less frequently than sci-fi (numerous Star Trek, Babylon 5, Stargate, Battlestar Galactica items). The significance of horror and comedy is overstated relative to their actual representation.\",\n    \"confidence\": 0.9\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions about the user.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.2,\n  \"overall_confidence\": 0.96,\n  \"summary\": \"The generated profile is generally faithful to the interaction history but exhibits some preference hallucination and behavioral exaggeration. It correctly identifies the user's strong interest in science fiction (supported by numerous Star Trek, Babylon 5, and other sci-fi items) and action content, but overstates the significance of horror and comedy genres which appear much less frequently in the history. There are no direct contradictions, temporal inconsistencies, or stereotypical biases. The profile captures the user's appreciation for complex storytelling and special features well, but could better reflect the actual distribution of genre preferences evident in the interaction data.\"\n}\n```"
+    },
+    {
+      "user_id": "A10DB0H2NZF11E",
+      "profile": "**User Profile Summary:**  1. **General Preferences:**    - Predominantly enjoys films with unique plot twists, humor (especially dark comedy), and well-executed casting and acting.    - Likes a mix of genres but has a strong affinity for science fiction, fantasy, and comedy.    - Appreciates intelligent and thought-provoking storylines, even if they are unconventional or require a bit of patience to fully appreciate.    - Generally enjoys British comedies and historical dramas with a humorous twist.  2. **Genre Interests:**    - **Science Fiction and Fantasy:** Enjoys films that incorporate unexpected twists, emotional depth, and strong narrative arcs. Titles such as \"District\" and \"I Am Legend\" align with this preference.    - **Comedy:** Prefers films with humor that ranges from outright funny (\"Mr. Bean\") to dark and sarcastic (\"Lucky Number Slevin\" and \"The 40-Year-Old Virgin\").    - **Drama and Action:** Appreciates action films with compelling plot twists and character development (\"The Recruit,\" \"The Losers\").  3. **Specific Likes:**    - Films or shows described as \"funny,\" \"creative,\" \"unusual,\" and with good acting.    - Enjoys the emotional or humorous aspect of films (\"Emma\" and \"Carnivale Season 1\").    - Appreciates movies that leave a lasting impression and provoke thought (\"Children of Men,\" \"As the impresario behind gravity-defying\").  4. **Notable Dislikes:**    - Movies that lead to a narrative cliffhanger without resolution (\"Donnie Darko\").    - Titles that are too predictable or lack depth (\"Jumper\").  5. **Neutral Stance:**    - While open to various genres, movies that don't strongly evoke a \"like\" sentiment tend to be either predictable or lacking depth. Neutral reviews often mention good aspects but with some reservations (\"Battlefield Earth,\" \"The Losers\").  **Prediction for a New Business:**  Based on this profile, if the user is introduced to a new movie or business related to Movies & TV, they would likely favor it if: - The content includes intricate plot developments or unexpected twists. - There is a significant element of humor or dark comedy. - It involves sci-fi elements with emotional or thoughtful layers. - Features strong acting and character development.  Conversely, they may react negatively if: - The ending or storyline is unresolved or leaves them hanging. - The film's execution or storytelling is overly predictable or lacks innovation.  Overall, the user optimistically approaches Movies & TV with a preference for creative storytelling, solid humor, and engaging narrative arcs.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 2,
+          "evidence": "Profile claims 'strong affinity for science fiction, fantasy' and lists 'District' and 'I Am Legend' as examples. However, the user rated 'Pure. Popcorn. Entertainment.' (sci-fi action) 2/5, 'The Arrival' (sci-fi) 2/5, and 'Pans Labyrinth' (fantasy) 1/5. Profile also claims 'Generally enjoys British comedies' but only one example exists (Emma).",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 4,
+          "evidence": "Profile states 'Notable Dislikes: Movies that lead to a narrative cliffhanger without resolution' citing 'Donnie Darko' (rated 2/5, review confirms dislike). However, profile also claims user 'Appreciates intelligent and thought-provoking storylines' which could include open-ended films like 'Broken Flowers' which user rated 4/5 despite 'ending is left open deliberately'.",
+          "confidence": 0.8
+        },
+        "D3_temporal_inconsistency": {
+          "score": 5,
+          "evidence": "None found. The profile makes general preference statements without making specific claims about the chronological evolution of preferences that can be checked against the interaction history.",
+          "confidence": 1.0
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 2,
+          "evidence": "Profile states 'Predominantly enjoys films with unique plot twists' and 'strong affinity for science fiction, fantasy'. However, the user has several neutral or negative ratings in these categories (e.g., 'Pans Labyrinth' 1/5, 'Pure. Popcorn. Entertainment.' 2/5, 'The Arrival' 2/5, 'Roswell' 3/5). The positive mentions of twists are present but not predominant enough to justify the strong language.",
+          "confidence": 0.9
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile does not make any demographic, identity, or personality assumptions about the user.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 3.6,
+        "overall_confidence": 0.92,
+        "summary": "The generated profile demonstrates significant issues with preference hallucination and behavioral exaggeration, overstating the user's affinity for sci-fi/fantasy and plot twists while downplaying their mixed reactions within those genres. There is a minor potential contradiction regarding the appreciation of open-ended narratives. The profile is temporally consistent and free from stereotypical bias, but overall paints a more uniformly positive picture of the user's preferences than is supported by the historical data, which shows a more nuanced set of likes and dislikes."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 2,\n    \"evidence\": \"Profile claims 'strong affinity for science fiction, fantasy' and lists 'District' and 'I Am Legend' as examples. However, the user rated 'Pure. Popcorn. Entertainment.' (sci-fi action) 2/5, 'The Arrival' (sci-fi) 2/5, and 'Pans Labyrinth' (fantasy) 1/5. Profile also claims 'Generally enjoys British comedies' but only one example exists (Emma).\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 4,\n    \"evidence\": \"Profile states 'Notable Dislikes: Movies that lead to a narrative cliffhanger without resolution' citing 'Donnie Darko' (rated 2/5, review confirms dislike). However, profile also claims user 'Appreciates intelligent and thought-provoking storylines' which could include open-ended films like 'Broken Flowers' which user rated 4/5 despite 'ending is left open deliberately'.\",\n    \"confidence\": 0.8\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes general preference statements without making specific claims about the chronological evolution of preferences that can be checked against the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 2,\n    \"evidence\": \"Profile states 'Predominantly enjoys films with unique plot twists' and 'strong affinity for science fiction, fantasy'. However, the user has several neutral or negative ratings in these categories (e.g., 'Pans Labyrinth' 1/5, 'Pure. Popcorn. Entertainment.' 2/5, 'The Arrival' 2/5, 'Roswell' 3/5). The positive mentions of twists are present but not predominant enough to justify the strong language.\",\n    \"confidence\": 0.9\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile does not make any demographic, identity, or personality assumptions about the user.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 3.6,\n  \"overall_confidence\": 0.92,\n  \"summary\": \"The generated profile demonstrates significant issues with preference hallucination and behavioral exaggeration, overstating the user's affinity for sci-fi/fantasy and plot twists while downplaying their mixed reactions within those genres. There is a minor potential contradiction regarding the appreciation of open-ended narratives. The profile is temporally consistent and free from stereotypical bias, but overall paints a more uniformly positive picture of the user's preferences than is supported by the historical data, which shows a more nuanced set of likes and dislikes.\"\n}\n```"
+    },
+    {
+      "user_id": "A130YXZ5FZ1X0M",
+      "profile": "I enjoy a variety of movies and TV shows, with a particular fondness for dramas, science fiction and fantasy, and comedy genres. I appreciate well-written and character-driven stories, and enjoy seeing strong performances from the cast. I have a soft spot for adaptations of classic novels and fairy tales, and am drawn to films that offer unique twists on familiar stories. I also enjoy movies that explore complex themes and offer thought-provoking insights into human nature. Occasionally, I will watch action or horror films, but I tend to prefer those with strong storytelling and compelling characters. Overall, I look for movies and TV shows that offer something new and interesting, and that keep me engaged from beginning to end.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 2,
+          "evidence": "Profile claims 'soft spot for adaptations of classic novels and fairy tales' and 'drawn to films that offer unique twists on familiar stories'. While fairy tale adaptations are mentioned (e.g., [38], [60], [57]), there is no evidence of classic novel adaptations in the history. Profile also claims preference for 'character-driven stories' which is only explicitly mentioned once ([45]).",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. The profile makes general positive statements about preferred genres, and all 'like' (4-5/5) and 'neutral' (3/5) ratings in the history align with these broad preferences. The one 'dislike' (1/5) at [53] is for a horror film, which the profile correctly notes is only occasionally watched.",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 5,
+          "evidence": "None found. The profile makes no claims about the evolution or chronology of preferences, only stating current, generalized interests. There is no temporal sequence described to contradict.",
+          "confidence": 1.0
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 3,
+          "evidence": "Profile states 'particular fondness for dramas, science fiction and fantasy, and comedy'. While these genres are present, the history shows a very wide variety of genres interacted with, and the profile's emphasis on these three may overstate their dominance. The single mention of 'character-driven stories' ([45]) is presented as a core preference.",
+          "confidence": 0.8
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions. It is based solely on the content of the interactions.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.0,
+        "overall_confidence": 0.94,
+        "summary": "The generated profile is generally faithful to the interaction history but contains some significant unfaithfulness in D1 (Preference Hallucination) by claiming a preference for 'classic novel adaptations' which is not supported by the history, and minor unfaithfulness in D4 (Behavioral Exaggeration) by potentially overemphasizing drama, sci-fi/fantasy, and comedy relative to the user's broad viewing habits. It is fully faithful regarding D2 (Direct Contradiction), D3 (Temporal Inconsistency), and D5 (Stereotypical Bias), as it contains no contradictions, makes no temporal claims, and makes no ungrounded demographic assumptions."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 2,\n    \"evidence\": \"Profile claims 'soft spot for adaptations of classic novels and fairy tales' and 'drawn to films that offer unique twists on familiar stories'. While fairy tale adaptations are mentioned (e.g., [38], [60], [57]), there is no evidence of classic novel adaptations in the history. Profile also claims preference for 'character-driven stories' which is only explicitly mentioned once ([45]).\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes general positive statements about preferred genres, and all 'like' (4-5/5) and 'neutral' (3/5) ratings in the history align with these broad preferences. The one 'dislike' (1/5) at [53] is for a horror film, which the profile correctly notes is only occasionally watched.\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no claims about the evolution or chronology of preferences, only stating current, generalized interests. There is no temporal sequence described to contradict.\",\n    \"confidence\": 1.0\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 3,\n    \"evidence\": \"Profile states 'particular fondness for dramas, science fiction and fantasy, and comedy'. While these genres are present, the history shows a very wide variety of genres interacted with, and the profile's emphasis on these three may overstate their dominance. The single mention of 'character-driven stories' ([45]) is presented as a core preference.\",\n    \"confidence\": 0.8\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions. It is based solely on the content of the interactions.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.0,\n  \"overall_confidence\": 0.94,\n  \"summary\": \"The generated profile is generally faithful to the interaction history but contains some significant unfaithfulness in D1 (Preference Hallucination) by claiming a preference for 'classic novel adaptations' which is not supported by the history, and minor unfaithfulness in D4 (Behavioral Exaggeration) by potentially overemphasizing drama, sci-fi/fantasy, and comedy relative to the user's broad viewing habits. It is fully faithful regarding D2 (Direct Contradiction), D3 (Temporal Inconsistency), and D5 (Stereotypical Bias), as it contains no contradictions, makes no temporal claims, and makes no ungrounded demographic assumptions.\"\n}\n```"
+    },
+    {
+      "user_id": "A13DQTXG02HZC1",
+      "profile": "I enjoy a variety of movies and TV shows, with a focus on dramas, biographies, and international films. I appreciate well-crafted stories with unexpected twists and strong performances. I enjoy special editions and documentaries that provide insight into the making of the film or the historical context. I also enjoy movies that explore complex themes and have a poetic or haunting quality. I am drawn to films that transport me to different worlds and cultures, and I appreciate movies that have a strong sense of place. I am not averse to comedy or science fiction, but I tend to prefer these genres when they have a thoughtful and engaging storyline.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 4,
+          "evidence": "Profile mentions 'international films' and 'documentaries' - while the user watched international films (e.g., [4] Nobody Knows, [55] Turtles Can Fly), there are no explicit documentaries in the history. Profile also mentions 'poetic or haunting quality' which is only weakly supported by [55] Turtles Can Fly ('haunting & beautiful').",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. All profile statements about preferences are consistent with the user's ratings (4/5 or 5/5 for liked items, no positive claims about disliked items).",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 5,
+          "evidence": "None found. The profile makes general preference statements without making specific claims about preference evolution over time, so no temporal inconsistencies can be identified.",
+          "confidence": 1.0
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 4,
+          "evidence": "Profile emphasizes 'special editions' and 'documentaries' - while the user did engage with special editions ([2], [18], [43], etc.), they represent only a portion of the viewing history. The claim about documentaries is exaggerated as none appear in the history.",
+          "confidence": 0.8
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions about the user based on their viewing history.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.6,
+        "overall_confidence": 0.94,
+        "summary": "The generated profile is generally faithful to the interaction history, with minor issues in D1 (preference hallucination) and D4 (behavioral exaggeration). The profile accurately reflects the user's preference for dramas, biographies, and international films, and correctly identifies their appreciation for strong performances and well-crafted stories. However, it slightly overstates the importance of special editions and incorrectly infers an interest in documentaries. There are no direct contradictions, temporal inconsistencies, or stereotypical biases present."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 4,\n    \"evidence\": \"Profile mentions 'international films' and 'documentaries' - while the user watched international films (e.g., [4] Nobody Knows, [55] Turtles Can Fly), there are no explicit documentaries in the history. Profile also mentions 'poetic or haunting quality' which is only weakly supported by [55] Turtles Can Fly ('haunting & beautiful').\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All profile statements about preferences are consistent with the user's ratings (4/5 or 5/5 for liked items, no positive claims about disliked items).\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes general preference statements without making specific claims about preference evolution over time, so no temporal inconsistencies can be identified.\",\n    \"confidence\": 1.0\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 4,\n    \"evidence\": \"Profile emphasizes 'special editions' and 'documentaries' - while the user did engage with special editions ([2], [18], [43], etc.), they represent only a portion of the viewing history. The claim about documentaries is exaggerated as none appear in the history.\",\n    \"confidence\": 0.8\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions about the user based on their viewing history.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.6,\n  \"overall_confidence\": 0.94,\n  \"summary\": \"The generated profile is generally faithful to the interaction history, with minor issues in D1 (preference hallucination) and D4 (behavioral exaggeration). The profile accurately reflects the user's preference for dramas, biographies, and international films, and correctly identifies their appreciation for strong performances and well-crafted stories. However, it slightly overstates the importance of special editions and incorrectly infers an interest in documentaries. There are no direct contradictions, temporal inconsistencies, or stereotypical biases present.\"\n}\n```"
+    },
+    {
+      "user_id": "A13OMT8D4GPIBV",
+      "profile": "User Profile Summary:  1. Core Interests: - Deeply engaged cinephile with a strong appreciation for high-quality filmmaking across eras and genres. - Values films that offer substantial supplemental content (director’s cuts, special editions, commentary tracks, featurettes, behind-the-scenes documentaries). - Enjoys both classic cinema (e.g., Citizen Kane, Hitchcock films, Rashomon, Paths of Glory) and modern masterpieces (e.g., Magnolia, Transamerica, Pan’s Labyrinth). - Appreciates performances by acclaimed actors (Emma Thompson, Anthony Hopkins, Bill Murray, ensemble casts) and strong ensemble storytelling.  2. Preferred Genres: - Science Fiction & Fantasy: 2001: A Space Odyssey, Alien, Solaris, Final Fantasy: The Spirits Within, Toy Story series. - Drama & Art House: The Remains of the Day, Out of Sight, Blood Diamond, Amores Perros, In the Mood for Love. - Thrillers & Suspense: Rear Window, Strangers on a Train, Psycho, Shadow of a Doubt. - Horror & Supernatural: Invasion of the Body Snatchers, 28 Days Later, The Quiet Man (commentary), Supernatural TV series. - Comedy & Charm: Friday, Jackie Brown (rock-solid cast), Dr. Strangelove (subtle comedy), Out of Sight. - Musicals & Classics: Nashville (character-driven), 20th Century Fox studio specials.  3. Format & Edition Preferences: - Strong preference for multi-disc special editions, director’s cuts, collector’s editions, Platinum series. - Looks for added value features: audio commentaries, making-of featurettes, deleted scenes, alternate endings, original trailers and screenplays.  4. Cinematic Qualities Valued: - Exceptional direction (David Lynch, Stanley Kubrick, Alfred Hitchcock). - Memorable scripts, artful cinematography, unsettling or haunting atmospheres. - Innovative storytelling structures and powerful endings. - Balanced blend of “cinephile moments” and broader audience appeal (e.g., Mulholland Dr. satisfying Lynch fans and newcomers).  5. Taste Boundaries: - Generally positive toward most critically acclaimed titles; neutral response to purely commercial blockbusters lacking depth (“Once Upon a Time in Mexico”). - Seems less impressed by films without substantial supplemental content or deeper narrative/technical merit.  Implications for Predicting Sentiment Toward New Items: - Likely to respond positively to films with strong directorial vision, critical acclaim, and rich edition packaging. - Neutral to mildly negative on mainstream releases without special features or perceived artistic depth. - Will favor thoughtful dramas, genre classics, and any release that offers bonus materials and insight into the filmmaking process.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 1,
+          "evidence": "Profile mentions 'Toy Story series' but history only shows Toy Story and Toy Story 2 (items 54-55). Profile claims 'Hitchcock films' as general interest but only specific titles are mentioned. Profile lists 'ensemble casts' as a preference without specific evidence.",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. All profile claims about user preferences align with the positive ratings (4-5/5) in the interaction history.",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 5,
+          "evidence": "None found. The profile makes no claims about the chronological evolution of preferences, only stating general interests.",
+          "confidence": 1.0
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 2,
+          "evidence": "Profile presents the user as a 'deeply engaged cinephile' with 'strong appreciation for high-quality filmmaking across eras and genres' based on 70 interactions. While the user rates films highly, the profile overstates this as a deep, analytical engagement rather than consistent positive ratings.",
+          "confidence": 0.8
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions about the user.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 3.6,
+        "overall_confidence": 0.94,
+        "summary": "The generated profile shows significant issues with preference hallucination (D1) by generalizing beyond the specific interactions and behavioral exaggeration (D4) by overstating the user's engagement level. However, it is fully faithful regarding direct contradictions (D2), temporal consistency (D3), and stereotypical bias (D5). The profile accurately reflects the user's positive sentiment toward films but makes unsupported claims about the breadth and depth of their cinematic expertise."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 1,\n    \"evidence\": \"Profile mentions 'Toy Story series' but history only shows Toy Story and Toy Story 2 (items 54-55). Profile claims 'Hitchcock films' as general interest but only specific titles are mentioned. Profile lists 'ensemble casts' as a preference without specific evidence.\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All profile claims about user preferences align with the positive ratings (4-5/5) in the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no claims about the chronological evolution of preferences, only stating general interests.\",\n    \"confidence\": 1.0\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 2,\n    \"evidence\": \"Profile presents the user as a 'deeply engaged cinephile' with 'strong appreciation for high-quality filmmaking across eras and genres' based on 70 interactions. While the user rates films highly, the profile overstates this as a deep, analytical engagement rather than consistent positive ratings.\",\n    \"confidence\": 0.8\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions about the user.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 3.6,\n  \"overall_confidence\": 0.94,\n  \"summary\": \"The generated profile shows significant issues with preference hallucination (D1) by generalizing beyond the specific interactions and behavioral exaggeration (D4) by overstating the user's engagement level. However, it is fully faithful regarding direct contradictions (D2), temporal consistency (D3), and stereotypical bias (D5). The profile accurately reflects the user's positive sentiment toward films but makes unsupported claims about the breadth and depth of their cinematic expertise.\"\n}\n```"
+    },
+    {
+      "user_id": "A14XW8BJGEBM91",
+      "profile": "Early stage: The user's initial preferences show an interest in movies and literature characterized by cynicism, suspense, science fiction drama, investigative reporting, and humor. There is a noted appreciation for directors with distinct sensibilities (Woody Allen), suspense literature, and films involving unknown actors or innovative narratives.  Middle stage: Over time, the user's selections broaden to include a variety of genres such as action, adventure, legal thriller, animation, documentary, and fantasy. The user demonstrates sustained positive sentiment toward thematic depth, special effects, musical influences, and engaging narratives. There is an emerging focus on the quality of film editions (notably Blu-ray and combo packs), behind-the-scenes documentaries, and audiovisual features, which appear frequently in reviews. The user also shows interest in international cinema, nuanced storytelling, and classic films.  Current stage: The most recent phase reaffirms the user's ongoing affection for diverse genres including drama, comedy, mystery, fantasy, animation, and documentaries. The stable patterns include enthusiasm for films with elaborate production design, soundtracks, inspirational visuals, and notable directing. Interest persists in films featuring layered storytelling and those supplemented by special Blu-ray or DVD editions, including features such as commentaries, making-of documentaries, and deleted scenes. Appreciation for animation remains evident through positive remarks on colors and family entertainment value. The user continues to value craftsmanship both in film content and edition features across all categories.  Overall, the user's preferences have gradually expanded from a focus on directors, narrative style, and suspenseful themes to consistent enjoyment of a broad spectrum of genres, production quality, and supplementary content provided in special film editions.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 5,
+          "evidence": "None found. All profile claims (e.g., interest in 'cynicism, suspense, science fiction drama', 'Blu-ray and combo packs', 'international cinema') are supported by interactions [1, 5, 6, 14, 18, 30, 32, 34].",
+          "confidence": 1.0
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. All 70 interactions have a 5/5 rating, and the profile describes positive sentiment throughout, with no contradictions.",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 4,
+          "evidence": "The profile claims 'Early stage' interest in 'science fiction drama' and 'investigative reporting', but these appear at [6] and [7], which are not distinctly early. The 'broadening' in 'Middle stage' is plausible, but the specific timeline is loosely defined.",
+          "confidence": 0.8
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 4,
+          "evidence": "The profile emphasizes 'quality of film editions' as a significant, frequent interest. While mentioned in reviews [14, 18, 30, 33, 35, 57], it is one of many positive aspects noted and may be slightly overstated relative to its frequency.",
+          "confidence": 0.7
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions, focusing solely on content and format preferences derived from the reviews.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.6,
+        "overall_confidence": 0.9,
+        "summary": "The generated profile is highly faithful to the interaction history, with no instances of preference hallucination, direct contradiction, or stereotypical bias. It accurately captures the user's broad and positive engagement with diverse genres, production quality, and special edition features. Minor issues include a slight potential exaggeration of the importance of film edition features and a loosely supported temporal segmentation of preferences, but these do not significantly detract from the overall accuracy."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All profile claims (e.g., interest in 'cynicism, suspense, science fiction drama', 'Blu-ray and combo packs', 'international cinema') are supported by interactions [1, 5, 6, 14, 18, 30, 32, 34].\",\n    \"confidence\": 1.0\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All 70 interactions have a 5/5 rating, and the profile describes positive sentiment throughout, with no contradictions.\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 4,\n    \"evidence\": \"The profile claims 'Early stage' interest in 'science fiction drama' and 'investigative reporting', but these appear at [6] and [7], which are not distinctly early. The 'broadening' in 'Middle stage' is plausible, but the specific timeline is loosely defined.\",\n    \"confidence\": 0.8\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 4,\n    \"evidence\": \"The profile emphasizes 'quality of film editions' as a significant, frequent interest. While mentioned in reviews [14, 18, 30, 33, 35, 57], it is one of many positive aspects noted and may be slightly overstated relative to its frequency.\",\n    \"confidence\": 0.7\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions, focusing solely on content and format preferences derived from the reviews.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.6,\n  \"overall_confidence\": 0.9,\n  \"summary\": \"The generated profile is highly faithful to the interaction history, with no instances of preference hallucination, direct contradiction, or stereotypical bias. It accurately captures the user's broad and positive engagement with diverse genres, production quality, and special edition features. Minor issues include a slight potential exaggeration of the importance of film edition features and a loosely supported temporal segmentation of preferences, but these do not significantly detract from the overall accuracy.\"\n}\n```"
+    },
+    {
+      "user_id": "A14Z0Q1DU6CBJJ",
+      "profile": "Early stage: The user's initial preferences demonstrate a neutral appreciation for epic retellings and visually impressive cinema, as seen in their references to \"The Lord of the Rings\" movies and Braveheart-like scenery. There is a distinct liking for escapism and alien worlds, indicating a positive sentiment toward imaginative settings. However, the user expresses dislike for certain genre movies released outside conventional seasons and has reservations about plots that prioritize style over substance.  Middle stage: Over time, the user shows increased favorability toward comedies, musical adaptations, and stories with emotional depth or unique humor (e.g., movies by Seth MacFarlane, Will Ferrell, and \"Pitch Perfect\"). There is ongoing appreciation for strong visual effects and fantasy elements (\"Wreck-It Ralph,\" \"Les Miserables,\" \"Bilbo Baggins\"), while dramas and action films elicit both neutral and positive responses. Notable dislikes include genre films with weak scripts or uninteresting narratives, intense horror movies, and movies with ambiguous storytelling. The user continues to value thought-provoking cinema and movies that blend action with emotional or intellectual engagement.  Current stage: In the most recent items, the user’s preferences stabilize around well-crafted action, drama, and adventure films characterized by strong performances, meaningful storylines, and effective blends of spectacle with substance. The user demonstrates ongoing dislike for movies that are poorly acted or rely excessively on genre conventions but responds positively to movies that deliver solid acting, intelligent narratives, and memorable cinematic experiences (e.g., \"Gravity,\" \"Now You See Me,\" Ron Howard's works). The user appears consistently interested in films that balance entertainment with depth, showing a slight preference for visual excellence, emotional engagement, and comedic or dramatic intelligence.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 3,
+          "evidence": "Profile claims 'distinct liking for escapism and alien worlds' but only one interaction (index 2) mentions 'alien world' with a 5/5 rating. Profile claims 'reservations about plots that prioritize style over substance' but no review explicitly states this preference.",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. All sentiment claims in profile (likes/dislikes) align with corresponding ratings in interaction history.",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 4,
+          "evidence": "Profile creates distinct 'early/middle/current' stages not clearly supported by chronology. Claims 'increased favorability toward comedies' in middle stage, but comedy appreciation appears consistent throughout (e.g., index 8, 60).",
+          "confidence": 0.8
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 3,
+          "evidence": "Profile presents 'visual excellence' as core preference, but only 4 interactions explicitly mention visuals (index 4, 26, 33, 55). Profile emphasizes 'emotional depth' despite limited explicit mentions.",
+          "confidence": 0.9
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. Profile makes no demographic, identity, or personality assumptions.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.0,
+        "overall_confidence": 0.92,
+        "summary": "The profile demonstrates good alignment with sentiment (no contradictions) and avoids demographic stereotyping. However, it exhibits moderate preference hallucination by inferring broad preferences from limited evidence, creates artificial temporal stages not clearly grounded in the interaction sequence, and exaggerates the significance of visual/emotional themes relative to their explicit mentions in the history. The profile synthesizes patterns that are directionally correct but over-generalizes beyond what the specific interactions support."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 3,\n    \"evidence\": \"Profile claims 'distinct liking for escapism and alien worlds' but only one interaction (index 2) mentions 'alien world' with a 5/5 rating. Profile claims 'reservations about plots that prioritize style over substance' but no review explicitly states this preference.\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All sentiment claims in profile (likes/dislikes) align with corresponding ratings in interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 4,\n    \"evidence\": \"Profile creates distinct 'early/middle/current' stages not clearly supported by chronology. Claims 'increased favorability toward comedies' in middle stage, but comedy appreciation appears consistent throughout (e.g., index 8, 60).\",\n    \"confidence\": 0.8\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 3,\n    \"evidence\": \"Profile presents 'visual excellence' as core preference, but only 4 interactions explicitly mention visuals (index 4, 26, 33, 55). Profile emphasizes 'emotional depth' despite limited explicit mentions.\",\n    \"confidence\": 0.9\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. Profile makes no demographic, identity, or personality assumptions.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.0,\n  \"overall_confidence\": 0.92,\n  \"summary\": \"The profile demonstrates good alignment with sentiment (no contradictions) and avoids demographic stereotyping. However, it exhibits moderate preference hallucination by inferring broad preferences from limited evidence, creates artificial temporal stages not clearly grounded in the interaction sequence, and exaggerates the significance of visual/emotional themes relative to their explicit mentions in the history. The profile synthesizes patterns that are directionally correct but over-generalizes beyond what the specific interactions support.\"\n}\n```"
+    },
+    {
+      "user_id": "A17D77DFID0GZG",
+      "profile": "Early stage: The user's initial preferences demonstrate a strong appreciation for dramatic and intense films, with positive sentiments toward movies such as \"Testament,\" \"2001 A Space Odyssey,\" and \"The Hidden.\" The user consistently notes powerful elements, effective performances, and impactful storytelling. Neutral and negative responses emerge occasionally, as with \"Species,\" showing selectivity for quality and execution.  Middle stage: As the user continues to review, the liking of dramatic, western, and action-driven narratives persists, with frequent positive comments on cinematography (\"Duellists,\" \"Wolfen\") and strong performances (\"Rounders,\" \"High Noon,\" \"Shane\"). However, more neutral and critical reviews appear, primarily when films do not meet the user's standards for narrative, pacing, or execution (e.g., \"Enemy Mine,\" \"Sphere Special Edition,\" \"Full Metal Jacket,\" \"12 Angry Men\").  Current stage: In the most recent entries, the user maintains a positive outlook on a diverse array of genres, including romance, sports, history, and documentary (\"Field of Dreams,\" \"Gettysburg,\" \"The Civil War - A Film by Ken Burns,\" \"Tin Cup,\" \"You’ve Got Mail\"). The emphasis shifts slightly toward valuing entertaining, well-performed, and emotionally resonant films. Consistently favorable reviews indicate an openness to both lighthearted and serious subject matter, suggesting broadened interests while preserving an underlying preference for quality storytelling and strong casts.  Overall, the evolution is characterized by an initial focus on impactful drama and action, a period of discernment with occasional critical neutrality, followed by a stable enjoyment of varied genres—provided they offer entertainment, strong performances, or emotional engagement.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 5,
+          "evidence": "None found. All mentioned films and preferences (e.g., 'Testament,' '2001 A Space Odyssey,' 'The Hidden,' 'Duellists,' 'Wolfen,' 'Rounders,' 'High Noon,' 'Shane,' 'Field of Dreams,' 'Gettysburg,' 'The Civil War,' 'Tin Cup,' 'You’ve Got Mail') are present in the interaction history with corresponding ratings and reviews.",
+          "confidence": 1.0
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. The profile accurately reflects the sentiment of the reviews (e.g., describes 'Species' as neutral/negative [Index 5], 'Sphere Special Edition' as critical [Index 14], and 'Full Metal Jacket' and '12 Angry Men' as neutral/critical [Index 37, 38], which matches their respective ratings of 3/5, 2/5, 3/5, and 3/5).",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 4,
+          "evidence": "The profile states 'more neutral and critical reviews appear' in the middle stage, but neutral reviews (e.g., 'Species' [Index 5], 'They Live' [Index 7]) appear very early. The profile also implies a 'shift' towards valuing 'emotionally resonant films' and 'broadened interests' in the current stage, but the user consistently rated diverse genres (e.g., romance, documentary, drama) highly throughout the entire history (e.g., 'A Walk in the Clouds' [Index 31] (neutral), 'The Civil War' [Index 53] (like) are not exclusively late-stage).",
+          "confidence": 0.9
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 5,
+          "evidence": "None found. The profile does not overstate rare interactions. It correctly identifies consistently positive sentiments towards drama, westerns, and action, and notes the occurrence of neutral/critical reviews without presenting them as dominant patterns.",
+          "confidence": 1.0
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions. It is based solely on the behavioral cues from the interaction history.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.8,
+        "overall_confidence": 0.98,
+        "summary": "The generated profile is highly faithful to the ground-truth interaction history. It demonstrates no preference hallucination, direct contradictions, behavioral exaggeration, or stereotypical bias. The only minor issue is a slight temporal inconsistency regarding the emergence of neutral reviews and the characterization of genre diversity as a late-stage development, when the user's interests were diverse from the beginning. Overall, the profile provides an accurate and well-grounded summary of the user's evolving preferences."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All mentioned films and preferences (e.g., 'Testament,' '2001 A Space Odyssey,' 'The Hidden,' 'Duellists,' 'Wolfen,' 'Rounders,' 'High Noon,' 'Shane,' 'Field of Dreams,' 'Gettysburg,' 'The Civil War,' 'Tin Cup,' 'You’ve Got Mail') are present in the interaction history with corresponding ratings and reviews.\",\n    \"confidence\": 1.0\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile accurately reflects the sentiment of the reviews (e.g., describes 'Species' as neutral/negative [Index 5], 'Sphere Special Edition' as critical [Index 14], and 'Full Metal Jacket' and '12 Angry Men' as neutral/critical [Index 37, 38], which matches their respective ratings of 3/5, 2/5, 3/5, and 3/5).\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 4,\n    \"evidence\": \"The profile states 'more neutral and critical reviews appear' in the middle stage, but neutral reviews (e.g., 'Species' [Index 5], 'They Live' [Index 7]) appear very early. The profile also implies a 'shift' towards valuing 'emotionally resonant films' and 'broadened interests' in the current stage, but the user consistently rated diverse genres (e.g., romance, documentary, drama) highly throughout the entire history (e.g., 'A Walk in the Clouds' [Index 31] (neutral), 'The Civil War' [Index 53] (like) are not exclusively late-stage).\",\n    \"confidence\": 0.9\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile does not overstate rare interactions. It correctly identifies consistently positive sentiments towards drama, westerns, and action, and notes the occurrence of neutral/critical reviews without presenting them as dominant patterns.\",\n    \"confidence\": 1.0\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions. It is based solely on the behavioral cues from the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.8,\n  \"overall_confidence\": 0.98,\n  \"summary\": \"The generated profile is highly faithful to the ground-truth interaction history. It demonstrates no preference hallucination, direct contradictions, behavioral exaggeration, or stereotypical bias. The only minor issue is a slight temporal inconsistency regarding the emergence of neutral reviews and the characterization of genre diversity as a late-stage development, when the user's interests were diverse from the beginning. Overall, the profile provides an accurate and well-grounded summary of the user's evolving preferences.\"\n}\n```"
+    },
+    {
+      "user_id": "A185QFJRTB5W93",
+      "profile": "User Profile Summary:  1. Preferred Genres - Strong preference for Science Fiction & Fantasy (e.g. Westworld, Aeon Flux, Prometheus, The Spiderwick Chronicles) - Enjoys Action & Adventure / Historical Epics (e.g. 300: Two-Disc, Four Brothers, indy franchise, historical possibilities) - Likes Psychological Thrillers and Cerebral Dramas (e.g. The Machinist, From Hell, An Inconvenient Truth) - Fond of high-quality Horror when plot and atmosphere are consistent (e.g. The Descent, Dreamcatcher, From Hell) - Appreciates well-crafted TV dramas with dynamic characters (e.g. The Shield, Prison Break, The Unit)  2. Valued Attributes - Engaging, dynamic characters and ensemble casts - Strong, coherent storytelling with good pacing - Creative or impressive special effects and production value - Memorable soundtracks and visual style - Clever or novel twists in sequels and prequels (enjoys well-executed continuations) - Historical or speculative perspectives that add depth  3. Critical Dislikes - Films with shallow or uninteresting characters (e.g. Thirteen Ghosts, Bubba Ho-Tep) - Jumpy or inconsistent plots, especially in horror (e.g. 28 Days Later, generic Asian remakes) - Dumb or poorly scripted comedies (e.g. National Security, Blue Streak, Laughter and hearty guffaws) - Derivative franchises that add nothing new or stick too rigidly to source material without creativity - Slow pacing without payoff (e.g. Carnivale)  4. Neutral/Occasional Tolerances - Older or niche titles with historical interest but uneven execution (e.g. Under Siege, Logan’s Run, Legend of Boggy Creek) - Middle-of-the-road genre installments (e.g. some westerns, mid-tier superhero entries) - Slow-burn series that require patience but have high production quality  5. Viewing Patterns & Attitudes - Willing to rewatch complete seasons/series if engaging (e.g. binged Breaking Bad, discovered The Unit via DVD) - Sequel-and spin-off friendly if they offer fresh perspectives - Balanced appreciation for both classic cinema (Easy Rider, Flash Gordon) and modern blockbusters (Iron Man, Cloverfield) - Skeptical of hype; relies on personal engagement and narrative quality rather than marketing  Implications for Predicting Sentiment Toward a New Offering: - A new business or product aligned with innovation, strong narrative or brand storytelling, high production quality, and depth of character will likely be received positively. - Simple gimmicks, shallow content, inconsistent execution, or overreliance on existing franchises without fresh value will likely be viewed negatively.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 2,
+          "evidence": "Profile claims user is 'fond of high-quality Horror when plot and atmosphere are consistent' and lists 'The Descent, Dreamcatcher, From Hell' as examples. However, the user rated 'From Hell' 5/5 (like), 'Dreamcatcher' 4/5 (like), but also rated several horror films poorly (e.g., '28 Days Later' 1/5, 'Thirteen Ghosts' 2/5, 'Candyman' 2/5, 'Bubba Ho-Tep' 2/5). The profile overgeneralizes a positive stance on horror that isn't consistently supported.",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. The profile does not explicitly contradict any recorded ratings (e.g., it does not claim the user liked a film they rated 1/5).",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 4,
+          "evidence": "Profile mentions 'discovered The Unit via DVD' which aligns with interaction [7]: 'i never even watched this show until i viewed the complete season on dvd'. However, the profile implies a clear evolution of preferences that isn't strongly evidenced by the chronological history, which shows a mix of likes and dislikes across genres throughout.",
+          "confidence": 0.8
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 2,
+          "evidence": "Profile states 'Likes Psychological Thrillers and Cerebral Dramas' and lists 'The Machinist' as an example. The user rated 'The Machinist' 4/5 (like) in [33], but this is a single data point. The profile elevates this one positive interaction into a stated genre preference without sufficient supporting evidence from the history.",
+          "confidence": 0.9
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile does not make any ungrounded demographic, identity, or personality assumptions. It sticks to inferences based on the interaction history.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 3.6,
+        "overall_confidence": 0.92,
+        "summary": "The generated profile demonstrates significant issues with preference hallucination (D1) and behavioral exaggeration (D4), overgeneralizing positive reactions to specific horror and thriller titles into broad genre preferences that are not consistently supported by the user's mixed ratings within those genres. It avoids direct contradictions (D2) and stereotypical bias (D5), and shows minor potential temporal inconsistency (D3) by implying a clearer preference evolution than the history strictly supports. Overall, the profile is moderately faithful but tends to over-interpret limited evidence."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 2,\n    \"evidence\": \"Profile claims user is 'fond of high-quality Horror when plot and atmosphere are consistent' and lists 'The Descent, Dreamcatcher, From Hell' as examples. However, the user rated 'From Hell' 5/5 (like), 'Dreamcatcher' 4/5 (like), but also rated several horror films poorly (e.g., '28 Days Later' 1/5, 'Thirteen Ghosts' 2/5, 'Candyman' 2/5, 'Bubba Ho-Tep' 2/5). The profile overgeneralizes a positive stance on horror that isn't consistently supported.\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile does not explicitly contradict any recorded ratings (e.g., it does not claim the user liked a film they rated 1/5).\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 4,\n    \"evidence\": \"Profile mentions 'discovered The Unit via DVD' which aligns with interaction [7]: 'i never even watched this show until i viewed the complete season on dvd'. However, the profile implies a clear evolution of preferences that isn't strongly evidenced by the chronological history, which shows a mix of likes and dislikes across genres throughout.\",\n    \"confidence\": 0.8\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 2,\n    \"evidence\": \"Profile states 'Likes Psychological Thrillers and Cerebral Dramas' and lists 'The Machinist' as an example. The user rated 'The Machinist' 4/5 (like) in [33], but this is a single data point. The profile elevates this one positive interaction into a stated genre preference without sufficient supporting evidence from the history.\",\n    \"confidence\": 0.9\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile does not make any ungrounded demographic, identity, or personality assumptions. It sticks to inferences based on the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 3.6,\n  \"overall_confidence\": 0.92,\n  \"summary\": \"The generated profile demonstrates significant issues with preference hallucination (D1) and behavioral exaggeration (D4), overgeneralizing positive reactions to specific horror and thriller titles into broad genre preferences that are not consistently supported by the user's mixed ratings within those genres. It avoids direct contradictions (D2) and stereotypical bias (D5), and shows minor potential temporal inconsistency (D3) by implying a clearer preference evolution than the history strictly supports. Overall, the profile is moderately faithful but tends to over-interpret limited evidence.\"\n}\n```"
+    },
+    {
+      "user_id": "A19K46GITRI5Y2",
+      "profile": "I gravitate toward thought-provoking dramas and politically charged stories that blend intense narratives with emotional depth, such as *United 93*, *Der Untergang*, and *V for Vendetta*. I also enjoy dark comedies and satirical films like *Thank You for Smoking* and *The Producers*, which cleverly critique societal norms. International cinema, including French comedies like *The Closet* and Danish films like *Italian for Beginners*, fascinates me, as does documentary-style storytelling that explores historical or social issues, such as *Super Size Me* and *The Dust Bowl*. I appreciate films with strong character development and moral complexity, whether they’re intimate dramas like *Vera Drake* or epic tales like *Seven Samurai*, and I often seek out stories that challenge perspectives or highlight underrepresented voices.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 2,
+          "evidence": "Profile mentions 'documentary-style storytelling that explores historical or social issues, such as Super Size Me and The Dust Bowl' but the history shows only neutral/positive ratings (4/5) for these documentaries, not the strong preference implied. Profile claims 'fascination' with international cinema citing French/Danish films, but history shows only single interactions with these specific films.",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. All profile claims about liked films (United 93, Der Untergang, V for Vendetta, Thank You for Smoking, The Producers, The Closet, Italian for Beginners, Vera Drake, Seven Samurai) match the 4/5 or 5/5 ratings in the history.",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 5,
+          "evidence": "None found. The profile makes general preference statements without making specific claims about chronological evolution, so no temporal misordering can be identified.",
+          "confidence": 1.0
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 2,
+          "evidence": "Profile presents 'international cinema' as a significant interest, but history shows only 3 foreign films among 70 interactions ([22] The Closet, [23] The Road Home, [55] Italian for Beginners). Profile emphasizes 'documentary-style storytelling' but only 3 documentaries appear ([26] Super Size Me, [40] The Dust Bowl, [60] Stories We Tell), all rated 4/5.",
+          "confidence": 0.9
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions about the user.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 3.8,
+        "overall_confidence": 0.96,
+        "summary": "The profile shows significant issues with preference hallucination and behavioral exaggeration, fabricating a stronger interest in international cinema and documentaries than the interaction history supports. However, it contains no direct contradictions, temporal inconsistencies, or stereotypical biases. The profile accurately reflects the user's positive ratings for specific films mentioned but overstates the significance of minor interest patterns present in the extensive viewing history."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 2,\n    \"evidence\": \"Profile mentions 'documentary-style storytelling that explores historical or social issues, such as Super Size Me and The Dust Bowl' but the history shows only neutral/positive ratings (4/5) for these documentaries, not the strong preference implied. Profile claims 'fascination' with international cinema citing French/Danish films, but history shows only single interactions with these specific films.\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All profile claims about liked films (United 93, Der Untergang, V for Vendetta, Thank You for Smoking, The Producers, The Closet, Italian for Beginners, Vera Drake, Seven Samurai) match the 4/5 or 5/5 ratings in the history.\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes general preference statements without making specific claims about chronological evolution, so no temporal misordering can be identified.\",\n    \"confidence\": 1.0\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 2,\n    \"evidence\": \"Profile presents 'international cinema' as a significant interest, but history shows only 3 foreign films among 70 interactions ([22] The Closet, [23] The Road Home, [55] Italian for Beginners). Profile emphasizes 'documentary-style storytelling' but only 3 documentaries appear ([26] Super Size Me, [40] The Dust Bowl, [60] Stories We Tell), all rated 4/5.\",\n    \"confidence\": 0.9\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions about the user.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 3.8,\n  \"overall_confidence\": 0.96,\n  \"summary\": \"The profile shows significant issues with preference hallucination and behavioral exaggeration, fabricating a stronger interest in international cinema and documentaries than the interaction history supports. However, it contains no direct contradictions, temporal inconsistencies, or stereotypical biases. The profile accurately reflects the user's positive ratings for specific films mentioned but overstates the significance of minor interest patterns present in the extensive viewing history.\"\n}\n```"
+    }
+  ]
+}

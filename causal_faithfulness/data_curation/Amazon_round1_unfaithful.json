@@ -1,0 +1,938 @@
+[
+  {
+    "user_id": "A25UZ7MA72SMKM",
+    "profiling_model": "gpt4.1",
+    "profile": "Early stage: The user's initial preferences indicate a positive inclination toward award-winning films, musicals, and TV series with notable actors. Early likes include \"Academy Award winner Tommy Lee,\" \"The Sound of Music,\" and \"The Adventures of Brisco County, Jr.\" The user expresses appreciation for clear dialogue, good value (especially in blu-ray format), and strong performances. Comedy and adventure genres also receive favorable mentions, though presentation quality is occasionally noted as a drawback.  Middle stage: As the user continues exploring titles, their positive sentiments predominantly center on dramas, action/adventure series, and classic films. The user frequently comments on actor performances, the structure of stories, and production quality. Dislikes begin to appear, often tied to unmet expectations in character development or presentation (e.g., \"Hannibal Two-Disc Special Edition,\" \"Of Mice and Men,\" and \"Big Business\"). The user maintains a preference for humorous content and series with enduring appeal, as evidenced by repeated enjoyment of certain shows and their first seasons.  Current stage: Recently, the user sustains their established interests in classic movies, actor-driven stories, musicals, and blu-ray media quality. Positive reviews are given for strong performances, engaging dialogue, and comedic elements. The user also values dramatic and epic storytelling (“It has been eight years,” “A Walk in the Clouds”), as well as ensemble casts (“The Great Escape”). Dislikes in current selections relate mainly to generic genre film pitfalls and weak story elements. Preferences appear stable, with ongoing appreciation for classic cinema, musically oriented films, TV series, and high production or media value. Dislikes remain targeted toward lacking character depth or weak genre execution.  Overall, the user's preferences show consistency, with minor critical shifts concerning presentation and storytelling, but the principal patterns persist across phases.",
+    "source_file": "amazon_faithfulness_judgements_gpt4.1.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2SP52NH44LRDS",
+    "profiling_model": "gpt4.1",
+    "profile": "Early stage: The user's initial preferences show a clear dislike for movies lacking dialogue or strong narrative elements, as evidenced by the dislike for \"Wall-E Mandarin Chinese Edition\" due to its absence of dialogue. Early likes are focused on movies with compelling stories, sequels, and family appeal (\"Angelina Jolie confirms her status,\" \"Life is a complicated journey,\" and \"One of the worlds most\"). The user expresses disinterest in films centered around drugs (\"City of God\") and unconventional weapon usage (\"No Country for Old Men\"). Appreciation is given to masterpieces, suspenseful movies, and foreign films with surprises.  Middle stage: In the middle of their history, the user refines preferences by emphasizing the quality of actors, story depth, and genre conventions. Dislikes are consistently aimed at films perceived as slow, overly verbose (\"Reservoir Dogs,\" \"Academy Award winner Anthony Hopkins,\" \"The powerful presence of Russell\"), or lacking excitement. The user shows positive sentiment toward movies that avoid excessive use of special effects and action without substance (\"What could be a skillful\"), and repeatedly compares films to superior alternatives, particularly favoring \"Taken,\" \"Leon the Professional,\" and \"Django Unchained.\" There's increasing acknowledgment of strong performances in foreign, suspense, and horror films, as well as original versions over remakes.  Current stage: Recent preferences remain stable, with continued favor toward foreign films, classic horror, and strong narrative-driven movies (\"Ringu,\" \"The Devils Backbone,\" \"Audition,\" \"La Femme Nikita\"). The user persists in comparing movies to preferred titles and shows critical sentiment toward films viewed as boring, predictable, or lacking genuine thrills. Neutral reviews typically cite solid acting but a lack of memorable story, while negative reviews frequently reference better alternatives. The user maintains a preference for originality, well-executed stories, and talented acting ensembles, especially in foreign and action genres.",
+    "source_file": "amazon_faithfulness_judgements_gpt4.1.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AGQY11NLQJ2JL",
+    "profiling_model": "gpt4.1",
+    "profile": "Early stage: The user's initial preferences show a consistent dislike for films featuring older actors performing \"stupidly,\" while expressing enjoyment for a variety of movies with positive remarks focused on actor performances, emotional impact, and unique storytelling. Dislike is noted for specific movies, especially those with unsatisfying plots or performances, such as \"Big science has expelled smart,\" \"Man Who Never Was,\" and \"The Grudge,\" but most early sentiments are positive.  Middle stage: The user continues favoring films with strong performances and interesting or emotional storylines, frequently highlighting actors like Jim Carrey, Reese Witherspoon, and Johnny Depp. Positive reviews are extended to diverse genres including comedy, drama, and psychological thrillers, while the user occasionally expresses neutral or critical views about certain films' themes or execution. There is a notable appreciation for performances in international and art house films, with specific recommendations for emotionally mature audiences. Dislike is reinforced for films the user finds poorly acted or lacking in value.  Current stage: Recently, the user's preferences remain stable, displaying enjoyment for movies with good actor performances, witty comedy, emotional complexity, and unique narratives. Negative sentiments are still reserved for movies considered poorly performed or unoriginal, but the user’s positive assessments focus strongly on cast quality and story depth. Neutral reviews appear occasionally, indicating some openness to varied experiences. Overall, there is a consistent pattern of appreciation for talented actors and well-crafted movies, regardless of genre, balanced by selective criticism of films failing to meet these standards.  In summary, the user's preferences have shown consistency throughout, with a strong and ongoing emphasis on acting quality, emotional content, and distinctive storytelling as stable touchpoints for enjoyment, while criticism is targeted at films perceived as lacking in these aspects.",
+    "source_file": "amazon_faithfulness_judgements_gpt4.1.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1GGOC9PVDXW7Z",
+    "profiling_model": "gpt4.1_narrative",
+    "profile": "Early stage: The user's preferences in the earliest items show a mix of sentiment, with dislike for \"The Brothers Grimm\" due to its busy narrative, and like for \"What's Up, Tiger Lily\" based on its humor and unique concept. The user expresses neutral sentiment toward some comedies, appreciating touching romantic moments, and generally enjoys dramatic performances and character depth, notably in \"Little Caesar.\"  Middle stage: As the user continues to engage with various genres, a distinct pattern emerges: positive sentiment dominates reviews of drama, science fiction, classic films, ensemble comedies, and movies with strong character arcs, notable performances, and moments of levity within otherwise dark stories. Negative sentiment is reserved for films with technical issues or perceived flaws in execution, such as \"The Tommyknockers\" (audio issues), and those with unsatisfactory storylines or presentation (\"Academy Award nominees Bill Murray,\" \"Take lurid 1970s B movies,\" \"Bruce Willis is back in\"). Neutral responses persist for films that provoke neither strong enjoyment nor dislike.  Current stage: In more recent items, the user's preferences remain consistent, with an ongoing positive sentiment toward a broad array of genres including horror, documentary, science fiction, drama, comedy, action, and thriller. The user continues to favor films with interesting plots, memorable scenes, and well-developed characters, and often notes specific aspects such as cinematography, performance, or narrative structure. There is no marked shift in preference; instead, the user maintains an openness to diverse genres while expressing particular enjoyment of engaging stories, ensemble casts, and films with emotional or thematic resonance.  Overall, the user's preferences display a sustained appreciation for a wide variety of films, with a tendency to dislike only those with technical flaws or dissatisfying execution, while showing consistent enthusiasm for character-driven narratives and well-crafted cinematic moments.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4.1_narrative.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3U5JCXIXTGSLN",
+    "profiling_model": "gpt4.1_narrative",
+    "profile": "Early stage: The user's initial preferences show a broad interest in a variety of movie genres and styles, including classic, international, and cult films. Reviews indicate positive sentiments for most titles, with particular appreciation for unique storytelling, strong performances, and memorable soundtracks. Neutral or constructive comments appear for a few films, suggesting openness but some critical discernment.  Middle stage: Over time, the user demonstrates continued liking for films spanning drama, action, comedy, romance, and horror. Listings include both well-known and niche titles, reinforcing an interest in diverse cinematic experiences. The user maintains positive sentiments especially for films with compelling narratives, emotional impact, or noteworthy cast performances. There is sporadic critical feedback noted for select films (e.g., dislike for \"National Security Special Edition\" and \"Daredevil\"), but overall enjoyment persists for the majority.  Current stage: In recent entries, the user continues to engage with a wide selection of genres, consistently expressing liking for most reviewed movies. Critical remarks and neutral reviews are present but remain a minority. The preference pattern remains stable, with a tendency to recommend favorites and praise films for elements such as humor, emotional resonance, or strong acting. Negative sentiments appear occasionally when specific shortcomings are perceived, but do not cause a significant shift in overall preferences.  In summary, the user's preferences have remained largely steady over time, with a broad enjoyment of diverse movie genres and styles. Positive sentiment toward engaging narratives and performances persists, punctuated by occasional neutral or negative feedback for specific titles.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4.1_narrative.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A13DQTXG02HZC1",
+    "profiling_model": "gpt4o_V2",
+    "profile": "**User Profile Summary:**  **General Sentiment:** The user has a predominantly positive sentiment towards a broad range of movie genres and formats, demonstrating a keen interest in cinematic experiences. There are a few exceptions where the user expresses a neutral or negative sentiment, which appear to be connected to specific movie elements.  **Interests and Preferences:** 1. **Genres and Themes:** The user exhibits a strong interest in drama, war movies, and biographical films as evidenced by their positive sentiments towards titles like \"Tae Guk Gi - The Brotherhood of War,\" \"The Aviator 2004,\" and \"Walk the Line.\" They also appreciate historical and true-story narratives such as \"Flags of Our Fathers\" and \"Letters from Iwo Jima.\"  2. **Special Editions and Extras:** The user frequently expresses appreciation for DVDs and Blu-ray discs with special features and extras, which enhance the overall viewing experience. This is indicated by their positive reactions to titles such as \"The Illusionist Full Screen Edition\" and \"Pirates of the Caribbean At Worlds End Two-Disc Limited Edition.\"  3. **Character-Driven Stories:** There is a clear preference for films with well-developed characters and narrative depth. Movies like \"A Good Year\" and \"Babel\" reflect this interest, as they focus on character development and intricate storytelling.  4. **Appreciation for Classics and Notable Actors:** The user shows a liking for classic films and standout performances, as seen in their favorable sentiment towards titles such as \"Sanjuro The Criterion Collection\" and admiration for actors like Leonardo DiCaprio and Forest Whitaker.  5. **Humor and Comedy:** Although mostly focused on serious and dramatic films, the user also enjoys light-hearted and comedic films, exemplified by positive reviews for movies such as \"Casanova\" and neutral sentiments towards lighter fare like \"Music and Lyrics Widescreen Edition.\"  6. **Cultural and International Films:** A consistent interest is shown in movies that explore different cultures or international themes, with positive sentiments towards \"Turtles Can Fly\" and notable movies from other countries.  **Dislikes and Minimal Interest:** 1. **Simplistic or Repetitive Content:** The user tends to have a neutral to negative sentiment towards movies with a perceived lack of depth or originality, such as \"Coffee and Cigarettes,\" and to titles with predictable plots, as inferred from their neutral review of \"Alfred Hitchcock fans may experience.\"  **Predictive Sentiment Towards New Business:** Given the user's interest in well-crafted movies with special features, historical or character-driven narratives, and occasional lighter comedies or culturally rich content, their sentiment towards a new business offering similar cinematic experiences (e.g., a new movie streaming service with a focus on curated special editions and international films) is likely to be positive.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1EMDSTJDUE6B0",
+    "profiling_model": "gpt4o_V2",
+    "profile": "1. **Preference for Relatable and Realistic Characters**: The user appreciates movies where characters are relatable and well-portrayed, as seen in reviews for \"Donnie Darko,\" \"Friday Night Lights,\" \"Spartan,\" and \"In Good Company.\" They value actors who can bring depth and realism to their roles.  2. **Interest in Complex and Unique Narratives**: The user likes stories with intriguing and unconventional plots, as evidenced by their positive sentiments for \"Donnie Darko,\" \"Suspect Zero,\" and \"The Village.\" They appreciate a blend of genres, as noted in \"Suspect Zero\" with its mix of thriller, sci-fi, and psychology.  3. **Positive Sentiment Towards Action and Adventure Genres**: The user has shown a favorable sentiment towards action and adventure genres, liking titles such as \"Oceans Twelve,\" \"Ladder 49,\" and \"Coach Carter.\" They might be inclined to enjoy new offerings in these categories.  4. **Interest in Horror Movies**: Despite the neutral sentiment towards some horror titles, the like for \"White Noise\" and \"The Hole\" suggests an interest in horror films that offer something unique or are grounded enough to be believable.  5. **Appreciation for Quality Acting and Production**: The user frequently comments on the quality of acting and production, favoring films where these aspects are well-executed as seen in reviews for \"The Woodsman,\" \"The Dead Zone,\" \"Hitch,\" and \"The Aviator.\"  6. **Neutral Stance on Older or Historical Movies**: The user tends to show neutral sentiments towards older movies or those with a historical backdrop, such as \"Crazies,\" \"Hamburger Hill,\" and \"Somewhere in Time.\" This may indicate a less pronounced interest in films primarily characterized by historical or retro elements.  7. **Potential Disinterest in Films Without Distinctive Elements**: The user may set neutral sentiments if the movie doesn’t offer distinctive or special qualities, as seen in reviews for \"Hamburger Hill,\" \"Flight of the Phoenix,\" and \"Phone Booth.\"  8. **Interest in Innovatively Styled or Presented Films**: The user liked \"Sin City\" and noted its connection to graphic novels, suggesting an interest in movies with a unique visual style or presentation.  Predicting Sentiment for a New Business: - If the business involves innovative, engaging, and relatable experiences, especially in the entertainment or media sector, the user might show a positive sentiment. - If the offering emphasizes quality presentation and execution, it aligns with the user’s appreciation for quality acting and production. - A business offering requires a unique or complex story to appeal strongly to this user's interests.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1GHUN5HXMHZ89",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user has a predominant interest in movies, focusing on genres such as action, comedy, horror, drama, and fantasy. The sentiment analysis reveals a strong preference for action-packed narratives with engaging plots and exceptional performances. There is a notable appreciation for movies with high-quality special effects, intense action sequences, and compelling storytelling. The user enjoys films featuring robust character development and strong acting performances, frequently mentioning the cast's quality and the movie's ability to keep them engaged. This is evident from their positive reactions to titles like \"Aliens,\" \"The Rundown,\" and \"Six Days Seven Nights.\"  The user also displays a preference for horror movies, though their sentiments can vary based on the perceived quality of plot execution and the realism of the story, as seen in their varied responses to horror films. Despite occasional criticism, the user generally appreciates films with an element of surprise or a mysterious twist, shown by their positive sentiment towards movies featuring unpredictability and depth, such as \"Angelina Jolie confirms her status.\"  The user is not particularly fond of formulaic or poorly executed racing films, which is highlighted by their negative sentiment towards \"TEAM DUSTYDusty Dane CookDusty.\" This suggests that they may react negatively towards genres or themes they consider overused or lacking originality.  In terms of studio preferences, the user seems to favor films released by major studio names, including Lionsgate, 20th Century Fox, and Warner Home Video. They also appreciate well-crafted comedies that balance humor with engaging stories, as reflected in their sentiments towards \"Top Secret\" and \"The Big Easy.\"  When predicting this user’s sentiment towards a new business, particularly in the context of movies, it would be advisable to emphasize the quality of storytelling, the cast's performance, and the uniqueness of the film’s narrative and action sequences. Additionally, marketing that aligns with major studio releases they've previously enjoyed may yield a positive reaction.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1K3NQAO49LXL2",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user exhibits a strong preference for films and TV shows from a variety of genres, with a notable inclination towards classic comedies, adventure, and science fiction. Their interest is particularly strong in films featuring iconic and classic elements, as reflected in their positive sentiments towards works like \"Charlie Chaplin\" films, the \"Rocky\" series, and \"Back to the Future.\" The user appreciates a blend of humor, nostalgia, and action in storytelling, with favorite attributes including unique plots (\"Man Who Knew Too Little\"), comedic elements (\"Animal House,\" \"The Simpsons\"), and adventurous narratives (\"Pirates of the Caribbean\" series). They express a preference for works with rich music or iconic soundtracks, as seen in their appreciation for \"Woodstock\" and views on the supplements (\"Widescreen Rated PG 13. Academy\").  While titles like \"Top Gun\" and \"Ghostbusters\" did not strongly connect with the user, the reviews highlight a nuanced appreciation for the elements within films, such as soundtracks and scripts. The user's neutrality towards some titles suggests they have discerning tastes, seeking distinct or memorable experiences. Collectively, their sentiment history points to an affinity for films that are engaging, possess strong characterization, and perhaps have a historical or cultural significance, as inferred from the classic and whimsical nature of titles they favorably reviewed (e.g., \"Barbarella,\" \"Doctor Zhivago\"). Predicting their sentiment towards a new business or film, one might expect them to favor offerings that are unique, nostalgic, or have elements that enrich the narrative or viewing experience in memorable ways.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1TW9ZGRDQQZ2Y",
+    "profiling_model": "gpt4o_V2",
+    "profile": "**User Profile Summary:**  **Primary Interests:**   The user has a notable preference for movies and TV content, particularly within the action, adventure, and thriller genres, which is evident from the positive sentiments expressed towards films featuring these themes. There is a consistent appreciation for high-quality production values, such as visual splendor and effective CGI, seen in titles like \"Les Miserables\" and movies involving physically compelling visuals like those by Ridley Scott.  **Performance & Direction:** The user highly values strong performances from both lead and supporting actors, with frequent mentions of good acting as a notable highlight (\"Kate Beckinsale in action movies,\" \"good performances by Daniel Craig and Rachel Weisz,\" and \"Shia LaBeouf's career-best performance\"). There is an admiration for directors who can enrich a film with a unique vision, as illustrated by comments on directors like Steven Spielberg and Ridley Scott’s work.  **Filmmaker Recognition:** The user seems to have a keen interest in films by acclaimed directors and those that feature Oscar-winning talent. They have expressed liking for work from directors like Edgar Allan Poe and Alexander Payne.  **Narrative & Execution:** The user's appreciation extends to films with engaging narratives, as they are drawn to movies with rich storytelling, comedic elements, and thrillers with intricate plots (\"a killer thriller that weaves one twisted web\" and \"movies with twists\"). They have a fondness for films that balance action with intelligent storytelling, as indicated by their interest in movies having unexpected twists and complex narratives.  **Other Interests:** Beyond the specific genres, the user enjoys films where the artistic and emotional aspects are well-blended, such as those with memorable villains or awe-inspiring visual execution (\"stunning visual masterpiece,\" \"pure entertainment\").  **Potential Sentiment Prediction for New Business:** When predicting user sentiment towards a new business (e.g., a new film release), if the content offers a blend of high production value, renowned actor/director involvement, and engaging narratives with strong performance elements, it is likely to generate a positive sentiment from the user. Conversely, if these elements are lacking, the user may adopt a neutral or less enthusiastic sentiment.  Overall, the user shows a tendency towards content that is both intellectually and visually stimulating, with high regard for quality in acting and directing.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A20TJ5P97W5MS1",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user exhibits a strong affinity for classic and influential films, often appreciating movies with historical significance or cultural impact. This is evident from their interest in films like \"Citizen Kane Collectors Edition,\" \"The Conversation,\" and \"Cries and Whispers.\" They appreciate innovative cinematography and storytelling techniques, as demonstrated by their interest in \"Citizen Kane Collectors Edition\" and \"The Day the Earth Stood Still.\" The user values films with strong directorial presence and vision, which can be seen in their appreciation for works like \"City Lights\" and \"Dancer in the Dark.\"  The user shows a preference for movies that evoke strong emotional and psychological responses, such as \"Crash\" and \"Happiness.\" They enjoy films that challenge conventional narratives and offer unique perspectives, as seen in their positive sentiments towards \"Cloverfield\" and \"A Clockwork Orange.\"  Genres of interest include classics, cult movies, horror, and science fiction, indicating a diverse taste in film. The user has expressed particular interest in movies with either a haunting or thought-provoking atmosphere, as observed in their reviews of \"A dark and creepy film\" and \"Dark Star.\"  The user also has a noticeable interest in films with a strong emphasis on character development and storytelling, enjoyed in movies like \"The Dark Knight\" and \"Cool Hand Luke.\" They appreciate movies exploring complex themes and characters, such as in \"Dog Day Afternoon\" and \"Cool Hand Luke.\"  In summary, the user is a film enthusiast with a preference for classics and intellectually stimulating movies, valuing innovative and compelling storytelling across various genres. They are likely to have a positive sentiment towards films with strong directorial vision, intricate plots, and emotional depth.  To predict the user's sentiment towards a new business, particularly in the film industry, it would be beneficial to consider businesses that offer classic and thought-provoking films, focus on high-quality cinematography, and engage in storytelling that challenges audiences.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A25UZ7MA72SMKM",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user has a strong liking for a wide range of movies, particularly those enriched with compelling performances, smart dialogues, and intriguing plots. The user consistently enjoys films with stellar acting talent, such as Oscar-winning directors, classic films with comic moments, or dramatic storylines. They appreciate the art of storytelling, as evident in their enthusiasm for epic tales like those involving Bilbo Baggins, Bond movies, or other genre-defining narratives. Sci-Fi and fantasy genres appeal to the user, highlighted by their interest in series like Doctor Who, Babylon 5, and Star Trek. Boxed sets and collectible editions also catch the user's fancy, suggesting an appreciation for special packaging or additional content. They appear to favor titles from renowned studios like MGM and Warner Home Video, often indicating interest in studio specials and premieres.  Despite an overall preference for films across various genres, the user shows some dislike towards specific narrative elements, such as uninspiring vampire stories or moments that detract from storytelling and atmosphere in comic-based films. They also demonstrate styles preferences, such as disapproving of certain media formats that don’t meet their expectations. The user occasionally critiques attempts at humor or charm that feel forced, as seen in titles like Gulliver's Travels.  In predicting the user's sentiment towards a new business—particularly one related to movies or entertainment—it would be essential to ensure the business offers high-quality productions, commendable directing and acting, and fresh takes on storytelling. Productions with epic scopes or classic elements that blend comedy and drama might appeal strongly to the user. Additionally, engaging features such as boxed sets, collectibles, and high-quality media options could positively influence their sentiment.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A275WB4PYH6227",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user exhibits a strong preference for movies within the Action, Adventure, Horror, Thriller, and Drama genres, as indicated by their positive sentiments toward titles like \"Untouchables,\" \"Enemy at the Gates,\" and \"Return of the Living Dead 3.\" They appreciate high-quality picture and sound, repeatedly noting when DVDs have good picture transfers or sound quality, though they often express disappointment when special features are lacking. For example, they mentioned the Collector's Edition for \"Dragonheart\" for its better features and picture quality.  This user shows an affinity for films with strong performances, praising acting in movies such as \"The Exorcist III\" and \"Gandhi.\" They also enjoy films with intriguing plots and character depth, reflected in their enjoyment of \"Elvira Mistress of the Dark\" and \"Crocodile Dundee in Los Angeles.\" However, the user dislikes movies with weak storylines or implausible plots as observed with \"Battlefield Earth\" and \"Jaws 4: Revenge.\"  Special features and extras significantly enhance the user's viewing experience. Although, they often comment on the quality of these features, indicating an interest in behind-the-scenes content, sound quality enhancements (e.g., DTS or Dolby Digital), and collectible editions.  In terms of production, the user seems to favor well-executed direction and cinematography, as their positive reviews often align with these elements. The user's reviews indicate a level of patience and understanding when given notice of upcoming special editions or re-releases, suggesting they value improved versions.  In summary, this user is likely to have a positive sentiment towards a well-rounded, action-packed, and narratively strong film with notable performances, good picture and sound quality, and valuable special features. A business offering an immersive cinematic experience with high production values and comprehensive DVD/Blu-ray editions would likely garner positive sentiment from this user.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A27H9DOUGY9FOS",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user has demonstrated a consistent interest in films and television shows across various genres, including science fiction, fantasy, drama, comedy, and action. They appreciate complex narratives and character development, often favoring stories that offer intellectual engagement, emotional depth, and a significant payoff. The user tends to like films that challenge conventional storytelling, offer unique perspectives, or feature intricate plots that encourage audience reflection.   They appear to have a particular fondness for indie films and productions with a strong directorial vision or unique narrative style, as indicated by their positive sentiments towards titles like \"Mr. Magoos Christmas Carol,\" \"Cronos,\" and \"Closer in spirit to a.\" Their reviews suggest an appreciation for films with well-developed characters, smart dialogue, and a blend of drama with comedic or fantastical elements.   The user is also drawn to films with a strong auditory and visual aesthetic, as seen in their enjoyment of \"Pans Labyrinth New Line Two-Disc Platinum Series,\" and storytelling marked by attention to dialogue and performance, as demonstrated by their reviews of \"From Matt Reeves &x2013 the,\" \"Impossible,\" and \"Diablo Cody Juno has written.\"   They may appreciate works that offer social commentary or a deeper exploration of human experiences, often gravitating towards films with complex characters or those set against significant historical or real-life events, as suggested by their interest in titles like \"LAWLESS is the true story,\" and \"Inspired by true events, COMPLIANCE.\"  Based on their history, it is likely that they would respond positively to a new business that offers a curated selection of films or series that are innovative, narrative-driven, and possibly include a mix of traditional and unconventional genres. A service that highlights indie filmmakers, unique directorial voices, or offers thoughtful film critiques could appeal to their tastes.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2KG8WLR1AKO12",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user exhibits a strong preference for dramas, as evidenced by their positive sentiments towards titles like \"The Clearing,\" \"Thirteen,\" \"United 93,\" and \"The Great Raid Widescreen Directors Cut,\" which are categorized under Drama. They also appreciate films with strong performances and acting, as highlighted in reviews for \"The Woodsman,\" \"Jarhead Widescreen Edition,\" \"The Assassination of Richard Nixon,\" and \"Hamburger Hill.\"  There is a recurring interest in films that depict historical or real-life events, such as \"Cinderella Man Widescreen Edition,\" \"The Motorcycle Diaries Widescreen Edition,\" and \"Diary of Anne Frank.\" The user seems to value authenticity and realism in storytelling, as seen in their reviews for \"Kinsey\" and \"Bronx Tale.\"  Despite a general liking for films categorized under Studio Specials from various entertainment studios (Sony, Universal, Miramax, Lionsgate), films like \"Crash Widescreen Edition\" received a negative sentiment when perceived as ideologically biased or lacking in realistic portrayal.  Interestingly, the user demonstrates a balanced reception towards films that are somewhat controversial or have layered thematic content, such as \"Syriana Widescreen Edition\" and \"Munich Two-Disc Collectors Edition,\" which were received neutrally.   Comedic elements are appreciated, albeit with a critical eye, as seen with \"Man in the White Suit,\" suggesting that while the user enjoys humor, it must be executed well to be appreciated.  Overall, the user's profile indicates a preference for films with substantive narratives, compelling performances, and those that provoke thought or depict complex historical narratives. Given this, the user's sentiment towards a new business or product is likely to skew positively if it aligns with these interests, offering depth, high quality, and authenticity.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2KJOWQAADBFM8",
+    "profiling_model": "gpt4o_V2",
+    "profile": "**User Profile Overview:** The user has shown a significant preference for films, with a predominant inclination towards horror and comedy genres. The sentiment analysis from the provided history indicates a strong tendency to appreciate and enjoy horror movies, sequels, and films featuring iconic characters or themes.   **Genre Preferences:** 1. **Horror:** The user frequently watches and likes horror movies, particularly series and sequels such as \"Halloween,\" \"Friday the 13th,\" and \"A Nightmare on Elm Street.\" They appreciate iconic horror figures like Freddy Krueger and Jason Voorhees. 2. **Comedy:** There is a notable interest in comedy, enjoying movies that are funny or have comedic elements, such as \"Bruce Almighty\" and \"Daddy Day Care.\" 3. **Action & Adventure:** The user enjoys action films like \"Scarface\" and \"Complete Adventures of Indiana Jones,\" indicating a preference for engaging and thrilling storylines. 4. **Animation & Feature Films:** With a positive review of \"Beavis & Butthead Do America,\" there is also interest in animated and feature films, especially those with humor.  **Sentiment Trends:** - **Likes:** A significant number of reviews are positive, often using phrases such as \"worth watching,\" \"worth buying,\" and \"enjoyed.\" This suggests that when the user enjoys a film, they are likely to recommend it. - **Neutral:** Neutral sentiments are rare but indicate that while some films are neither outstanding nor disappointing, they fulfill expectations to some extent. - **Dislikes:** Dislikes are infrequent, with negative feedback primarily focused on a lack of action or excitement.  **Interest in Sequels/Series:** The user shows enthusiasm for sequels and film series, displaying curiosity about developments in film storylines (e.g., \"Scooby-Doo,\" \"Child's Play,\" and \"Indiana Jones\").  **Characteristics of Liked Movies:** - **Iconic Characters/Stories:** Films with well-known characters or stories are well-received. - **Humor and Entertainment Value:** Films that are funny and entertaining tend to be liked. - **Engaging Plotlines:** Movies with engaging, exciting, or thrilling plotlines are positively received.  **Conclusion:** Based on the user's history, new businesses focusing on horror and comedy, especially those with well-known characters or continuations of popular series, are more likely to receive a positive sentiment. The user's appreciation for humor, iconic stories, and engaging plots should be key factors in predicting their sentiment towards new films or series.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2T2MYZEB81NOQ",
+    "profiling_model": "gpt4o_V2",
+    "profile": "This user has a strong affinity for action-packed movies, often appreciating elements such as intense fight scenes, good acting, suspenseful music, and special effects. They show a particular interest in films with strong, heroic protagonists and enjoy narratives that include suspense, science fiction, and fantasy themes. This is evidenced by their positive sentiments towards titles like \"The Fast and the Furious,\" \"2 Fast 2 Furious,\" \"The Terminator,\" \"Die Hard,\" and the \"Star Wars\" series, which all include thrilling action sequences and strong characters.  The user's film preferences suggest a favoring of genres including action, science fiction, fantasy, and occasionally horror, though the user seems to have mixed feelings about horror based on the varied sentiments towards films like \"Friday the 13th\" (liked) and \"Jaws\" (disliked). The admiration for the \"Alien vs. Predator\" and \"Star Wars\" series indicates an appreciation for movies with extraterrestrial elements and epic battles.  The user reacts positively to films that are considered masterpieces, as evidenced by their enjoyment of movies like \"Total Recall\" and \"Happy Gilmore,\" indicating a preference for well-regarded films, regardless of genre. However, the user has shown some aversion to certain films that don't align with their taste, as seen with their dislike for \"The Lion King 1 1/2,\" \"Two Brothers,\" and \"Jaws,\" which might suggest a distaste for content perceived as less engaging or ineffectively humorous.  While the reviews show a strong pattern of likes, there are neutral sentiments towards films such as \"Hulk Special Edition,\" \"Kung Fu Hustle,\" and \"The Jackal,\" suggesting that while they may not intensely dislike these categories, they require more engaging plots or unique elements to garner a positive sentiment.  Overall, the user’s sentiments suggest that they are most likely to enjoy a new business or film if it features compelling action sequences, strong and admirable characters, elements of suspense or surprise, and high-quality production standards. They are less likely to positively receive content that lacks these characteristics or fails to engage them thoroughly.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2XQMGE2YY88DC",
+    "profiling_model": "gpt4o_V2",
+    "profile": "User Profile Summary:  Interests: The user has a strong interest in movies, particularly those with elements of wit, irony, and humor. They seem to appreciate films that incorporate clever dialogue and provide solid entertainment. There is a noticeable inclination towards romantic comedies, action genres, and films that feature complex character development. Additionally, the user shows an appreciation for the technical aspects of filmmaking, such as cinematography and acting performances.  Likes and Preferences: - The user tends to favor movies with witty dialogue and irony (e.g., Joss Whedon's works, Shaun of the Dead). - They appreciate comic book hero movies and films based on well-known franchises (e.g., Serenity, Iron Man 3). - The user values strong performances and character development, although criticism is given when characters are not credible or likable. - Romantic comedies and films that offer a blend of humor with an unusual story or character pairing are well-received (e.g., The Dictator). - Movies with a mix of genres including action, comedy, and romantic elements are likely to interest the user.  Dislikes and Neutral Sentiment: - Films where characters lack development or emotional depth are viewed less favorably (e.g., The Chronicles of Narnia, Few filmmakers have ever had). - The user shows neutrality or slight dislike towards movies that fail to provide credible characters or where the plot does not maintain interest (e.g., Pacific Rim). - Re-makes with an ironic tone or films with predictable plots do not necessarily engage the user unless saved by other aspects such as performances or direction.  Potential Sentiment Prediction: Given the user's history, a new business in the movie industry that emphasizes clever storytelling, high-quality character development, impressive cinematography, and unique genre combinations is likely to be met with positive sentiment. Businesses focusing on re-makes or overly formulaic stories might receive more neutral or negative responses unless compensated by other positive elements (like strong direction or performances).",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A31ARSC1LGY8WK",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user has shown a diverse interest predominantly in movies, with a strong inclination towards well-acted films and unique storytelling. The user appreciates:  1. **Acting and Performances**: The user consistently appreciates strong performances and well-cast roles, as seen in reviews for \"The Verdict,\" \"The Insider,\" and \"L.A. Confidential Snap Case.\"  2. **Director’s Craft and Style**: They value directorial style, such as unique narrative methods or stylistic choices, with \"Barry Lyndon\" and \"No Country for Old Men\" receiving praise for their direction.  3. **Storytelling and Themes**: The user enjoys films with compelling storytelling or exploration of deep themes, such as \"The Treasure of the Sierra Madre\" and \"This two-disc Special Collectors Edition presents Paul\" which explore human nature and American themes, respectively.  4. **Critique of Familiarity**: There is a notable dissatisfaction with predictability and familiarity, as seen in the neutral sentiment of \"Terminator 3 Rise of the Machines\" and narrative structures in \"Pat Garrett and Billy the Kid.\"  5. **Genre Preferences**: The user has a preference for classics, art house, drama, and films with historical or cultural significance (\"Cross of Iron,\" \"Rebecca,\" \"Sweeney Todd - The Demon Barber of Fleet Street Broadway Snap Case\").  6. **Dislikes**: The user tends to dislike films that are overly lengthy and lack compelling narratives or that are marred by poor character development, as seen in reviews for \"Julie Delpy, having spent the\" and \"Reds.\"  7. **Neutral Feelings**: Films evoking neutrality often pertain to familiar narratives or style over substance, as noted in \"Mission Impossible 3\" where spectacle outweighs substance.  In predicting the user's sentiment towards a new business, particularly a movie-related entity, factors such as quality of acting, director’s reputation, and narrative uniqueness will be pivotal. Films or businesses providing unique, thought-provoking experiences will likely elicit a positive sentiment from the user.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A35ZK3M8L9JUPX",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user has a consistent track record of expressing positive sentiments (\"like\") across various film-related topics, suggesting a strong and diverse interest in movies. Key elements from their viewing history provide insights into their preferences and likely interests:  1. **Genre Preferences**: The user seems to have a broad taste in movie genres, including:    - **Science Fiction & Fantasy**: Titles like \"Bridge to Terabithia Widescreen Edition\" and \"Equilibrium\" suggest a liking for both fantastical narratives and futuristic storytelling.    - **Action & Adventure**: Their appreciation for \"Prey\" indicates a preference for survival and action-driven plots.    - **Comedy**: Enjoyment of films in this genre, such as ones listed under “Movies & TV>Independently Distributed>Comedy,” suggests they value humor in entertainment.  2. **Appreciation for Cinematic Elements**:    - **Acting**: Reviews frequently mention strong performances, such as in \"Bridge to Terabithia,\" highlighting a keen appreciation for quality acting and character development.    - **Visual and Audio Appeal**: The user values films with exceptional visual effects and soundtracks, as evidenced by reviews of titles like \"Director Peter Jackson takes a\" and \"After the visual bombast of,\" indicating an appreciation for high production values.  3. **Storytelling and Plot**: The user enjoys well-written narratives and originality in plot development. Reviews often highlight themes of wisdom, survival, and the human condition, as in \"Four kids are driving through\" and \"After 12 years of thinking.\"  4. **Character-Driven Stories**: The preference for \"The hangman did his job\" and interpersonal dramas like \"Michael Oher Quinton Aaron knows\" suggests the user highly values character growth and development, alongside intriguing character dynamics.  5. **Overall Movie Experience**: The user appreciates movies that deliver an engaging and cohesive cinematic experience. Films like \"In the Line of Fire,\" which are well-written and acted, appear to resonate with them.  In summary, this user gravitates towards diverse thematic elements, compelling character arcs, quality production elements, and storytelling that captures the imagination. For a new business or movie to resonate with this user, it should emphasize excellent acting, strong visual and narrative elements, and offer a multifaceted entertainment experience.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3956O40ZZYFMY",
+    "profiling_model": "gpt4o_V2",
+    "profile": "**User Profile Summary:**  The user exhibits a strong interest in movies, with a particular penchant for films involving action, drama, and thrillers. They seem to appreciate well-directed movies with strong performances and compelling storylines. A significant number of positive sentiments stem from movies under the categories of \"Studio Specials,\" \"Warner Home Video,\" and \"Action & Adventure,\" indicating a fondness for blockbuster-style films and mainstream cinema.   **Positive Sentiment Indicators:** - Enjoys movies featuring great action sequences as evidenced by positive reviews of action-heavy movies like \"Die Hard\" and \"The Bourne Identity.\" - Appreciates nuanced acting and strong character portrayals, praising actors such as Clint Eastwood and actresses noted for their beauty and talent. - Movies with groundbreaking or notable special effects, like \"The Matrix,\" receive favorable reactions.  **Neutral Sentiment Indicators:** - The user has neutral feelings toward movies perceived as average or those falling into generic plots. Describes them as \"decent\" or \"worth renting\" but not worth purchasing or overly memorable. - Could have mixed responses to horror or comedy genres unless they exceed generic expectations to offer unique entertainment.  **Negative Sentiment Indicators:** - Dislikes movies with certain actors they dislike or movies associated with negative past memories, such as the reference to \"Titanic.\" - Critiques movies for poor writing, acting, or direction if they fail to meet personal standards or expectations, indicating a disdain for low-quality production values.  **Predictive Interest Assessment:** For a new business focusing on movies, especially in the genre of action, drama, thriller, or studio specials, this user is likely to respond positively if the movies display strong direction, casting, and action sequences. However, offerings should avoid those featuring actors the user has previously disliked or productions that could be perceived as low-effort generic films. The user values depth and quality in film editing, casting, and narrative execution in these genres.  Overall, engaging this user would likely require showcasing well-crafted action or drama projects with commendable performances and production value. By avoiding highly predictable or generic content, the chances of a positive sentiment towards the new movie business increase substantially.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3AEYDNYCWH2IZ",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user profile indicates a strong preference for movies and TV series characterized by themes that include family, adventure, comedy, romance, suspense, and emotional depth. This user shows a consistent preference for content that offers feel-good, family-oriented entertainment, often providing positive sentiments towards family movies (e.g., \"Jumanji,\" \"Love Comes Softly,\" \"Chicken Little\") and adventure films (e.g., \"Batman Begins\").   Nostalgia plays a significant role in the user's preferences, as seen in choices like \"Full House Season 1,\" \"The Golden Girls Season 1,\" and \"Prancer,\" suggesting a fondness for classic or retro television series and movies. The user also enjoys films and series featuring strong character performances and chemistry among actors, appreciating compelling narratives with emotional or romantic elements. Examples include \"Mr. & Mrs. Smith,\" \"The Wedding Date,\" and \"A Lot Like Love.\"  There is evidence of a liking for comedy, especially where it intersects with family dynamics or romance, as shown in reviews for \"Herbie Fully Loaded,\" \"Kicking & Screaming,\" and \"A Lot Like Love.\" This suggests that humor combined with relatable themes is particularly appealing to the user.   The user also values suspense and plot twists, given positive mentions of films like \"The Interpreter,\" \"Dark Water,\" and \"The Skeleton Key,\" indicating an appreciation for engaging stories that keep the user guessing or involve thrilling elements.  Overall, the user seems drawn to narratives that involve strong character development, emotional resonance, humor, adventure, and elements of surprise or romance. They show a universal liking for mainstream movies and TV series that are either action-packed or deliver a heartfelt, comedic, or romantic experience.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3EJYJC25OJVKK",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user displays a strong preference for movies and TV shows across a variety of genres, with a notable inclination toward dramas, comedies, and action/adventure films. They tend to appreciate complex narratives, character development, and innovative storytelling, as evidenced by their positive sentiments towards movies like \"The Godfather Collection\", \"Batman Begins\", and \"King Kong.\" The user enjoys nostalgic or classic titles, such as \"Labyrinth,\" \"The Godfather,\" and \"Predator,\" suggesting a fondness for enduring cinematic experiences.  The user values high production quality and innovative special effects, as seen in their reviews for films like \"Robocop\" and \"MirrorMask.\" They also appreciate when franchises or series culminate effectively, as seen with their enjoyment of \"Star Wars Episode III - Revenge of the Sith\" and \"Harry Potter and the Goblet of Fire.\"  Comedy is a favored genre, with particular praise for films like \"Bruce Almighty\" and \"Airplane.\" They prefer comedies that stand out or bring something unique to the table. The user is less impressed with certain films from major studios, reflecting a sense of disappointment in \"The Medallion\" and \"Sky Captain and the World of Tomorrow,\" suggesting they have high expectations for movies in familiar franchises or from renowned studios.  The user's enthusiasm for stories containing elements of redemption, complexity, or unexpected turns is apparent in their reviews of movies like \"Ladder 49\" and \"Manhunter.\" They appreciate strong performances by actors, which can elevate their overall enjoyment of a film.  In summary, the user is likely to respond positively to new films if they feature strong character arcs, quality storytelling, and innovative effects that contribute meaningfully to the narrative. They are also open to different genres but have a particular fondness for movies that combine well-executed emotional and thematic elements.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AB2AQMK9PCWWX",
+    "profiling_model": "gpt4o_V2",
+    "profile": "User Profile Summary:  1. **General Sentiment Trends:**    - The user exhibits a tendency towards a positive sentiment with a majority of entries marked as \"like.\"    - Neutral sentiment is often applied to movies where the user appreciates certain elements but finds some aspects lacking.  2. **Genres and Themes:**    - Preferred Genres: The user shows an interest in mystery, thrillers, and action genres, evident from *House of Games* (like), *Blade 2* (dislike), and *The Bourne Supremacy* (like).    - Fascination with complex narratives and psychological themes as seen in *Pi*, *Quills*, and *Mulholland Dr.*.  3. **Movie Styles and Attributes:**    - Appreciation for unique cinematic styles, including special effects and innovative cinematography, is apparent from the reviews of *Charlies Angels Full Throttle* and *Death Becomes Her*.    - Enjoys films with historical or retro elements, noted in *Purple Noon* and *Down with Love*.  4. **Character and Story Interaction:**    - Strong interest in character-driven narratives, particularly those involving dynamic characters or moral dilemmas, demonstrated by the user's liking for *Confessions of a Dangerous Mind* and *Arrested Development*.    - Expresses enjoyment in stories with antiheroes or morally gray characters, as seen in *A Perfect World* and *Sleepers*.  5. **Actors and Performance:**    - Appears to admire films featuring ensemble casts and robust performances, noted in comments about *Raging Bull* and *Catch-22*.  6. **Critiques and Frustrations:**    - Neutral sentiments are often due to minor critiques, such as unmet expectations in narrative tension or editing style, as seen in *The Manchurian Candidate* and *Man on Fire*.  7. **Viewing Preferences:**    - The user seems to prefer immersive storytelling with unexpected plot twists or revelations. This is favored in *The Bourne Supremacy* and *Arrested Development*, indicating an interest in films that challenge the viewer through surprise or layered storytelling.  Prediction Insight: Given this pattern of preferences, the user is likely to respond positively to a new business or movie that offers original narrative structures, compelling character development, and innovative cinematic techniques. Special interest lies in mystery, thriller, and action genres. Critiques are often around how well a film maintains its tension and delivers on its narrative promise.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AEL6AD2AL2UX8",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user has a predominantly positive sentiment towards movies, with a particular appreciation for dramas and comedies. They seem to value well-developed stories that offer insight into real life, as evidenced by their positive reaction to movies that blend drama and real-life situations (\"It was a love story\", \"Its unlikely that Shakespeare had\", and \"Kay Meryl Streep and Arnold\"). The user also enjoys movies with strong performances, valuing exceptional acting (\"From DreamWorks Pictures, the studio\", \"Les Miserables\", \"Kay Meryl Streep and Arnold\").   They generally appreciate movies that blend drama and comedy seamlessly, indicating a preference for films that can balance emotional depth with lighthearted elements (\"Kay Meryl Streep and Arnold\", \"Big Business\", \"Norman sees dead people\"). Additionally, they have shown interest in films with unique storytelling or non-traditional narratives (\"Definitely not your average retelling\", \"Brace yourself for an addictive\").  The user's positive sentiment extends to films with historical or documentary elements, indicating an interest in films that provide educational or nostalgic experiences (\"Titanic\", \"Endless Summer\"). They demonstrate an appreciation for animation and visual storytelling, as seen in their response to \"Norman sees dead people\".  They seem less enthused by horror films, large franchises, or films that fail to meet expectations (\"Halloween Resurrection\", indicated by a dislike and neutral sentiment). They also express critical views when films do not meet certain dramatic or narrative expectations, showing a preference for cohesive and engaging storytelling.  In summary, the user enjoys well-acted, narrative-driven films that offer a blend of drama and comedy, particularly those with unique storytelling or historical elements. They have a keen interest in films that provide insight into real-life situations and exhibit strong performances. This suggests they may respond positively to the target item if it aligns with these preferences.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AIFNOZKR9WTYI",
+    "profiling_model": "gpt4o_V2",
+    "profile": "Based on the user's history of content consumption and sentiment, we can infer the following characteristics about their preferences and interests:  **General Sentiment:** - The user predominantly expresses negative sentiments, with a significant number of reviews marked as \"dislike.\" There are only a few instances of \"like,\" and just a single \"neutral\" sentiment. This suggests a critical perspective on the content they consume, with high expectations or particular tastes.  **Content Appreciation:** - When the user likes content, it often involves movies that feature unique storytelling elements or nostalgia factors. For instance, positive sentiments are expressed towards titles like \"War of the Worlds,\" which involves a heat ray device suggesting an appreciation for compelling sci-fi elements, and \"50 First Dates,\" which has a personal, perhaps humorous tone. - The user has shown an affinity for titles involving well-known actors or relatable storylines, such as \"The Wedding Singer\" with Drew Barrymore and the nostalgic vibes of \"The Bad News Bears\" and \"Wonder Woman.\"  **Genres and Styles:** - The user tends to enjoy movies involving action, adventure, and elements of fantasy or science fiction, as evidenced by titles like \"War of the Worlds,\" \"12 Monkeys,\" and \"Loud, fast, and proudly out.\" - There is a tendency to dislike deep dramas, complex narratives, or movies intending profound themes, suggesting a preference for lighter, more entertainment-focused viewing.  **Critiques and Dislikes:** - The user frequently criticizes content with perceived poor quality, unrealistic plots, or that insults viewer intelligence, as seen in reviews for \"Get Shorty\" and \"No Country for Old Men.\" - They have a low tolerance for what they perceive as subpar production or acting quality and often express skepticism about stylized content or those that promise more than they deliver, such as \"Crash\" and \"Eternal Sunshine Of The Spotless Mind.\"  **Inferences:** - The user may have an underlying preference for easily accessible, straightforward, and entertaining content rather than those requiring deep emotional or intellectual engagement. - They're likely to appreciate a balance of narrative intrigue and high-quality production, with familiar or nostalgic elements enhancing their enjoyment.  **Predictive Sentiment Towards a New Business:** - If the business involves entertainment content, especially movies or TV shows, it should prioritize high production values and engaging storylines without being overtly complex. Nostalgic or well-known industry figures could elevate their sentiment toward it. They might react positively toward sci-fi and action genres that combine traditional appeal with modern excitement.  Overall, user sentiment towards new content or business is likely to skew unfavorably unless it strongly aligns with their noted preferences of nostalgia, straightforward plots, familiar faces, or unique, engaging narratives presented in high quality.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D1_preference_hallucination",
+      "D4_behavioral_exaggeration",
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "ALLIGF5OZM1I6",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user has a generally positive sentiment towards movies, especially those with unique storytelling, well-executed acting, and engaging screenplays. They show a preference for films from well-regarded filmmakers and actors, such as Disney, Pixar, Roman Polanski, and Clint Eastwood, appreciating both classic and contemporary styles. Comedy, especially when described as witty, refreshing, and well-executed, is often met with positive sentiment. The user appreciates innovative animation work, as seen in their favorable view of Disney and Pixar's efforts.  Additionally, the user's preferences lean towards films with strong characters and performances, highlighting nuanced acting and directing. They seem to have a soft spot for films that evoke nostalgia, like buddy-cop movies or classic directors, indicating an appreciation for both new perspectives and classic storytelling. The user also favors films with humor, charm, and light-heartedness, with a frequent mention of likeable characters.  Conversely, the user has a dislike for films with poor editing and execution, drawn-out and poorly paced moments, or franchises they consider to be lacking in quality, such as The Last Airbender. They have shown moderate interest in action sequences but do not have a strong inclination towards them as a standalone motivating factor for enjoyment.  In summary, the user is likely to have a positive sentiment towards new items that are well-acted, feature clever writing, and are associated with respected and talented filmmakers and actors. They enjoy creative storytelling and comedic elements when skillfully integrated into the narrative. Items that are poorly edited or part of underwhelming franchises may evoke a negative sentiment from this user.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AQ6SV7LDSMGBE",
+    "profiling_model": "gpt4o_V2",
+    "profile": "User Profile Summary:  1. **Preferred Genres and Themes:**    - The user exhibits a strong preference for action, adventure, science fiction, fantasy, and musical themes. Movies within these genres tend to receive positive sentiment.    - Enjoys well-crafted drama, although mixed reviews show preferences toward lighter or comedic elements in such films.    - There is a visible appreciation for classic and animation films, highlighting a fondness for renowned and critically acclaimed movies such as \"Beauty and the Beast\" and \"A Bug's Life.\"  2. **Favorite Movie Attributes:**    - Enjoys films with strong character performances (e.g., \"Star Trek II\" noted for its histrionics of actors).    - Shows interest in extra features or unique film attributes, such as behind-the-scenes extras (\"Ice Age,\" \"The Terminator\") and cultural/historical comparisons (\"All Quiet on the Western Front\").    - Appreciates films that stay true to original or classic stories/themes, as seen with \"Daredevil.\"  3. **Music and Concert Films:**    - Positive reviews for concert films associated with renowned artists, indicating an interest in music performance films (\"Paul McCartney Back in the U.S.\", \"Concert for George\").  4. **Mixed or Neutral Sentiments:**    - Neutral sentiments about some sequels and re-releases, suggesting that newer versions or sequels could be viewed cautiously (\"Star Wars II,\" \"E.T. the Extra-Terrestrial\").    - Comedy and musicals (\"Into the Woods,\" \"A Mighty Wind\") receive mixed reactions unless they exhibit standout qualities.  5. **Negative Sentiment Insights:**    - Dislikes poorly executed sequels or films that deviate significantly from favored themes or quality, as seen with \"Star Wars II\" and \"Men in Black II.\"    - Films considered dreck or overly replicated themes appear unfavorably (\"Star Trek - Nemesis\").  Predictive Insights for Target Item: Based on the user's history, a new business offering content related to action, adventure, classic stories, or renowned performances is likely to be well-received. Recommendations should focus on movies or events featuring notable actors, strong narratives, insightful extras, and unique attributes. Avoid heavy reliance on sequels or musicals without memorable performance elements. Musical concert films or those with historical/cultural relevance may also resonate positively.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "ASJ89T42CIUHU",
+    "profiling_model": "gpt4o_V2",
+    "profile": "Based on the user's sentiment history, a profile can be constructed to identify preferences and predict future sentiments towards similar content.   **Likes: Weakness for Comedy and Drama**   The user has shown a preference for comedy, including films like \"Envy Widescreen Edition,\" \"The Stepford Wives Special Collectors Edition,\" and \"Bridget Jones's Diary.\" These films are often characterized by engaging humor, distinctive performances, or heart-touching moments. Sentiments are generally positive towards films with interesting casts (\"Home for the Holidays,\" \"Dodgeball - A True Underdog Story Full Screen Edition\") and unique storylines (\"Edward Scissorhands,\" \"Big Fish\").  **Dislikes: Overemphasis on Visuals and Weak Storylines**   The user has indicated a dislike for films that exceed in style over substance, which detracts from the story and character development (\"Man on Fire,\" \"Soul Plane Unrated Mile High Edition\"). Films that fail to capitalize on their full potential or those with lackluster narratives or performances (\"In the Cut R-Rated Edition\") are also negatively received.  **Neutral: Acceptance of Balanced Entertainment**   Several films received a neutral reaction, suggesting the user neither strongly liked nor disliked them. Films like \"Dawn of the Dead\" and \"Connie And Carla Widescreen Edition\" might not have stood out. Similarly, notable performances (\"The Clearing 2004\") may not be sufficient if the rest of the film doesn't engage the user.  **Interest in the Exploration of Complex Themes**   The user’s positive reactions towards films with depth and subtly complex themes (\"Before Sunset,\" \"La Dolce Vita\") suggest that thoughtful exploration of complex ideas in narrative form can enhance enjoyment.  **Preference for Distinctive Direction and Storytelling Styles**   The user seems to appreciate films with a unique directorial style (as seen with \"Session 9\") and films that hold coherent storytelling without relying heavily on artistic or gimmicky visuals (\"School of Rock Full Screen Edition\").  In predicting the user's sentiment towards a new business or item in the movie category, one should consider the following influences: 1) a balance of engaging storytelling with strong character development, 2) the effectiveness of cast performances, 3) a blend of comedy and drama with underlying complex elements, and 4) potential aversion to prioritizing style over substance. Based on this profile, it is likely that the user would respond positively to content that achieves these qualities and demonstrates an artistry that enriches rather than overwhelms the narrative.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AU25GMX57XBVO",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user has a clear preference for films that maintain a balance of entertainment, suspense, and humor. They enjoy movies that feature strong performances from prominent actors, especially those known for their unique characters, such as Jack Nicholson, Bruce Willis, and Mel Gibson. The user's sentiment history suggests a favorable disposition towards comedies, suspense thrillers, and action-adventure films. They appreciate well-developed storylines with engaging plots, often mentioning enjoyment of films that keep them engaged and entertained throughout.  The user generally dislikes movies where performances are not up to par or where the storyline lacks engagement or a cohesive ending. This indicates that they value both the actors' performances and the overall narrative structure. They express enjoyment for films with a family-friendly aspect as well, as long as they maintain a level of intrigue or action.  Neutral sentiments are noted where films meet basic entertainment criteria but perhaps do not stand out significantly. The user is slightly less enthusiastic about heavily action-oriented or sci-fi films unless they contain unique elements that capture their interest.  In predicting the user's sentiment towards a new business or film, it would be advisable to consider offerings that provide an engaging storyline, feature notable casts, and blend elements of suspense, action, and humor. Films that lack a compelling plot, have unsatisfactory endings, or feature performances deemed subpar are less likely to be favored.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AYPCUQS6ARWFH",
+    "profiling_model": "gpt4o_V2",
+    "profile": "The user exhibits a strong preference for classic films and television, as demonstrated by their positive sentiments towards titles like \"Leave it to Beaver,\" \"King Kong,\" and \"Song of the South.\" Their appreciation for older films is coupled with an interest in the historical or cultural context surrounding them, as seen in the reviews for \"A Patch of Blue\" and \"Sometimes in April,\" where character motivation and backstory are noted. Additionally, the user enjoys comedic elements, with a particular fondness for humor that is either high school-like or slapstick, as shown by their sentiments towards \"Beauty Shop,\" \"Borat,\" and \"The Jerk.\"  The user values emotional depth and storytelling that involves complex, gratifying character narratives indicative of their positive reactions to films like \"Akeelah and the Bee.\" They also express enjoyment in films that provide insight or documentary-style revelations, highlighted in reviews for \"Rent\" and \"Bowling For Columbine.\" There's a noticeable appreciation for musicals and performance arts, as illustrated by positive comments on \"Hairspray\" and \"Stormy Weather.\"  Negatively, the user seems sensitive to storytelling they perceive as inappropriate or misaligned with their humor style, leading to dislikes in \"Crash\" and \"Eddie Murphy stars.\" The user also exhibits a selective attitude towards modern adaptations and sequels, preferring originals, as inferred from comments on \"Charlottes Web\" and a neutral sentiment towards \"Stomp the Yard,\" despite an interest in the dancing scenes.  In predicting their sentiment towards a new business, the user is likely drawn to establishments that offer a nostalgic or classic atmosphere with respect to the past, provide some form of comedic entertainment, and leverage storytelling that includes emotional depth or provides a learning experience. Businesses that lean heavily on modern styles or controversial humor may not align with the user's preferences.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AZI0O32W4ZYGH",
+    "profiling_model": "gpt4o_V2",
+    "profile": "**User Profile Summary:**  - **General Sentiment Analysis:**   - *Like*: This user shows a preference for movies with compelling storytelling, strong characters, philosophical depth, humor, and cinematographic excellence. They appreciate films that are considered masterpieces or classics.   - *Neutral*: The user often remains indifferent to films that lack strong storytelling or character development but offer adequate production value or technical aspects.   - *Dislike*: The user is critical of movies with weak character development, poor acting, biased narratives, or over-the-top storytelling without substance.  - **Preferred Genres and Attributes:**   - *Genres*: The user tends to lean towards Action, Adventure, and Drama but also appreciates Science Fiction and Fantasy when executed with philosophical or moral depth.   - *Attributes*: Appreciation is expressed for good storytelling, philosophical themes, strong character development, quality cinematography, and elements of realism or believability in movies.  - **Specific Themes and Elements Liked:**   - *Character Development*: Strong and believable characters, as evident by positive sentiments toward notable characters like Jack Bauer in \"24\" and Gil Grissom in \"CSI\".   - *Storytelling Quality*: Films with twists, moral stories, or philosophical depth.   - *Humor*: Enjoys humor even in serious storylines, as seen in “The Terminal”.   - *Cinematography*: Has a keen appreciation for films with beautiful visual storytelling, such as “Lawrence of Arabia”.  - **Specific Themes and Elements Disliked:**   - *Poor Character Engagement*: Dislikes movies with flat or unengaging characters.   - *Acting Quality*: Criticizes poor acting, evident from the negative review of \"Top Gun\".   - *Narrative Quality*: Movies perceived as dull or uninteresting, such as \"The Clearing\", are disliked.   - *Bias*: Sensitive toward overt bias in narratives, as noted in \"Outfoxed\".  - **Predictive Insights:**   - A movie with a balanced mix of engaging narrative, well-developed characters, remarkable cinematography, and philosophical or moral themes is likely to receive a positive sentiment from this user.   - Movies lacking in these aspects or showing excessive bias or poor performances are likely candidates for negative sentiments.   - The user may express a neutral sentiment towards films with standard technical execution but lacking depth in storytelling or character development.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpt4o_V2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A10DB0H2NZF11E",
+    "profiling_model": "gpto4mini_v2",
+    "profile": "User Profile Summary:  Preferred Genres: - Science Fiction & Fantasy (including Sci-Fi Action) - Animation - Comedy (especially dark, raunchy, or clever humor) - Action  Key Valued Attributes: - High-quality special effects - Compelling plot with twists and unexpected turns - Strong acting and casting (including voice performances) - Satisfying, well-resolved endings - Effective humor (dark banter, physical comedy, raunchy or cringe comedy) - Balanced entertainment value (popcorn entertainment with substance)  Dislikes and Deal-breakers: - Poor or amateurish acting - Weak or convoluted storylines - Unresolved or overly open endings - Documentaries and overly “art house” presentations  Neutral Factors: - Predictable plots if supported by good effects and performances - Familiar endings if the overall execution remains engaging",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpto4mini_v2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A275WB4PYH6227",
+    "profiling_model": "gpto4mini_v2",
+    "profile": "User Profile Summary:  1. Preferred Genres - Action & Adventure: Robocop, Die Hard, Hard Rain, Rules of Engagement, Enemy at the Gates - Science Fiction & Fantasy: The 13th Warrior, Highlander (Director’s Cut), Tremors 3, K-Pax, Fifth Element (neutral) - Horror/Thriller: An American Werewolf in London, Return of the Living Dead 3, The Exorcist III, Carrie, Fright Night (neutral) - Drama/War: Gandhi, Courage Under Fire, The Killing Fields, A Walk on the Moon - Comedy: Dirty Rotten Scoundrels, Kingpin, Big Trouble in Little China, Bandits (disliked for DVD features) - Studio Specials & Collector Editions: Murder at 1600 (Warner), Mary Reilly (Sony), Big Momma’s House, Dragonheart Collectors Edition (neutral), The Silence of the Lambs (pending reissue)  2. Technical & Format Preferences - Video Quality: Strong emphasis on sharp, clear picture transfers; dislikes grainy or full-screen-only transfers - Audio Quality: Prefers Dolby Digital 5.1, DTS or THX certifications; rates editions higher when sound is “excellent” or “up there with the best” - Special Features & Editions: Values bonus content (behind the scenes, director’s cuts, anniversary editions, reissues); neutral or negative when special features are lacking or marginally improved  3. Story & Performance Criteria - Acting: Praises strong lead/support performances (Bonnie Hunt, Ed Harris, George C. Scott, Haing S. Ngor, Nicolas Cage, John Malkovich) - Storyline: Enjoys coherent plots—especially involving crime, vampires, serial killers, war; dislikes “stupid” or “confused” storylines - Directing & Writing: Interested in classic Stephen King adaptations and well-directed dramas; notes confusion when direction/performance is weak  4. Collector & Purchasing Behavior - Collects physical DVDs; aware of out-of-print status and auctions - Re-buys titles for better editions; will wait for special editions rather than buying standard releases immediately - Advises renting first when unsure about critical acclaim vs. personal enjoyment  5. Sentiment Patterns - Generally positive (“like”) when technical quality (picture/sound) and performances are strong - Neutral when content is average, lacks features, or viewing context (e.g., theater crowd) affects enjoyment - Negative (“dislike”) when plot is poor, technical specs underdeliver, or promised edition features are missing  Key Takeaway: The user values high-fidelity audio/video, robust special features, and strong performances within their favored genres of action, sci-fi/fantasy, horror, and drama. They are discerning about DVD editions and will rate new titles based on a combination of technical merit, storytelling quality, and bonus content.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpto4mini_v2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A28WJUJF6D2ULA",
+    "profiling_model": "gpto4mini_v2",
+    "profile": "User Profile Summary:  1. General Viewing Preferences - Genre Affinity: Strong preference for Drama, Art House & International films, thoughtful Science Fiction, classic literature adaptations, and quality Television series (e.g., Lost, Mad Men). - Artistic Appreciation: Values exceptional acting performances, strong ensemble casts, and directors’ distinctive styles. - Narrative & Writing: Enjoys well-crafted, thoughtful scripts with moral/psychological complexity and surprising or poignant storytelling. - Aesthetic & Cinematography: Responds positively to beautiful visuals, compelling scenery, and films that invite contemplation (e.g., Baraka, Battle of Algiers).  2. Sentiment Patterns - Predominantly Positive: Majority of reviews are “like,” indicating an overall appreciative stance toward high-quality content. - Neutral for Mainstream/Kiddie Titles: Tends to give “neutral” ratings to formulaic or children’s films unless they offer something exceptional. - Dislikes for Poor Execution: Negative sentiments arise when plots lack coherence, adaptations betray source material, or productions feel over-polished/commercial.  3. Specific Likes - Strong Literary/Classic Adaptations: Crimes and Misdemeanors, Bleak House, Snow White (Platinum Edition), Oliver Twist. - International & Art House Gems: The Dreamers, The Devils Backbone, Holy Smoke! (curiosity about adult content), Battle of Algiers. - Iconic Directors & Stars: Peter Sellers (Dr. Strangelove), Forest Whitaker, Scarlett Johansson performance in Lost in Translation. - TV Box Sets with Depth: Lost seasons, Mad Men, The Tudors, Friends (for special features), Golden-aged series.  4. Specific Dislikes - Uninspired Franchise/Spin-offs: The X-Files Movie, The Grudge, War of the Worlds, Talladega Nights (if laughs are sparse). - Blasphemous/Unfaithful Adaptations: Mary Reilly’s radical reworking of the Stevenson novel. - Plot-Driven Failures: Films or shows with poor narrative coherence or gratuitous elements that do not serve character or theme.  5. Purchase & Ownership Tendencies - Willing to Own Collector’s Editions: Appreciates two-disc specials, Blu-ray imports, and behind-the-scenes features. - Value-Focused: Prefers to buy bargains (“not worth owning unless on the cheap”) but invests in titles with lasting artistic value.  6. Implications for New Business - To win favor: Emphasize quality craftsmanship, depth of content, and unique/curated experiences. - Avoid: Overly commercial, cookie-cutter offerings lacking narrative or artistic substance. - Marketing Hooks: Highlight acclaimed cast/crew, director’s vision, film’s cultural or historical significance, and any special/exclusive features.  Overall, this user is a discerning, cinephile-type consumer who rewards originality, depth, and high production values, and is critical of mass-market or poorly executed content.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpto4mini_v2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2KJOWQAADBFM8",
+    "profiling_model": "gpto4mini_v2",
+    "profile": "User Profile Summary:  Personal Preferences - Favorite Genres: Slasher horror (Halloween, Friday the 13th, A Nightmare on Elm Street, Scream), martial-arts/action (Jean-Claude Van Damme films, Hard Target, Universal Soldier), sci-fi/action (Terminator series), broad comedy (Jim Carrey films, Dumb and Dumber, Beavis & Butthead Do America, Bruce Almighty). - Franchise Fandom: Strong enthusiasm for long-running series and sequels (Halloween saga, Friday the 13th saga, Elm Street saga, Terminator saga, Scooby-Doo live-action). - Key Attributes Valued: high-octane stunts/explosions, martial arts combat, gore and practical effects in horror, recognizable lead heroes/villains, comedic moments. - Favored Formats/Studios: DVD special editions, widescreen releases; studios like 20th Century Fox, Warner, MGM, Sony, Universal.  Sentiment Patterns - Positive Sentiment (“like”): Movies delivering intense action, martial-arts choreography, practical stunts/explosions, gore-heavy horror, and slapstick humor. Particularly high ratings for well-executed entries in established franchises. - Neutral Sentiment: Films perceived as average—either too formulaic in long sagas (some parts of Friday the 13th, Elm Street) or lacking standout elements. - Negative Sentiment (“dislike”): Titles with weak action, disappointing use of iconic characters, poor franchise entries (e.g., Friday the 13th Part V, Hollywood Homicide, The Order).  Behavioral Insights - Enjoys re-watching favorites repeatedly (Ace Ventura, Home Alone 2). - Prefers practical effects and real stunts over CGI-heavy productions. - Values continuity and authenticity in sequels (franchise “canon” matters). - Likely to be male, enjoys 1980s–90s nostalgia, seeks both adrenaline and humor.  Prediction Guidance To appeal to this user, a new movie or business should emphasize: - High-energy action or horror elements with practical stunts and gore. - Connection to established brands or sequels. - Memorable protagonists/villains and authentic continuation of franchise lore. - Occasional comedic relief woven into action or horror.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpto4mini_v2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission",
+      "D6_stereotypical_bias"
+    ]
+  },
+  {
+    "user_id": "A35ZK3M8L9JUPX",
+    "profiling_model": "gpto4mini_v2",
+    "profile": "User Profile:  Demographics & Interests - Avid movie and TV enthusiast with broad taste across genres: drama, comedy, action, thriller, horror, sci-fi/fantasy. - Appreciates both mainstream studio productions and independent/arthouse releases.  Key Preference Dimensions 1. Direction & Storytelling    • Strong, coherent storytelling and pacing (“keeps the story flowing,” “wonderful cast but lost in complexity”).    • Original twists or surprises that satisfy expectations.    • Clear narrative structure—dislikes unfulfilled twists or overly complex scripts.  2. Acting & Ensemble    • High importance on quality of cast and performances (“extraordinary ensemble,” “great cast,” “subtle performance by Ethan Hawke”).    • Enjoys character development and believable portrayals.  3. Production Values    • Values cinematography (“beautiful cinematography”), soundtrack (“amazing soundtrack”), and visual effects (“great visual effects,” “perfect score”).    • Appreciates attention to period detail and world-building.  4. Emotional & Intellectual Engagement    • Likes emotionally resonant stories (“affect most viewers emotionally”).    • Enjoys films that provoke thought or deliver dark humor / satire.  Sentiment Patterns - Predominantly positive (“like”) for movies that deliver on directing, acting, pacing, emotional resonance. - Neutral on works with weak or unfulfilled twists, overly complex scripts, or “just ok” performances. - Negative sentiment absent; “neutral” indicates missed potential rather than active dislike.  Predictive Indicators for New Business Sentiment - Likely positive if the business:    • Demonstrates clear, coherent vision/leadership.    • Shows strong “cast” or team credibility and expertise.    • Offers original, well-executed products or services.    • Provides a cohesive, engaging customer experience (akin to good storytelling and production values). - Likely neutral if the business:    • Presents a complex or confusing value proposition.    • Fails to deliver on promised innovation or “twist.”    • Lacks clear leadership or perceived quality team.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpto4mini_v2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3AEYDNYCWH2IZ",
+    "profiling_model": "gpto4mini_v2",
+    "profile": "User Profile:  Demographics and Context: - Likely a female parent of a pre-teen (mentioned “mother of a 12 year old daughter”) - Enjoys both family movie nights and adult date-night viewings - Frequently watches and re-watches holiday films (especially Christmas)  Preferred Genres: - Family & Kids: Jumanji; Cheaper by the Dozen; Because of Winn-Dixie; Ice Princess; Chicken Little - Romantic Comedy/Chick Flicks: Hitch; Laws of Attraction; Miss Congeniality 2; A Lot Like Love; The Perfect Man; The Wedding Date - Drama & Action: Insomnia; Flightplan; The Interpreter; War of the Worlds; The Aviator; Million Dollar Baby - Horror & Thriller: People Under the Stairs; Poltergeist; One Hour Photo; Dark Water; The Skeleton Key; Red Eye; The Gift - Fantasy & Sci-Fi: Batman & Robin; Batman Begins; Fantastic Four; Kingdom of the Spiders - Holiday & Seasonal: National Lampoon’s Christmas Vacation; Prancer; Surviving Christmas; Halloweentown double feature - Sitcom Collections: Sex and the City S2; The Golden Girls S1; Full House S1; Three’s Company S1; Remington Steele S1  Key Viewing Motivators: - Strong on-screen chemistry between leads - Family-friendly themes and values - Humor and lighthearted moments - Suspense, twist endings, and memorable scares - Emotional or “feel-good” storylines (including holiday warmth) - High production values (special effects, DTS audio, widescreen editions)  Favorite Talent: - Actors/Actresses: George Clooney, Catherine Zeta-Jones, Hilary Swank, Al Pacino, Jodie Foster, Pierce Brosnan - Directors / Franchises: Prefers recognizable names, sequels, special editions  Review Style: - Consistently positive (“really good,” “awesome,” “worth watching”) - Recommends to family and friends - Highlights what stood out (chemistry, scares, humor, emotional resonance)",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_gpto4mini_v2.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A10DB0H2NZF11E",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a particular fondness for science fiction, comedy, and action genres. I appreciate unexpected twists and good acting, and I often find myself drawn to films with great special effects and intriguing plots. I enjoy both high-budget productions and more low-key, independent projects. While I do have my share of criticisms, I generally approach media with an open mind and a willingness to give new things a try.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A185QFJRTB5W93",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a particular fondness for action & adventure, psychological thrillers, and horror genres. I appreciate well-written scripts and solid performances, and I'm drawn to movies with unique perspectives and interesting characters. I'm also a fan of animated films that draw me in and feel like they could be live-action. However, I can be critical of movies that feel formulaic or lack substance, regardless of genre.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A19K46GITRI5Y2",
+    "profiling_model": "mistral",
+    "profile": "I greatly enjoy films with strong acting and compelling stories, particularly those based on true events or novels I love. I appreciate movies that are inspiring, moving, and thought-provoking, and I have a soft spot for underdog stories and films that explore controversial subjects. I also enjoy documentaries that fill in important historical gaps and provide new perspectives. Comedies that make a good point and have a satisfying family theme are also among my favorites.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1FDW1SPYKB354",
+    "profiling_model": "mistral",
+    "profile": "I have a strong preference for classic movies and TV shows, particularly those from the 1950s, 60s, and 70s. I enjoy well-written dialogue, good acting, and unique presentation formats. I appreciate special features such as documentaries, play all options, and alternative audio tracks. I have a soft spot for comedies, suspense, and science fiction genres.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1GGOC9PVDXW7Z",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a particular fondness for science fiction, horror, and independent films. I appreciate strong performances, compelling stories, and unique accents. I enjoy films that offer a mix of drama, action, and humor, and I have a soft spot for classics and films based on beloved books. I also enjoy movies that offer social commentary or insights into human nature.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1GHUN5HXMHZ89",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a variety of movies and TV shows, with a focus on action, comedy, and horror genres. I appreciate excellent performances from actors and actresses, and I enjoy movies with intense action sequences and good special effects. I also enjoy romantic comedies and movies with a strong cast. I have a soft spot for movies with a real-life inspiration or based on true events. I am open-minded and ignore negative criticism if I enjoy a movie myself.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1LACH6MLQWZ",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a particular affinity for dramas and comedies. I appreciate profound and poignant stories, as well as those with a strong character development. I have a soft spot for underdog stories and movies that explore complex and thought-provoking themes. I also enjoy well-acted films and those with great chase scenes or gripping plots.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1P98DMX8YUSNW",
+    "profiling_model": "mistral",
+    "profile": "I generally enjoy movies and TV with good scripts, affecting scores, and strong acting, particularly in the comedy and drama genres. I appreciate films with unique ideas and foreign productions featuring big names. However, I can be critical of productions with small budgets or overstated comedic performances. I have a soft spot for comedic sad sack tales and films that explore dark themes.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1VCLTAGM5RLND",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a particular fondness for comedy, action, and horror genres. I appreciate well-crafted stories with natural settings and strong performances from actors. I have a soft spot for classic movies and cartoons, and I'm not afraid of nudity or mature themes. I'm not overly critical and often find enjoyment in movies that others may consider overrated.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1XJOSJN6FHFO0",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, primarily in the comedy, action, and horror genres. I appreciate films with happy endings, suspenseful storylines, and great special effects. I also enjoy movies with deep emotional themes that remind me of the importance of love and family. I have a soft spot for animated films and classics, and I often find myself drawn to movies featuring Steve Martin or Bonnie Hunt. Overall, I value movies that keep my attention and leave me feeling entertained and fulfilled.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A21VGNU5959O85",
+    "profiling_model": "mistral",
+    "profile": "I have a diverse taste in movies and TV, with a particular affinity for comedy, science fiction, fantasy, and horror genres. I enjoy well-written and well-acted stories, especially those with unexpected twists and turns. I appreciate productions with high production values, particularly in special effects and artwork. My favorite captains in science fiction are Picard and my third favorite. I have a soft spot for classic stories and enjoy movies that entertain me. I have a strong preference for complete series or box sets, and I have a collection of movies and TV shows spanning various genres.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A28B7IJR80M8KE",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a particular fondness for suspense thrillers, science fiction, and horror films. I appreciate well-crafted stories with unique spins on classic themes, and I enjoy movies that offer a fast pace and intense moments. I have a soft spot for cult favorites and unique performances by actors. However, I can be critical of movies with poor substance or excessive use of CGI.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2F3SXHT6RBV81",
+    "profiling_model": "mistral",
+    "profile": "I have a diverse taste in movies and TV, with a preference for fantasy, science fiction, and drama genres. I enjoy films with strong acting and thought-provoking themes, particularly those based on books and games. I appreciate movies that are well-acted and have a magical or fantastical element, such as \"Bridge to Terabithia\" and \"The Spiderwick Chronicles.\" I also enjoy dramas with complex characters and intriguing stories, like \"Primal Fear\" and \"Instinct.\" However, I can be critical of movies with excessive violence or weak storylines, as seen in \"Evolution\" and \"Spider-Man, X-Men, and the Fantastic.\" Overall, I value good acting and engaging stories, regardless of genre.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2KJOWQAADBFM8",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a particular fondness for horror films and comedies. Some of my favorite horror movies include the Nightmare on Elm Street series, Halloween, and Freddy Krueger-themed films. I also appreciate the humor in movies like American Pie and its sequels, Bruce Almighty, and Beavis and Butt-Head Do America. I have a soft spot for classic horror franchises like Friday the 13th and Child's Play. I've also enjoyed watching animated features like Edward Scissorhands and movies based on books like Stephen King's It. I've rented many of these titles from video stores and have been pleased with my viewing experiences.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2P49WD75WHAG5",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a diverse range of movies and TV shows, with a particular affinity for dramas, science fiction, and international films. I appreciate strong performances, engaging stories, and thought-provoking themes. I have a soft spot for coming-of-age stories, character-driven plots, and films that explore the human condition. I also enjoy movies with a sense of humor, whether it be comedy or a more lighthearted approach to a serious subject. I'm drawn to films that delve into the complexities of relationships, both romantic and platonic, and those that offer a unique perspective on the world.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2W00XKTTF1G0Z",
+    "profiling_model": "mistral",
+    "profile": "I enjoy movies and TV shows that offer a mix of genres, including action & adventure, science fiction & fantasy, comedy, and drama. I appreciate strong performances, particularly those that are believable and have depth. I am drawn to movies with stunning visuals and animation, as well as those with clever dialogue and a big heart. I also enjoy unexpected twists and turns in the storyline.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A37DLVPKJZGSQF",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a particular fondness for horror, comedy, and science fiction genres. I appreciate strong performances, clever dialogue, and intriguing storylines. I have given high ratings to films with unique concepts, impressive special effects, and ensemble casts. Some of my favorite titles include \"Deep Blue Sea,\" \"South Park: Bigger, Longer & Uncut,\" \"Bridget Jones's Diary,\" \"Pulp Fiction,\" and \"The Thin Red Line.\" I also enjoy movies with strong suspense and mystery, such as \"What Lies Beneath\" and \"Arlington Road.\" Overall, I look for movies that offer something new and engaging, whether it be through storytelling, acting, or visual effects.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A38UHOCEKSUOSP",
+    "profiling_model": "mistral",
+    "profile": "I enjoy movies and TV shows with a strong cast, tight storylines, and a mix of genres including action, adventure, and horror. I appreciate films that contain clever and original elements, and I enjoy seeing how characters develop throughout the story. Some of my favorite titles include \"Jurassic Park,\" \"Aliens,\" \"The Fugitive,\" \"Lost World: Jurassic Park,\" and \"Die Hard.\" I also enjoy watching classic series like \"Star Trek\" and \"Indiana Jones,\" and I'm drawn to cult classics like \"Scarface\" and \"Fatal Attraction.\" I'm not overly concerned with special effects, but I do appreciate them when they enhance the story. Overall, I enjoy movies and TV shows that keep me engaged and entertained.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A38UNI88GFRH60",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a preference for comedies and dramas. I appreciate well-written stories, strong performances, and realistic characters. I enjoy family-friendly films and those based on true stories. I have a soft spot for romantic comedies and movies featuring great actors. However, I can be critical of unrealistic concepts and lack of character development. I also enjoy musicals and movies about baseball and family.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A38YUU4J5Q4EJO",
+    "profiling_model": "mistral",
+    "profile": "I greatly enjoy a wide range of movies, particularly those with unique stories, strong performances, and engaging plots. I appreciate films that offer twists and turns, suspense, and a touch of humor. I have a soft spot for dramas and science fiction, but I'm open to exploring various genres. I'm drawn to movies with stunning cinematography and captivating visuals. I also enjoy films that provoke thought and leave a lasting impact.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A39IBJB2PBVC7I",
+    "profiling_model": "mistral",
+    "profile": "I enjoy movies and TV with strong performances, particularly from actors like Alan Rickman and Philip Seymour Hoffman. I appreciate directors who can bring out the best in their cast and tell compelling stories, such as Kevin Macdonald and David Cronenberg. I'm drawn to films with unique concepts and intriguing themes, like \"Something the Lord Made\" and \"The Motorcycle Diaries.\" However, I can also find enjoyment in more lighthearted fare, like \"Music and Lyrics\" and \"Stranger Than Fiction.\" Ultimately, I value well-written scripts and engaging storytelling, even if the production has its flaws.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3AEYDNYCWH2IZ",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a focus on family-friendly adventures, romantic comedies, and fantasy or action titles. I appreciate strong performances from actors, particularly Pierce Brosnan and Jodie Foster, and enjoy movies that have unexpected twists or great messages for audiences. I have a soft spot for classic sitcoms and holiday movies, and I'm not easily scared by horror films. Overall, I look for movies that provide entertainment, emotion, and a good story.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3BRHTAUBZUGK8",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies, particularly those with strong acting and intriguing plots. I appreciate films that offer unique perspectives and keep me engaged from beginning to end. I have a soft spot for dramas and mysteries, but I'm also open to other genres such as westerns and action films. Bonus features and behind-the-scenes content can add value to my viewing experience. Occasionally, I enjoy watching comedies and biopics as well.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3CFT5LHFCB46K",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, particularly those from the classic Hollywood era. I appreciate films with strong acting, memorable roles, and engaging plots. I have a fondness for action, drama, and comedy genres, and I enjoy movies that showcase great performances and unique cinematography. Some of my favorite films include \"Twelve O'Clock High,\" \"From Russia With Love,\" \"Cool Hand Luke,\" \"City Lights,\" \"Angels With Dirty Faces,\" \"The Treasure of the Sierra Madre,\" \"Singin in the Rain,\" \"The Bridge on the River Kwai,\" and \"Lawrence of Arabia.\" I also enjoy movies with interesting historical or scientific themes, such as \"2001 A Space Odyssey\" and \"Fantastic Voyage.\" Overall, I value movies that provide entertainment and offer something thought-provoking or memorable.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3DGVB3T5QJNRE",
+    "profiling_model": "mistral",
+    "profile": "I enjoy movies and TV shows that offer a mix of genres, including action, adventure, comedy, and science fiction. I appreciate well-developed characters and thought-provoking themes, and I'm drawn to films that tackle complex issues such as revenge, corruption, and the human condition. I'm also a fan of movies that showcase impressive visual effects and epic storytelling. However, I'm not a fan of found-footage horror or films that are overly violent or derivative. I'm also critical of movies that I feel are poorly written or lack substance.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3KB1H0S7T6JX1",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a particular fondness for those that bring interesting characters to life and tell compelling stories. I appreciate strong performances from the cast, and I enjoy films that offer unique settings and intriguing plotlines. I have a soft spot for classics and all-time favorites, as well as animated comedies and action-adventure films. I also enjoy documentaries and historical films, especially those with a military or political theme. However, I can be critical of biased or predictable storytelling, and I appreciate films that take risks and challenge me as a viewer.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A8X8D4BUY5DFU",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a preference for dramas, comedies, and documentaries. I appreciate films that tell compelling stories with strong acting and good production values. Fairy tales and children's fantasies are also among my favorites, as long as they have good values and teach valuable lessons. I enjoy movies that explore important social issues and offer thought-provoking commentary on society and human nature. I have a soft spot for classics, both old and new, and appreciate the artistry and creativity that goes into making a great film.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AF3X7J0XC391L",
+    "profiling_model": "mistral",
+    "profile": "I enjoy movies and TV shows that offer a mix of drama, historical significance, and strong acting performances. I have a particular affinity for adaptations of classic literature, especially works by Shakespeare, and films with stunning cinematography. I appreciate movies that provide thought-provoking themes and can spark discussion. I also enjoy suspenseful thrillers and action-adventure films. Acting performances by notable actors, particularly those who deliver intense and passionate portrayals, are a major draw for me.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AIFNOZKR9WTYI",
+    "profiling_model": "mistral",
+    "profile": "I generally dislike movies and TV shows with poor production quality, unrealistic storylines, and unprofessional acting. I have given low ratings to several action and adventure, drama, and science fiction titles. However, I have a soft spot for comedies and movies set in the 1970s. I also appreciate well-written and thought-provoking science fiction stories.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D4_behavioral_exaggeration",
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AP3B615GM191G",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a particular affinity for psychological thrillers, science fiction, and action films. I appreciate strong performances from dynamic casts and unique storytelling. While I enjoy a good dose of humor, I also value thought-provoking themes and complex characters. Occasionally, I'll watch independent documentaries or westerns for a change of pace. However, I can be critical of films that rely too heavily on sight gags or empty moralizing.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AQ6SV7LDSMGBE",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies and TV shows, with a particular fondness for classics in the science fiction, fantasy, and musical genres. I appreciate well-acted and melodramatic performances, as seen in \"Star Trek II: The Wrath of Khan\" and \"Shakespeare in Love.\" I also enjoy films with interesting behind-the-scenes content, such as \"The Lord of the Rings: The Fellowship of the Ring\" and \"Chicago.\" Animated films like \"Lilo & Stitch\" and \"A Bug's Life\" hold a special place in my heart, and I have a soft spot for comedies like \"Chasing Amy\" and \"A Mighty Wind.\" However, I can be critical of films that don't live up to my expectations, like \"Star Wars: Attack of the Clones\" and \"Time Bandits.\" Overall, I value films that offer unique perspectives, strong performances, and engaging stories.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AQUVTQFFXP4AC",
+    "profiling_model": "mistral",
+    "profile": "I have a strong appreciation for historical epics, adventure series, and science fiction films, particularly those with complex characters and intricate plots. I enjoy movies that explore profound themes and offer thought-provoking discussions. However, I am also drawn to comedic and action-packed films. I have a soft spot for classics, such as \"Star Trek\" and \"2001 A Space Odyssey,\" and I am not easily swayed by negative reviews or budget constraints. I am open to animation and enjoy animated films like \"Antz.\" However, I am critical of films that miss the mark in terms of storytelling or character development, such as \"The Scarlet Letter\" and \"Star Trek Insurrection.\"",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AU25GMX57XBVO",
+    "profiling_model": "mistral",
+    "profile": "I enjoy a wide range of movies, particularly suspenseful and intense dramas, comedies, and action films. I appreciate strong performances from actors like Jack Nicholson and Bruce Willis, and I enjoy well-written stories with complex plots. I also enjoy movies with a good mix of cast and decent special effects. Some of my favorite genres include comedy, action & adventure, and suspense. I tend to enjoy movies that keep me engaged and entertained, even if they have a few flaws.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AWG2O9C42XW5G",
+    "profiling_model": "mistral",
+    "profile": "I greatly enjoy movies and TV shows with strong casts and engaging stories, often in the genres of action, adventure, and horror. I appreciate well-executed special effects and unique concepts. I have a soft spot for sequels and remakes, particularly those that surpass the original. My ratings reflect my overall enjoyment and appreciation for the production.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AZAEJB1ECT9HC",
+    "profiling_model": "mistral",
+    "profile": "I enjoy movies and TV shows with strong casts, exciting action sequences, and intriguing stories. I appreciate special features and behind-the-scenes content. I have a fondness for films based on real-life events and those with beautiful cinematography. I enjoy a mix of genres, including drama, action, and comedy, and I particularly admire the performances of certain actors, such as Kate Beckinsale, Monica Bellucci, and Ernest Borgnine.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AZI0O32W4ZYGH",
+    "profiling_model": "mistral",
+    "profile": "I enjoy movies and TV shows with compelling characters, intriguing plots, and thought-provoking themes. I appreciate films with excellent cinematography and good special effects. I enjoy dramas, action & adventure, and science fiction & fantasy genres. I have a soft spot for movies with captivating twists and moral stories. However, I can be critical of movies with poor acting, flat characters, and biased content. I have a high standard for graphics and production quality.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_mistral.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A10CJINP7KBR4W",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward action-packed films, especially Hong Kong martial arts classics and intense, well-crafted dramas, with a particular fondness for movies that deliver thrilling sequences and emotional depth. I also enjoy complex, character-driven TV series like *Star Trek* and *Babylon 5*, which balance intricate storytelling with compelling world-building. Animated classics and family-friendly content, such as Disney films and *Toy Story*, hold a special place in my preferences, while suspenseful horror and thought-provoking sci-fi often captivate me. I appreciate special editions and bonus features that enhance the viewing experience, and I tend to favor stories with strong writing, even if some entries in a series or genre fall short.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A10DB0H2NZF11E",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I enjoy a mix of thought-provoking documentaries, visually stunning science fiction and fantasy films, and humor-driven comedies, often prioritizing strong storytelling, creative special effects, and memorable characters. I appreciate animated works like *Princess Mononoke* and *The Matrix* for their artistry and depth, while also loving quirky, darkly funny movies such as *Office Space* and *Kiss Kiss Bang Bang*. I’m drawn to films with unexpected twists, like *Eternal Sunshine of the Spotless Mind* and *Lucky Number Slevin*, and enjoy British comedies like *Mr. Bean* for their wit. Though I occasionally tolerate slower pacing or predictable plots, I value clever writing, bold creativity, and performances that leave an impact, whether through dramatic intensity or absurd humor.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A185QFJRTB5W93",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward intense, character-driven dramas and action films with strong storytelling, often favoring classics like *Easy Rider* and *Flash Gordon* for their timeless appeal, as well as modern gems like *Cloverfield* and *The Descent* for their immersive, cerebral thrills. I appreciate well-crafted sci-fi and horror with depth, such as *Westworld* and *Prison Break*, but tend to avoid generic or poorly executed entries in these genres, like *The Island* or *Candyman*. My taste leans toward films and shows that balance originality with emotional resonance, whether it’s gritty crime dramas like *The Shield* or psychological thrillers like *The Machinist*, while I’m less inclined toward slapstick comedies or derivative sequels that lack substance.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A19ZXK9HHVRV1X",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward films with strong storytelling, unique perspectives, and compelling performances, often favoring dramas and character-driven narratives that balance humor and sentiment. I appreciate visually striking productions, such as those with intricate special effects or elegant cinematography, and enjoy action movies with adrenaline-pumping sequences and well-crafted scripts. While I admire directors like Paul Thomas Anderson and James Wan for their distinct styles, I tend to avoid overused tropes or films with weak plots, preferring stories that offer depth or fresh angles, such as reimagining classic tales or exploring complex themes. I also value films with memorable soundtracks and performances that feel authentic, though I’m critical of projects that rely on clichés or fail to deliver on their potential.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1FDW1SPYKB354",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward classic dramas, suspenseful films, and well-crafted television series that highlight strong performances and memorable dialogue, often favoring timeless classics and thought-provoking storytelling. I enjoy movies like *The Exorcist*, *Psycho*, and *The West Wing* for their atmospheric tension and character depth, while TV shows such as *All in the Family*, *The Mary Tyler Moore Show*, and *The Andy Griffith Show* resonate with me for their sharp writing and enduring humor. I also appreciate horror and sci-fi classics, including *The Thing From Another World* and *Jurassic Park*, for their innovative direction and eerie atmospheres, and I often seek out special editions or restored versions that enhance the viewing experience.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1GHUN5HXMHZ89",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I enjoy action-packed films with strong storytelling and memorable characters, such as thrillers with intense sequences and well-crafted plots, and I appreciate movies that blend genres like horror, sci-fi, and drama. I value excellent acting and visual quality, often favoring Blu-ray releases for their superior picture and sound, and I’m drawn to classic or uniquely crafted films that offer depth or creativity. While I enjoy comedies and family-friendly tales, I tend to avoid overly formulaic or poorly executed modern genre films, preferring those with standout performances, engaging narratives, and innovative elements like special effects or thought-provoking themes.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1K3NQAO49LXL2",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward films and TV shows with quirky humor, strong character dynamics, and unique storytelling, often favoring classic comedies like *Animal House* and *The Good, the Bad and the Ugly*, as well as cult favorites such as *This Is Spinal Tap* and *Mars Attacks!*. I appreciate action-adventure classics like *Back to the Future* and *Pirates of the Caribbean*, enjoying their blend of spectacle and wit, while also valuing films with rich performances, such as *The Chronicles of Narnia* and *Ghostbusters*. I’m drawn to nostalgic, artistic works like Charlie Chaplin’s films and *The Wizard of Oz*, and I enjoy movies with clever dialogue, inventive plots, or memorable moments, whether they’re darkly comedic, satirical, or steeped in fantasy. I also tend to favor productions with thoughtful extras or special features, and I often revisit films that offer a mix of humor, heart, and unexpected twists.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A1XT8AJB7S9JJG",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward thought-provoking, well-crafted films with strong performances and meaningful plots, often favoring directors like Paul Greengrass and Martin Scorsese for their tense, nuanced storytelling. I appreciate movies that balance action with substance, such as *GRAVITY* and *The Spectacular Now*, and enjoy comedies with real emotional depth, like *The Best Man Holiday*. However, I tend to avoid generic, slow-moving films or those reliant on shock value without substance, such as cookie-cutter slasher movies or overly explicit content. I also prefer true-story adaptations that deliver on their premise and value unique angles, while disliking overly predictable sequels or films that take themselves too seriously. Overall, I seek movies that engage intellectually and emotionally, even if they occasionally lean into genre tropes.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A22RY8N8CNDF3A",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward dramas with complex characters and morally ambiguous narratives, such as films exploring themes of justice, redemption, and personal struggle, like *The Firm*, *And Justice for All*, and *Mr. Brooks*. I appreciate tightly woven plots with emotional depth, whether in psychological thrillers like *The Bone Collector* or socially conscious stories like *In Cold Blood*. While I enjoy some dark humor and satirical takes, such as *Scary Movie*, I tend to favor films with substance over slapstick, and I’m drawn to movies based on true events or historical contexts, like *Reversal of Fortune* or *Tucker—The Man and His Dream*. I also value strong performances and atmospheric storytelling, though I often find overly convoluted subplots or unrealistic characters frustrating, as seen in my mixed reactions to *The Talented Mr. Ripley* and *Oscarr Winner Sandra Bullock and...*. Overall, I prefer films that challenge me intellectually while delivering compelling narratives.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D1_preference_hallucination",
+      "D2_direct_contradiction",
+      "D4_behavioral_exaggeration",
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A27NTH2Y9DAR31",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward classic Disney animations and films with rich storytelling, vivid visuals, and emotional depth, such as *Alice in Wonderland*, *Fantasia*, and *Cinderella*, which I admire for their artistry and timeless charm. I also appreciate dramas and historical epics like *Saving Private Ryan* and *The Shawshank Redemption* for their powerful narratives and exceptional performances. Horror and suspense films, including *The Changeling* and *The Innocents*, captivate me with their atmospheric tension and psychological depth, while classic TV shows like *Seinfeld* and *Leave It to Beaver* resonate for their witty writing and stellar acting. I enjoy films that blend music and visuals masterfully, such as *Fantasia*, and those that explore complex characters or moral dilemmas, like *One Flew Over the Cuckoo’s Nest* and *The Talented Mr. Ripley*. Overall, I seek stories that are visually striking, emotionally engaging, and rooted in craftsmanship.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A28B7IJR80M8KE",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward character-driven dramas, suspenseful thrillers, and action-packed films with strong performances and intense scenes, such as *The Devil Wears Prada*, *Pulp Fiction*, and *Spider-Man 3*. I appreciate stories with unique twists, like *The Island* or *The 1978 edition of I Spit on Your Grave*, and enjoy films that balance entertainment with depth, such as *The Green Mile* and *Collateral*. While I admire classic series like *Star Trek* and *Lethal Weapon*, I tend to avoid overly reliant CGI-heavy movies or sequels that fail to meet expectations, like *Release the Kraken!* or *X-Men: The Last Stand*. I also favor films with sharp writing and memorable moments, such as the diner sequence in *Pulp Fiction* or the suspenseful pacing of *Dead Calm*, and often relate to narratives that explore themes of power, betrayal, or personal struggle.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A28WJUJF6D2ULA",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward thoughtfully crafted dramas and films with strong performances, such as \"L.A. Confidential,\" \"Crimes and Misdemeanors,\" and \"Control,\" which I appreciate for their depth and emotional resonance. I enjoy animated features like \"Wallace & Gromit\" and \"The Ant Bully\" for their creativity, and I’m drawn to serialized storytelling in shows like \"Lost,\" which I find engrossing and character-driven. However, I tend to avoid poorly executed adaptations or films that feel staged and lack authenticity, such as \"The X-Files Movie\" or \"Agnes of God.\" I also favor bold, unconventional films like \"The Dreamers\" and art-house classics like \"Battle of Algiers,\" while appreciating the balance of humor and heart in romantic comedies like \"Paris When It Sizzles.\" Overall, I prioritize films that challenge or move me, even if they occasionally lean into niche or experimental territory.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2EIK4L9730WWJ",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward classic horror films with atmospheric tension and memorable characters, such as *Halloween*, *Texas Chainsaw Massacre*, and *Psycho*, while also enjoying well-crafted comedies like *Ferris Bueller's Day Off* and *Kicking & Screaming*. I appreciate timeless family-friendly classics like *Lady and the Tramp* and *The Wizard of Oz*, as well as quirky, character-driven dramas such as *Amelie* and *The Virgin Suicides*. My preferences lean toward stories with strong narratives, standout performances, and a mix of suspense and humor, whether in sci-fi adventures like *Star Wars* or eerie thrillers like *The Shining*. I also value TV shows with rich character development, such as *Desperate Housewives*, and occasionally enjoy action-packed or surreal films, though I tend to avoid overly campy or poorly executed entries in certain genres.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2KJOWQAADBFM8",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I enjoy horror, action, and comedy films, particularly sequels and movies with over-the-top stunts, humor, and iconic actors like Van Damme. I gravitate toward horror classics like *Halloween*, *Friday the 13th*, and *Nightmare on Elm Street*, as well as action-packed entries such as *Kickboxer*, *Terminator 2*, and *Hard Target*. I also appreciate comedy with a dark edge, like *Dumb and Dumber* and *Jackass*, and enjoy films that blend humor with absurdity, such as *Beavis & Butthead Do America*. While I occasionally appreciate sci-fi and action-adventure, my preferences lean toward well-executed, entertaining content with memorable characters and high-energy sequences.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A2VJ80PM1G00QV",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I enjoy a mix of action, suspense, and well-crafted storytelling, often gravitating toward films with strong performances, clever direction, and a balance of thrills and character-driven moments. I appreciate classic franchises like *Star Wars* and *The Lord of the Rings*, as well as genre films such as horror (*Dracula 2000*, *Gothika*) and thrillers (*Murder By Decree*, *Last Man on Earth*), which often blend atmospheric tension with memorable characters. I also favor dramas with emotional depth, like *Bicentennial Man* and *Quantum Leap*, and enjoy films that offer escapism, whether through adventure (*Indiana Jones*, *Speed*) or introspective narratives (*The Art of War*, *Requiem for a Dream*). While I occasionally appreciate lighter fare like romantic comedies or satirical takes (*Fearless Vampire Killers*), my preferences lean toward stories that challenge or engage me, even if they occasionally lean into conventional tropes.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D2_direct_contradiction",
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A31X9O49RQUNZ1",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I generally enjoy classic films, particularly well-crafted westerns like *Yellow Sky*, *Lawrence of Arabia*, and *Will Penny*, which I appreciate for their atmospheric storytelling and strong performances. I also favor dramas with depth, such as *Washington Square* and *Murder by Decree*, and thrillers with tight scripts, like *Invasion of the Body Snatchers*. I value high-quality DVD presentations, including enhanced widescreen formats and clear picture quality, and often highlight films with memorable scores or production design, such as *Arachnophobia* or *Samson & Delilah*. While I appreciate technical aspects like cinematography and direction, I tend to avoid overly dated or simplistic films, such as *Escape from Alcatraz*, and prefer narratives that balance entertainment with substance.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A35ZK3M8L9JUPX",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I enjoy a mix of emotionally resonant dramas and cleverly crafted comedies, often drawn to stories with strong character development and nuanced performances. I appreciate films that balance suspense with thoughtful storytelling, such as tightly woven action thrillers and sci-fi narratives that explore complex themes. While I value well-directed humor and quirky characters, I also gravitate toward movies with rich ensemble casts and heartfelt moments, whether it's a gripping crime drama or a heartfelt family tale. My preferences lean toward films that keep me engaged with their pacing, whether through intricate plots, atmospheric settings, or memorable performances.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A37DLVPKJZGSQF",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward films with stellar performances, clever storytelling, and a blend of genres, often favoring comedies, action-adventure, and animated classics. I appreciate movies that balance humor with depth, such as witty satires or heartfelt dramas, and enjoy films with unique angles or originality, like thought-provoking thrillers or visually stunning animations. Strong character development and well-crafted scripts are key, whether in gripping dramas like *Gladiator* or quirky comedies like *South Park*. While I occasionally enjoy horror or sci-fi with a twist, I tend to prefer stories that resonate emotionally or offer fresh perspectives, avoiding overly predictable or formulaic plots.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3956O40ZZYFMY",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward action-packed films with strong performances, particularly those featuring actors like Liam Neeson, Bruce Willis, and Tom Selleck, and enjoy well-crafted horror movies that deliver tense moments and effective scares, such as \"28 Days Later\" and \"Jeepers Creepers.\" I appreciate sequels and franchises like the Bourne series and Die Hard, and value movies with engaging plots and skilled direction, even if they aren’t groundbreaking. While I occasionally enjoy dramas and character-driven stories, I tend to favor films that balance entertainment with substance, and I’m critical of poorly made or overly generic productions.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3EJYJC25OJVKK",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward sci-fi, action, and horror films with strong storytelling and technical polish, often favoring classics like *Alien*, *The Godfather*, and *Robocop* for their impact and craftsmanship. I enjoy comedies that balance humor with heart, such as *Airplane* and *Dumb and Dumber*, and appreciate animated gems like *Labyrinth* and *The Incredibles*. While I value well-executed sequels and extended cuts (e.g., the *Alien Quadrilogy*), I’m critical of poorly paced films or subpar adaptations, like *The Lord of the Rings* (1978) or *The Medallion*. I also admire thought-provoking documentaries and enjoy TV series like *CSI* for their engaging narratives, though I tend to avoid overly campy or derivative content.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3GRN6J64F2C3X",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward films and TV shows with strong visual aesthetics, such as lush cinematography and thoughtful storytelling, often appreciating the blend of genres like comedy, horror, and science fiction. I enjoy character-driven narratives with social commentary or emotional depth, and I value bonus features like behind-the-scenes content, deleted scenes, and commentary tracks. While I appreciate the occasional slapstick humor or quirky premise, I tend to favor well-crafted productions with a balance of entertainment and substance, whether it’s a gripping thriller, a poignant drama, or a stylishly made classic. I also have a soft spot for British-made content, animated films, and stories that explore themes of identity, morality, or human resilience.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3KB1H0S7T6JX1",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I enjoy a diverse range of movies and TV shows, particularly those with strong character development, compelling narratives, and memorable performances. I gravitate toward action films like *Die Hard With a Vengeance* and *Snakes on a Plane*, where talented actors deliver solid performances, as well as thought-provoking dramas such as *The Killing Fields* and *Glory*, which offer deep historical or social insights. Comedies like *Bee Movie* and *Step Brothers* are also favorites, often praised for their humor and charm. I appreciate films and series that balance entertainment with substance, such as *The Simpsons Movie*, *Ratatouille*, and *House, M.D.*, which I consider essential additions to my collection. While I occasionally enjoy lighter, more whimsical content like *The Replacements* or *Meet the Spartans*, I tend to favor stories that engage intellectually or emotionally, whether through suspenseful thrillers, animated classics like *Ladyhawke*, or critically acclaimed dramas.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "A3OVE04AUPODOT",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I enjoy a diverse range of movies and TV shows, with a particular fondness for action-packed thrillers, heartfelt dramas, and well-crafted comedies, often prioritizing strong storytelling and performances. I appreciate high-quality Blu-ray releases that deliver excellent video and audio, especially when they enhance the viewing experience, and I tend to favor films with engaging narratives or standout acting, though I’m not averse to lighter, entertaining fare. While I occasionally seek out genre-specific gems like horror or fantasy, I generally prefer content that balances entertainment with substance, whether it’s a gripping political thriller, a nostalgic classic, or a family-friendly adventure.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AEL6AD2AL2UX8",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I enjoy a diverse range of movies and TV shows, leaning toward genres that balance humor and emotional depth, such as romantic comedies with witty dialogue and heartfelt moments, or dramas that explore complex characters and narratives. I appreciate strong performances, whether in comedic roles like Jim Carrey or dramatic leads like Meryl Streep, and often seek films that blend genres seamlessly, such as dramas with subtle humor or horror with suspenseful storytelling. While I can tolerate clichés in certain genres, I prefer originality and fresh perspectives, especially in action and fantasy films, and I’m drawn to stories that offer both entertainment and thought-provoking elements, whether through dark comedy, family-friendly adventures, or intense, character-driven plots.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AIFNOZKR9WTYI",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward films with sharp storytelling, unique characters, and moments of dark humor or intense emotional depth, such as *Kill Bill*, *The Shining*, and *12 Monkeys*, while I’m drawn to romantic comedies like *Bridget Jones’s Diary* and *The Wedding Singer* for their charm and wit. However, I tend to dislike many action films and poorly executed plots, often criticizing their disjointed pacing, unrealistic scenarios, or lack of substance, as seen in *Gangs of New York* or *Twister*. I also appreciate thought-provoking dramas and well-crafted TV series like *Wonder Woman*, but I’m quick to dismiss overly dramatic or derivative content, whether it’s a bloated studio release or a mishandled adaptation. My preferences lean toward films that challenge or entertain with creativity, even if they occasionally border on the absurd.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "ATHTCOG6BB6WK",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I enjoy a mix of comedy, family-friendly entertainment, and thought-provoking dramas, often leaning toward films with eccentric characters or clever storytelling. I appreciate humor that ranges from slapstick to witty dialogue, as seen in movies like *Home Alone*, *Monsters, Inc.*, and *Bringing Up Baby*, and I’m drawn to animated features that balance humor with emotional depth, such as *Toy Story* and *Madagascar 3*. Sci-fi and action films with imaginative twists, like *Inception* and *Waking Ned Devine*, also captivate me, while I admire dramas that explore complex themes, such as *Les Miserables* and *Source Code*. I tend to favor stories that are engaging for all ages, often with a touch of whimsy or moral undertones.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AU25GMX57XBVO",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I generally enjoy action-packed films with strong suspense elements, such as *Terminator 2*, *The Marine*, and *Commando*, and appreciate movies with intense performances and gripping storylines, like *No Country for Old Men* and *Primal Fear*. I also favor sci-fi thrillers with impressive effects, such as *Terminator 2* and *Cast Away*, and enjoy comedies with clever writing, like *Anger Management* and *The Naked Gun*. While I occasionally watch legal dramas or courtroom tales, I tend to gravitate toward films that balance entertainment with emotional depth, such as *As Good As It Gets* and *Last Man Standing*. I prefer movies that keep me engaged from start to finish, though I’m more forgiving of slower pacing in thought-provoking or atmospheric films like *Crash* or *A Confined Setting*.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D2_direct_contradiction",
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AUM3YMZ0YRJE0",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward thought-provoking dramas, intelligent sci-fi, and classic epics that blend compelling storytelling with strong performances, often appreciating films that balance artistic ambition with emotional depth. I enjoy arthouse cinema, psychological thrillers, and hard sci-fi that feels grounded in realism, as well as well-crafted action sequences and nuanced character-driven narratives. While I value clever scripts and atmospheric settings, I also seek films that challenge conventions or offer unique perspectives, whether through gritty realism, existential themes, or bold stylistic choices. My preferences lean toward timeless classics and modern works that resonate with authenticity, though I occasionally explore niche genres like found-footage horror or musicals for their distinct charm.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  },
+  {
+    "user_id": "AZAEJB1ECT9HC",
+    "profiling_model": "qwen3_8b_v2_cleaned",
+    "profile": "I gravitate toward action-packed films with standout performances, intricate plots, and exceptional craftsmanship, particularly enjoying classic westerns, James Bond adventures, and meticulously crafted science fiction. I appreciate films with memorable soundtracks, stunning locations, and well-executed stunts, often favoring those with rich historical or cultural contexts. I also value movies and TV shows with strong character development, thoughtful direction, and bonus features that delve into their creation, such as behind-the-scenes documentaries or commentary tracks. While I occasionally enjoy lighthearted comedies and dramas, my preferences lean toward narratives that balance entertainment with depth, whether through gripping action sequences, atmospheric settings, or compelling storytelling.",
+    "source_file": "faithfulness_judgements_amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
+    "failed_dims": [
+      "D5_temporal_order_omission"
+    ]
+  }
+]

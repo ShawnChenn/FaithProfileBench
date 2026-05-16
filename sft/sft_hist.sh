@@ -1,0 +1,12 @@
+CUDA_VISIBLE_DEVICES=6 torchrun --nproc_per_node 1 --master_port=15662 sft_hist_v2.py \
+        --model_name /apdcephfs/share_303747097/huggingface_model/Mistral-7B-Instruct-v0.2/  \
+        --batch_size 8 \
+        --gradient_accumulation_steps 8 \
+        --logging_dir ./rec_log \
+        --output_dir ./rec_rate_histonly_len70_v3 \
+        --wandb_project dpo-rec-nf4 \
+        --learning_rate 4e-4 \
+        --num_train_epochs 10 \
+        --eval_step 0.2 \
+        --wandb_project rec \
+        --wandb_name rec > sft_hist_rate.log

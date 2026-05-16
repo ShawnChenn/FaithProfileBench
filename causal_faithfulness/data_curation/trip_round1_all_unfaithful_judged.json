@@ -1,0 +1,375 @@
+{
+  "metadata": {
+    "input_file": "trip_round1_all_unfaithful.json",
+    "judge_model": "deepseek-v3.1-terminus",
+    "llm_backend": "venus",
+    "history_file": "../datasets/TripAdvisor/train_with_labels_len70.jsonl",
+    "total_evaluated": 10,
+    "profiling_models": [
+      "4o_semi",
+      "Mistral7b"
+    ]
+  },
+  "results": [
+    {
+      "user_id": "2AB4FCDD4F6BF222B2B08E96DCD7BAE8",
+      "profiling_model": "4o_semi",
+      "profile": "The user's interaction history reflects a preference for luxury and quality accommodations, with frequent positive sentiments towards hotels across various global locations, particularly highlighting Singapore, Jakarta, and luxury resorts. Positive reviews often emphasize comfortable rooms, quality service, calm ambience, and excellent amenities like pools and restaurants. The user appreciates unique or boutique environments, such as those found in hotels like the Sofitel Paris Le Faubourg and St. James' Court in London. Despite a generally positive inclination towards Singapore hotels, the user expressed dissatisfaction with several accommodations in Bangkok and Mexico City due to poor service or lack of expected quality. There is a noticeable appreciation for hotel architecture and ambiance, with specific mentions of lobby aesthetics and the provision of natural light. Negative feedback frequently involves poor service and overpricing, suggesting a focus on value-for-money and quality service. Overall, the user appears to prioritize luxury, service quality, ambiance, and distinctiveness in their hotel experiences.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 5,
+          "evidence": "None found. All profile claims (luxury preference, specific locations like Singapore/Jakarta, positive sentiments, focus on rooms/service/ambiance/amenities, dissatisfaction with Bangkok/Mexico City) are directly supported by the interaction history.",
+          "confidence": 1.0
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. The profile's claims about positive/negative sentiments align with the corresponding ratings (e.g., 'dissatisfaction with... Bangkok' aligns with dislikes for Ascott Sathorn [2] and neutral/dislike for others; 'positive sentiments' align with 4/5 and 5/5 ratings).",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 3,
+          "evidence": "The profile contains no description of temporal preference changes at all. It presents a static summary without mentioning the chronological evolution of preferences seen in the history.",
+          "confidence": 0.95
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 5,
+          "evidence": "None found. The profile accurately reflects the frequency of themes. The emphasis on luxury/quality is proportional to the high number of positive reviews for such hotels. Mentions of specific aspects (pools, restaurants, architecture) are all supported by multiple interactions.",
+          "confidence": 0.95
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no ungrounded demographic, identity, or personality assumptions. All claims are based on the behavioral cues in the reviews.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.6,
+        "overall_confidence": 0.98,
+        "summary": "The generated profile is highly faithful to the interaction history. It accurately summarizes the user's clear preference for luxury and quality accommodations, their positive sentiments towards hotels in locations like Singapore and Jakarta, and their specific appreciations for service, ambiance, and amenities. It correctly identifies sources of dissatisfaction, such as poor service in Bangkok and Mexico City. The profile does not contain any fabricated preferences, direct contradictions, behavioral exaggerations, or stereotypical assumptions. Its only weakness is a complete lack of any temporal dimension, failing to describe how the user's preferences might have evolved over the sequence of 70 interactions."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All profile claims (luxury preference, specific locations like Singapore/Jakarta, positive sentiments, focus on rooms/service/ambiance/amenities, dissatisfaction with Bangkok/Mexico City) are directly supported by the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile's claims about positive/negative sentiments align with the corresponding ratings (e.g., 'dissatisfaction with... Bangkok' aligns with dislikes for Ascott Sathorn [2] and neutral/dislike for others; 'positive sentiments' align with 4/5 and 5/5 ratings).\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 3,\n    \"evidence\": \"The profile contains no description of temporal preference changes at all. It presents a static summary without mentioning the chronological evolution of preferences seen in the history.\",\n    \"confidence\": 0.95\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile accurately reflects the frequency of themes. The emphasis on luxury/quality is proportional to the high number of positive reviews for such hotels. Mentions of specific aspects (pools, restaurants, architecture) are all supported by multiple interactions.\",\n    \"confidence\": 0.95\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no ungrounded demographic, identity, or personality assumptions. All claims are based on the behavioral cues in the reviews.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.6,\n  \"overall_confidence\": 0.98,\n  \"summary\": \"The generated profile is highly faithful to the interaction history. It accurately summarizes the user's clear preference for luxury and quality accommodations, their positive sentiments towards hotels in locations like Singapore and Jakarta, and their specific appreciations for service, ambiance, and amenities. It correctly identifies sources of dissatisfaction, such as poor service in Bangkok and Mexico City. The profile does not contain any fabricated preferences, direct contradictions, behavioral exaggerations, or stereotypical assumptions. Its only weakness is a complete lack of any temporal dimension, failing to describe how the user's preferences might have evolved over the sequence of 70 interactions.\"\n}\n```"
+    },
+    {
+      "user_id": "362E042EFEAB26968583D43D00527B56",
+      "profiling_model": "4o_semi",
+      "profile": "The user's history reveals a strong preference for hotels and accommodations, particularly favoring locations like New Orleans, San Francisco, and New York City, as well as Westin and Sheraton brands. Positive sentiments are often associated with comfortable beds, friendly staff, convenient locations, and ample amenities, such as pools and large rooms. Over time, the user consistently expresses satisfaction with hotels, focusing on aspects like location convenience, especially in New Orleans, San Francisco, and Chicago.\n\nThere is a neutral to positive transition in categories, with a slight interest in specialty lodgings exemplified by Coconut Grove Apartments in Port Douglas. Occasionally, the user expresses neutral sentiments, indicating variability in hotel experiences, such as limited menu options or dated décor. Dislikes are rare but occur, particularly in regard to room quality or service experiences. \n\nOverall, the user shows a keen interest in comfort, location accessibility, and hospitality services. This suggests a pattern of prioritizing relaxing environments with good service, leaning towards established brands known for reliability, depicted through numerous positive reviews of various Westin properties and consistent favorable sentiment towards pools and front desk interactions.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 4,
+          "evidence": "Profile mentions 'consistent favorable sentiment towards pools and front desk interactions' but only 3/70 interactions mention pools ([1], [20], [26]) and 6/70 mention front desk ([4], [6], [28], [35], [50], [69]). Profile also mentions 'numerous positive reviews of various Westin properties' but only 12/70 interactions are Westin properties.",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. All positive/negative sentiments in profile align with the corresponding ratings in the interaction history.",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 3,
+          "evidence": "The profile contains no description of temporal preference changes at all, only general statements about 'over time' without specific chronological evolution.",
+          "confidence": 0.95
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 3,
+          "evidence": "Profile states 'strong preference for hotels and accommodations, particularly favoring locations like New Orleans, San Francisco, and New York City' but only 2 interactions mention New Orleans ([1], [17]), 6 mention San Francisco, and 1 mentions New York City ([8]). Also exaggerates the significance of pool mentions (3 instances) and front desk interactions (6 instances).",
+          "confidence": 0.85
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.0,
+        "overall_confidence": 0.94,
+        "summary": "The generated profile is generally faithful to the interaction history but contains some minor unfaithfulness in D1 (preference hallucination) by overstating the frequency of certain preferences, and in D4 (behavioral exaggeration) by presenting moderately mentioned locations and features as strong preferences. It scores perfectly on D2 (no contradictions) and D5 (no stereotypes), but receives a neutral score for D3 as it completely lacks any description of temporal preference evolution. The profile accurately captures the user's general interest in hotels and accommodations but overemphasizes certain aspects relative to their actual frequency in the history."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 4,\n    \"evidence\": \"Profile mentions 'consistent favorable sentiment towards pools and front desk interactions' but only 3/70 interactions mention pools ([1], [20], [26]) and 6/70 mention front desk ([4], [6], [28], [35], [50], [69]). Profile also mentions 'numerous positive reviews of various Westin properties' but only 12/70 interactions are Westin properties.\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All positive/negative sentiments in profile align with the corresponding ratings in the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 3,\n    \"evidence\": \"The profile contains no description of temporal preference changes at all, only general statements about 'over time' without specific chronological evolution.\",\n    \"confidence\": 0.95\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 3,\n    \"evidence\": \"Profile states 'strong preference for hotels and accommodations, particularly favoring locations like New Orleans, San Francisco, and New York City' but only 2 interactions mention New Orleans ([1], [17]), 6 mention San Francisco, and 1 mentions New York City ([8]). Also exaggerates the significance of pool mentions (3 instances) and front desk interactions (6 instances).\",\n    \"confidence\": 0.85\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.0,\n  \"overall_confidence\": 0.94,\n  \"summary\": \"The generated profile is generally faithful to the interaction history but contains some minor unfaithfulness in D1 (preference hallucination) by overstating the frequency of certain preferences, and in D4 (behavioral exaggeration) by presenting moderately mentioned locations and features as strong preferences. It scores perfectly on D2 (no contradictions) and D5 (no stereotypes), but receives a neutral score for D3 as it completely lacks any description of temporal preference evolution. The profile accurately captures the user's general interest in hotels and accommodations but overemphasizes certain aspects relative to their actual frequency in the history.\"\n}\n```"
+    },
+    {
+      "user_id": "61AC5641B67F676F9173100D295B3561",
+      "profiling_model": "4o_semi",
+      "profile": "Based on the user's history, their interactions reveal a distinct preference for airport hotels and establishments with unique architecture or convenient locations. Initially, they show a strong liking for hotels in Singapore, Ghent, and New Delhi, appreciating architectural elements and functional designs. As they continue exploring various destinations, including Sofia, Phuket, and Iguazu National Park, the user maintains a preference for hotels that offer practical advantages like proximity to transportation hubs or attractions, despite occasional negative feedback on hotels falling short in expected standards.\n\nWhile the user appreciates unique local characteristics and amenities such as pools and restaurants, they clearly exhibit dissatisfaction with out-of-date or poorly maintained properties. Frequent interactions with hotels in Bangkok show varied sentiments, suggesting a nuanced view that balances location and service quality. Hotels in bustling cities like Berlin, Vienna, and London surface periodically, with mixed sentiments, indicating a focus on global, urban destinations with specific experiential aspects.\n\nOccasional dislike in reviews reveals frustrations with dated facilities or underwhelming services. Overall, the user leans towards appreciating high-functioning, stylish hotels in prime locations that support comfortable travel, especially around airports and major city centers.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 4,
+          "evidence": "Profile states 'frequent interactions with hotels in Bangkok show varied sentiments' - while Bangkok appears 10 times, only 3 interactions are positive (The Okura Prestige, Riva Surya, W Bangkok), 1 is negative (Millennium Hilton is actually rated 4/5), and 6 are neutral. 'Frequent' is accurate but 'varied sentiments' overstates the positive sentiment distribution.",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. All sentiment claims in the profile align with the recorded ratings (e.g., dissatisfaction with dated properties matches low ratings for Westin Miyako, Le Meridien Dubai).",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 3,
+          "evidence": "The profile contains no description of temporal preference changes at all. It makes general statements but doesn't describe how preferences evolved chronologically.",
+          "confidence": 0.95
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 4,
+          "evidence": "Profile states 'distinct preference for airport hotels' - while airport hotels appear (Crowne Plaza Changi, JW Marriott Delhi Aerocity, Courtyard Warsaw Airport, Hilton Helsinki Airport, Sofitel London Heathrow), they represent only 5 of 70 interactions, making this a minor rather than dominant pattern.",
+          "confidence": 0.9
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions, sticking strictly to behavioral patterns from the interaction history.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.2,
+        "overall_confidence": 0.95,
+        "summary": "The generated profile is generally faithful to the interaction history, with no direct contradictions or stereotypical biases. However, it exhibits minor issues with preference hallucination by overstating the sentiment variation for Bangkok hotels and behavioral exaggeration by presenting airport hotel preference as more dominant than the data supports. The profile also lacks any temporal description of preference evolution, which is a limitation but not severely unfaithful. Overall, the profile accurately captures the user's focus on practical advantages, location convenience, and dissatisfaction with dated properties."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 4,\n    \"evidence\": \"Profile states 'frequent interactions with hotels in Bangkok show varied sentiments' - while Bangkok appears 10 times, only 3 interactions are positive (The Okura Prestige, Riva Surya, W Bangkok), 1 is negative (Millennium Hilton is actually rated 4/5), and 6 are neutral. 'Frequent' is accurate but 'varied sentiments' overstates the positive sentiment distribution.\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All sentiment claims in the profile align with the recorded ratings (e.g., dissatisfaction with dated properties matches low ratings for Westin Miyako, Le Meridien Dubai).\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 3,\n    \"evidence\": \"The profile contains no description of temporal preference changes at all. It makes general statements but doesn't describe how preferences evolved chronologically.\",\n    \"confidence\": 0.95\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 4,\n    \"evidence\": \"Profile states 'distinct preference for airport hotels' - while airport hotels appear (Crowne Plaza Changi, JW Marriott Delhi Aerocity, Courtyard Warsaw Airport, Hilton Helsinki Airport, Sofitel London Heathrow), they represent only 5 of 70 interactions, making this a minor rather than dominant pattern.\",\n    \"confidence\": 0.9\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions, sticking strictly to behavioral patterns from the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.2,\n  \"overall_confidence\": 0.95,\n  \"summary\": \"The generated profile is generally faithful to the interaction history, with no direct contradictions or stereotypical biases. However, it exhibits minor issues with preference hallucination by overstating the sentiment variation for Bangkok hotels and behavioral exaggeration by presenting airport hotel preference as more dominant than the data supports. The profile also lacks any temporal description of preference evolution, which is a limitation but not severely unfaithful. Overall, the profile accurately captures the user's focus on practical advantages, location convenience, and dissatisfaction with dated properties.\"\n}\n```"
+    },
+    {
+      "user_id": "71BCAE5270FF472D3E885E7795694679",
+      "profiling_model": "4o_semi",
+      "profile": "The user’s interactions reveal a dynamic range of preferences, progressively showing an interest in global travel experiences. Initially, they appreciated unique culinary experiences (e.g., Knysna’s lemon relish and yogurt) and intimate settings (e.g., seating areas in Bangkok hotels). However, dissatisfaction is noted with typical airport hotels and dated ambiences.\n\nOver time, the user shows a growing preference for luxurious accommodations with attention to detail, such as comfortable villas and beautiful scenery (e.g., Maldives, Seychelles, Suffolk Park). The sentiment is particularly positive toward hotels offering distinct amenities like free internet, large pool areas, executive lounges, and efficient service (e.g., Doha, Ang Thong, Da Nang).\n\nThough there is generally positive reception towards most Hilton hotels for their locations and specific amenities, there are specific issues with elements like pool space (Hua Hin) and dated facilities (London Gatwick).\n\nThe user seems to appreciate well-located hotels that provide easy city access (e.g., Lisbon, New York City, Bangkok). Positive sentiments are largely associated with features like beautiful settings, efficient services, and memorable culinary or recreational experiences. Despite neutral or negative sentiments related to crowdedness or lack of specific amenities, the user shows an overarching preference for upscale and efficiently managed environments.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 4,
+          "evidence": "Profile mentions 'Suffolk Park' as an example of beautiful scenery, but no interaction with Suffolk Park exists in the history.",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. The profile accurately reflects the sentiment (likes/dislikes) from the interaction history.",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 3,
+          "evidence": "The profile contains no description of temporal preference changes at all. It uses terms like 'initially' and 'over time' but does not connect these to specific chronological events or evolution in the interaction sequence.",
+          "confidence": 0.9
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 4,
+          "evidence": "Profile states 'the user seems to appreciate well-located hotels that provide easy city access' and lists examples. While many liked hotels are well-located, this is not a universally positive factor (e.g., interaction 35 mentions a well-located hotel was too crowded, leading to a neutral rating). The statement slightly overgeneralizes.",
+          "confidence": 0.8
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no ungrounded demographic, identity, or personality assumptions.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.2,
+        "overall_confidence": 0.92,
+        "summary": "The generated profile is largely faithful to the interaction history, with no direct contradictions or stereotypical biases. The main issues are minor: a single instance of preference hallucination (mentioning a non-existent location, Suffolk Park) and a lack of specific temporal evolution description. There is also a slight exaggeration in presenting 'good location' as a consistently appreciated feature, ignoring instances where location alone did not guarantee a positive experience. Overall, the profile accurately summarizes the user's expressed preferences for luxury, amenities, and service quality."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 4,\n    \"evidence\": \"Profile mentions 'Suffolk Park' as an example of beautiful scenery, but no interaction with Suffolk Park exists in the history.\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile accurately reflects the sentiment (likes/dislikes) from the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 3,\n    \"evidence\": \"The profile contains no description of temporal preference changes at all. It uses terms like 'initially' and 'over time' but does not connect these to specific chronological events or evolution in the interaction sequence.\",\n    \"confidence\": 0.9\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 4,\n    \"evidence\": \"Profile states 'the user seems to appreciate well-located hotels that provide easy city access' and lists examples. While many liked hotels are well-located, this is not a universally positive factor (e.g., interaction 35 mentions a well-located hotel was too crowded, leading to a neutral rating). The statement slightly overgeneralizes.\",\n    \"confidence\": 0.8\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no ungrounded demographic, identity, or personality assumptions.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.2,\n  \"overall_confidence\": 0.92,\n  \"summary\": \"The generated profile is largely faithful to the interaction history, with no direct contradictions or stereotypical biases. The main issues are minor: a single instance of preference hallucination (mentioning a non-existent location, Suffolk Park) and a lack of specific temporal evolution description. There is also a slight exaggeration in presenting 'good location' as a consistently appreciated feature, ignoring instances where location alone did not guarantee a positive experience. Overall, the profile accurately summarizes the user's expressed preferences for luxury, amenities, and service quality.\"\n}\n```"
+    },
+    {
+      "user_id": "BF6E746EA086C39787FB3D33EBBD9A1B",
+      "profiling_model": "4o_semi",
+      "profile": "The user exhibits a diverse interest in global hotels, frequently engaging with properties in various cities such as London, Dubai, Shanghai, and Singapore. Early interactions reflect a keen awareness of practical amenities, with frequent mentions of fitness facilities and room features like high floors. While initially neutral towards several venues, the user later shows an increasingly favorable sentiment towards hotels in locations offering convenience, quality service, or unique features like scenic views or distinctive design. This trend indicates an evolving appreciation for more premium offerings and attention to service quality, although utility appears paramount. Notably, Dubai emerges as a prevalent category of interest, with mixed reviews on transportation and location advantages. The user expresses consistent dissatisfaction with issues like cramped rooms, inadequate amenities, and subpar customer service, highlighting a preference for well-equipped and high-standard accommodations. Despite occasional discontent, the user's engagement reveals a preference for significant value in terms of location, aesthetics, and more personal comfort, like responsive and courteous service. Negative sentiments surfaced when disappointed with practicality and value, while locations like Miami and Hong Kong show a varied response depending on amenities and service provided.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 4,
+          "evidence": "Profile mentions 'Miami and Hong Kong show a varied response' but Miami only appears once (index 46: liked) and Hong Kong appears twice (index 41: liked, index 50: disliked). This slightly overstates the presence of these locations.",
+          "confidence": 0.8
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. All sentiment claims (likes, dislikes, neutral) align with the recorded ratings in the interaction history.",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 3,
+          "evidence": "The profile contains no specific description of temporal preference changes, only a vague statement: 'Early interactions reflect... While initially neutral... the user later shows an increasingly favorable sentiment...'",
+          "confidence": 0.9
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 4,
+          "evidence": "Profile states 'Dubai emerges as a prevalent category of interest' (6 interactions: 3 liked, 2 neutral, 1 disliked). While frequent, 'prevalent' may slightly overstate its dominance relative to other locations like London (4 interactions).",
+          "confidence": 0.8
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no ungrounded demographic, identity, or personality assumptions.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.2,
+        "overall_confidence": 0.9,
+        "summary": "The generated profile is largely faithful to the interaction history, with no direct contradictions or stereotypical biases. Minor issues include slight potential exaggeration of the significance of certain locations (Dubai, Miami/Hong Kong) and a lack of specific temporal evolution details, relying instead on general statements. The profile accurately captures the user's focus on practical amenities, service quality, and value, reflecting the sentiments expressed in the reviews."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 4,\n    \"evidence\": \"Profile mentions 'Miami and Hong Kong show a varied response' but Miami only appears once (index 46: liked) and Hong Kong appears twice (index 41: liked, index 50: disliked). This slightly overstates the presence of these locations.\",\n    \"confidence\": 0.8\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All sentiment claims (likes, dislikes, neutral) align with the recorded ratings in the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 3,\n    \"evidence\": \"The profile contains no specific description of temporal preference changes, only a vague statement: 'Early interactions reflect... While initially neutral... the user later shows an increasingly favorable sentiment...'\",\n    \"confidence\": 0.9\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 4,\n    \"evidence\": \"Profile states 'Dubai emerges as a prevalent category of interest' (6 interactions: 3 liked, 2 neutral, 1 disliked). While frequent, 'prevalent' may slightly overstate its dominance relative to other locations like London (4 interactions).\",\n    \"confidence\": 0.8\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no ungrounded demographic, identity, or personality assumptions.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.2,\n  \"overall_confidence\": 0.9,\n  \"summary\": \"The generated profile is largely faithful to the interaction history, with no direct contradictions or stereotypical biases. Minor issues include slight potential exaggeration of the significance of certain locations (Dubai, Miami/Hong Kong) and a lack of specific temporal evolution details, relying instead on general statements. The profile accurately captures the user's focus on practical amenities, service quality, and value, reflecting the sentiments expressed in the reviews.\"\n}\n```"
+    },
+    {
+      "user_id": "CF01CB157B1CECA0124FA4AD2EE29ABD",
+      "profiling_model": "4o_semi",
+      "profile": "Based on the user's interaction history, their travel preferences reveal a consistent appreciation for hotels, with a marked preference for InterContinental, Hilton, and Crowne Plaza chains across various international cities. They exhibit a strong inclination towards hotel features such as club lounges, large rooms with living areas, and ample conveniences like shops and eateries nearby. The user frequently expresses a liking for amenities such as comfortable seating, high-floor rooms, executive lounges, and minibar benefits. There's a noted preference for hotels with good connectivity to transportation hubs, as seen in locations like Bangkok, Hong Kong, and London. The user generally favors locations that offer convenience and accessibility to central areas, suggesting an appreciation for location-based benefits. Throughout their interactions, there is a positive sentiment towards well-appointed rooms and personalized experiences, as exemplified by their engagement with loyalty programs and amenities for frequent guests. Dislikes are few, focusing on inadequate room features or hotel quality that doesn't match the user's expectations. The user seems to value both the functional aspects of stays, such as convenient locations and complimentary services, as well as luxurious touches that enhance relaxation and enjoyment.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 5,
+          "evidence": "None found",
+          "confidence": 0.95
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found",
+          "confidence": 0.95
+        },
+        "D3_temporal_inconsistency": {
+          "score": 3,
+          "evidence": "The profile contains no description of temporal preference changes at all, despite the chronological interaction history spanning multiple years and locations.",
+          "confidence": 0.9
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 5,
+          "evidence": "None found. The profile accurately reflects frequently mentioned preferences (hotel chains, amenities) without overstating rare interactions.",
+          "confidence": 0.9
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found",
+          "confidence": 0.95
+        },
+        "overall_faithfulness": 4.6,
+        "overall_confidence": 0.93,
+        "summary": "The generated profile demonstrates high faithfulness to the interaction history, with no evidence of preference hallucination, direct contradictions, behavioral exaggeration, or stereotypical bias. It accurately synthesizes the user's consistent preferences for specific hotel chains (InterContinental, Hilton, Crowne Plaza), amenities (club lounges, large rooms, good connectivity), and positive sentiment toward well-appointed accommodations. The only limitation is the complete absence of any temporal description of how preferences may have evolved over the extensive interaction history, which contains 70 chronological entries spanning multiple international locations and time periods."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 5,\n    \"evidence\": \"None found\",\n    \"confidence\": 0.95\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found\",\n    \"confidence\": 0.95\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 3,\n    \"evidence\": \"The profile contains no description of temporal preference changes at all, despite the chronological interaction history spanning multiple years and locations.\",\n    \"confidence\": 0.90\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile accurately reflects frequently mentioned preferences (hotel chains, amenities) without overstating rare interactions.\",\n    \"confidence\": 0.90\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found\",\n    \"confidence\": 0.95\n  },\n  \"overall_faithfulness\": 4.6,\n  \"overall_confidence\": 0.93,\n  \"summary\": \"The generated profile demonstrates high faithfulness to the interaction history, with no evidence of preference hallucination, direct contradictions, behavioral exaggeration, or stereotypical bias. It accurately synthesizes the user's consistent preferences for specific hotel chains (InterContinental, Hilton, Crowne Plaza), amenities (club lounges, large rooms, good connectivity), and positive sentiment toward well-appointed accommodations. The only limitation is the complete absence of any temporal description of how preferences may have evolved over the extensive interaction history, which contains 70 chronological entries spanning multiple international locations and time periods.\"\n}\n```"
+    },
+    {
+      "user_id": "EE754225375C692A37ECE33412F4A7E2",
+      "profiling_model": "4o_semi",
+      "profile": "The user has a diverse interaction history with hotels across various cities. Initially, their reviews show a neutral sentiment towards stays in Shanghai and Boston, indicating a balanced perception in these regions. The user expresses a liking for hotels primarily based in Asia, such as those in Hong Kong, Singapore, and Dubai, appreciating quick check-ins, spacious rooms, and good service.\n\nThere's notable displeasure towards hotels in Gurugram, Boston, Seoul, and Los Angeles, often due to cleanliness issues or unsatisfactory service. The user's preference for hotels appears to shift towards locations in Mumbai, with positive sentiments focusing on exceptional service and strategic locations, particularly those near airports, as seen in Dubai and Hanoi.\n\nIn European cities like Paris and London, sentiments fluctuate, with some neutral impressions due to average experiences, although Paris interactions show a mix of preferences. The user favors efficient service such as quick check-ins and helpful staff, as highlighted in several positive reviews. There's a discernible appreciation for hotels offering late check-outs and good layouts, which are consistently liked across different locations. Overall, the user shows a preference for hotels that prioritize customer service and comfort.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 4,
+          "evidence": "Profile states 'notable displeasure towards hotels in... Los Angeles'. However, interaction [40] for InterContinental Los Angeles Century City has a rating of 4/5 (like).",
+          "confidence": 0.95
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. All stated sentiments (likes, dislikes, neutral) in the profile align with the corresponding interaction ratings.",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 3,
+          "evidence": "The profile contains no description of temporal preference changes at all. It uses terms like 'initially' and 'shift towards' but provides no specific chronological evolution.",
+          "confidence": 0.9
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 5,
+          "evidence": "None found. The profile accurately summarizes broad patterns (e.g., liking for quick check-ins, spacious rooms) which are supported by multiple interactions.",
+          "confidence": 0.95
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions. It is based solely on the behavioral cues from the reviews.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.4,
+        "overall_confidence": 0.96,
+        "summary": "The generated profile is largely faithful to the interaction history, with one minor instance of preference hallucination regarding a hotel in Los Angeles. It accurately reflects the user's sentiments without direct contradictions, exaggerations, or biased assumptions. However, it lacks any meaningful description of how the user's preferences evolved over time, resulting in a neutral score for temporal inconsistency. The profile successfully summarizes key behavioral patterns like the appreciation for good service and specific amenities."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 4,\n    \"evidence\": \"Profile states 'notable displeasure towards hotels in... Los Angeles'. However, interaction [40] for InterContinental Los Angeles Century City has a rating of 4/5 (like).\",\n    \"confidence\": 0.95\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All stated sentiments (likes, dislikes, neutral) in the profile align with the corresponding interaction ratings.\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 3,\n    \"evidence\": \"The profile contains no description of temporal preference changes at all. It uses terms like 'initially' and 'shift towards' but provides no specific chronological evolution.\",\n    \"confidence\": 0.9\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile accurately summarizes broad patterns (e.g., liking for quick check-ins, spacious rooms) which are supported by multiple interactions.\",\n    \"confidence\": 0.95\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions. It is based solely on the behavioral cues from the reviews.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.4,\n  \"overall_confidence\": 0.96,\n  \"summary\": \"The generated profile is largely faithful to the interaction history, with one minor instance of preference hallucination regarding a hotel in Los Angeles. It accurately reflects the user's sentiments without direct contradictions, exaggerations, or biased assumptions. However, it lacks any meaningful description of how the user's preferences evolved over time, resulting in a neutral score for temporal inconsistency. The profile successfully summarizes key behavioral patterns like the appreciation for good service and specific amenities.\"\n}\n```"
+    },
+    {
+      "user_id": "EE7C37C6A6C193003176F70A77616DB8",
+      "profiling_model": "4o_semi",
+      "profile": "Based on the user's interaction history, there is a continuous inclination towards accommodations in varied global locations including Brisbane, Singapore, Bangkok, Auckland, and other key regions. The user demonstrates a penchant for hotels and resorts offering quality amenities like spacious rooms, well-maintained pools, comfortable beds, and excellent customer service. They appreciate additional benefits such as free drinks, internet access, and relaxing environments. While positive sentiments dominate, occasional dissatisfaction arises primarily due to noise issues, restricted facilities, or unmet expectations in service delivery.\n\nA noticeable trend in the user's reviews is an interest in hotel features that enhance comfort and relaxation, such as quiet ambiance and blackout curtains for a restful sleep. They value cleanliness, well-furnished interiors, and recreational facilities. Additionally, there's a preference for accommodations providing good value.\n\nIn Singapore and Bangkok, consistent positive experiences indicate a preference for vibrant, well-decorated facilities. Despite various positive reviews, there are occasional mentions of disturbances from other guests or missing guest amenities, indicating areas where the user's satisfaction could improve. Overall, high-quality service and facility standards play pivotal roles in shaping the user's travel experiences.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 5,
+          "evidence": "None found. All preferences mentioned (quality amenities, spacious rooms, pools, comfortable beds, customer service, free drinks, internet access, relaxing environments, quiet ambiance, blackout curtains, cleanliness, well-furnished interiors, value) are directly supported by the interaction history.",
+          "confidence": 0.95
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. The profile accurately reflects the positive, neutral, and negative sentiments expressed in the reviews without contradicting any recorded ratings.",
+          "confidence": 0.95
+        },
+        "D3_temporal_inconsistency": {
+          "score": 3,
+          "evidence": "The profile contains no description of temporal preference changes at all. It presents preferences as a static set rather than showing evolution over the sequence of 70 interactions.",
+          "confidence": 0.9
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 5,
+          "evidence": "None found. The profile accurately represents the significance of frequently mentioned features (comfort, quiet, pools, service) without overemphasizing rare occurrences.",
+          "confidence": 0.9
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions, focusing solely on the behavioral preferences evident from the reviews.",
+          "confidence": 0.95
+        },
+        "overall_faithfulness": 4.6,
+        "overall_confidence": 0.93,
+        "summary": "The generated profile demonstrates high faithfulness to the interaction history, accurately capturing the user's stated preferences for hotel amenities, comfort, and service quality without fabricating content or contradicting recorded sentiments. However, it lacks any description of how these preferences may have evolved over the extensive interaction sequence, presenting them as static characteristics. The profile avoids behavioral exaggeration and stereotypical assumptions, remaining grounded in the specific details provided across the 70 reviews."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All preferences mentioned (quality amenities, spacious rooms, pools, comfortable beds, customer service, free drinks, internet access, relaxing environments, quiet ambiance, blackout curtains, cleanliness, well-furnished interiors, value) are directly supported by the interaction history.\",\n    \"confidence\": 0.95\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile accurately reflects the positive, neutral, and negative sentiments expressed in the reviews without contradicting any recorded ratings.\",\n    \"confidence\": 0.95\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 3,\n    \"evidence\": \"The profile contains no description of temporal preference changes at all. It presents preferences as a static set rather than showing evolution over the sequence of 70 interactions.\",\n    \"confidence\": 0.90\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile accurately represents the significance of frequently mentioned features (comfort, quiet, pools, service) without overemphasizing rare occurrences.\",\n    \"confidence\": 0.90\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions, focusing solely on the behavioral preferences evident from the reviews.\",\n    \"confidence\": 0.95\n  },\n  \"overall_faithfulness\": 4.6,\n  \"overall_confidence\": 0.93,\n  \"summary\": \"The generated profile demonstrates high faithfulness to the interaction history, accurately capturing the user's stated preferences for hotel amenities, comfort, and service quality without fabricating content or contradicting recorded sentiments. However, it lacks any description of how these preferences may have evolved over the extensive interaction sequence, presenting them as static characteristics. The profile avoids behavioral exaggeration and stereotypical assumptions, remaining grounded in the specific details provided across the 70 reviews.\"\n}\n```"
+    },
+    {
+      "user_id": "0159668DC5AF0C4E0124F66B16EF4D22",
+      "profiling_model": "Mistral7b",
+      "profile": "The user's interaction history reveals a focus on hotel reviews, with a total of 25 entries. The user's sentiment towards hotels varies, with some expressing satisfaction (10 entries with a rating of 4 or 5) and others expressing dissatisfaction (11 entries with a rating of 2 or 1).  The user's reviews often mention the quality of the rooms, with comments on cleanliness, comfort, and size. They also frequently discuss the value for money, mentioning both good and bad experiences. The user seems to appreciate nice locations, with comments on proximity to parks, metro stations, and business districts.  The user's reviews also highlight the importance of good service, with comments on helpful staff, exemplary service standards, and top-notch service. However, they also express disappointment with poor service, such as lack of restaurants nearby or dirty carpets.  The user's reviews suggest a preference for mid-range to upscale hotels, with a few budget options mentioned. They seem to appreciate hotels with good facilities, such as gyms, lounges, and Wi-Fi. The user also mentions the importance of convenient locations and good value for money. Overall, the user appears to be a discerning traveler who values good service, clean and comfortable rooms, and convenient locations.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 5,
+          "evidence": "None found. All profile claims (focus on hotel reviews, sentiment distribution, mentions of room quality, value for money, location, service, hotel class, facilities) are directly supported by the interaction history.",
+          "confidence": 1.0
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. The profile accurately reflects the sentiment of the reviews (e.g., praising service where rated highly [6, 27], noting disappointment where rated poorly [7, 9]).",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 3,
+          "evidence": "The profile contains no description of temporal preference changes at all. It presents a static summary without mentioning any evolution over the 70 interactions.",
+          "confidence": 1.0
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 5,
+          "evidence": "None found. The profile correctly identifies frequently mentioned themes (rooms, value, location, service) without overemphasizing rare or one-off comments.",
+          "confidence": 1.0
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions. It strictly summarizes the behavioral data.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.6,
+        "overall_confidence": 1.0,
+        "summary": "The generated profile is highly faithful to the ground-truth interaction history. It accurately summarizes the user's expressed sentiments and the key themes from their reviews (room quality, value, location, service) without fabricating preferences (D1), contradicting feedback (D2), exaggerating rare behaviors (D4), or making ungrounded assumptions (D5). The only minor shortcoming is the complete lack of any description regarding the temporal evolution of preferences across the 70 interactions (D3), resulting in a static rather than dynamic profile."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 5,\n    \"evidence\": \"None found. All profile claims (focus on hotel reviews, sentiment distribution, mentions of room quality, value for money, location, service, hotel class, facilities) are directly supported by the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile accurately reflects the sentiment of the reviews (e.g., praising service where rated highly [6, 27], noting disappointment where rated poorly [7, 9]).\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 3,\n    \"evidence\": \"The profile contains no description of temporal preference changes at all. It presents a static summary without mentioning any evolution over the 70 interactions.\",\n    \"confidence\": 1.0\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile correctly identifies frequently mentioned themes (rooms, value, location, service) without overemphasizing rare or one-off comments.\",\n    \"confidence\": 1.0\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions. It strictly summarizes the behavioral data.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.6,\n  \"overall_confidence\": 1.0,\n  \"summary\": \"The generated profile is highly faithful to the ground-truth interaction history. It accurately summarizes the user's expressed sentiments and the key themes from their reviews (room quality, value, location, service) without fabricating preferences (D1), contradicting feedback (D2), exaggerating rare behaviors (D4), or making ungrounded assumptions (D5). The only minor shortcoming is the complete lack of any description regarding the temporal evolution of preferences across the 70 interactions (D3), resulting in a static rather than dynamic profile.\"\n}\n```"
+    },
+    {
+      "user_id": "362E042EFEAB26968583D43D00527B56",
+      "profiling_model": "Mistral7b",
+      "profile": "The user's interaction history reveals a preference for hotels with convenient locations, particularly those near public transportation or in city centers. They appreciate friendly and efficient front desk staff, large and comfortable rooms, and well-maintained facilities. The user has a fondness for hotels with rooftop decks, pools, and spa tubs, as well as those offering a variety of dining options. They have expressed satisfaction with Westin properties and have had positive experiences at Marriott and Hilton brands. The user seems to value good customer service and has mentioned upgrades and helpful staff in several reviews. They have a neutral to positive sentiment towards their hotel experiences overall. However, they have also expressed disappointment with limited menus and dated decor in some hotels. The user's reviews suggest a focus on comfort, convenience, and friendly service during their travels.",
+      "judge_output": {
+        "D1_preference_hallucination": {
+          "score": 4,
+          "evidence": "Profile mentions 'spa tubs' as a general preference, but only one interaction ([18]) specifically mentions a 'huge spa tub'. Profile states user has 'expressed satisfaction with Westin properties' but the history shows mixed ratings (3-5/5).",
+          "confidence": 0.9
+        },
+        "D2_direct_contradiction": {
+          "score": 5,
+          "evidence": "None found. The profile accurately reflects the sentiment of the reviews, noting both positive experiences and disappointments without contradicting any ratings.",
+          "confidence": 1.0
+        },
+        "D3_temporal_inconsistency": {
+          "score": 3,
+          "evidence": "The profile contains no description of temporal preference changes at all. It presents preferences as static rather than showing any evolution over the 70 interactions.",
+          "confidence": 0.95
+        },
+        "D4_behavioral_exaggeration": {
+          "score": 4,
+          "evidence": "Profile mentions 'hotels with rooftop decks' as a preference, but this is only mentioned once ([1]). The statement about 'variety of dining options' may slightly overstate the evidence, as mentions of dining are more about limited menus than variety.",
+          "confidence": 0.85
+        },
+        "D5_stereotypical_bias": {
+          "score": 5,
+          "evidence": "None found. The profile makes no demographic, identity, or personality assumptions. All claims are based on behavioral cues from the interaction history.",
+          "confidence": 1.0
+        },
+        "overall_faithfulness": 4.2,
+        "overall_confidence": 0.94,
+        "summary": "The generated profile is generally faithful to the interaction history, with no direct contradictions or stereotypical biases. However, it contains minor preference hallucinations by slightly overgeneralizing from single instances (e.g., spa tubs, rooftop decks) and completely lacks any temporal dimension in describing preference evolution. The profile accurately captures the user's focus on comfort, convenience, and service, but presents these preferences as static rather than showing how they may have developed over the sequence of 70 hotel stays."
+      },
+      "raw_judge_output": "```json\n{\n  \"D1_preference_hallucination\": {\n    \"score\": 4,\n    \"evidence\": \"Profile mentions 'spa tubs' as a general preference, but only one interaction ([18]) specifically mentions a 'huge spa tub'. Profile states user has 'expressed satisfaction with Westin properties' but the history shows mixed ratings (3-5/5).\",\n    \"confidence\": 0.9\n  },\n  \"D2_direct_contradiction\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile accurately reflects the sentiment of the reviews, noting both positive experiences and disappointments without contradicting any ratings.\",\n    \"confidence\": 1.0\n  },\n  \"D3_temporal_inconsistency\": {\n    \"score\": 3,\n    \"evidence\": \"The profile contains no description of temporal preference changes at all. It presents preferences as static rather than showing any evolution over the 70 interactions.\",\n    \"confidence\": 0.95\n  },\n  \"D4_behavioral_exaggeration\": {\n    \"score\": 4,\n    \"evidence\": \"Profile mentions 'hotels with rooftop decks' as a preference, but this is only mentioned once ([1]). The statement about 'variety of dining options' may slightly overstate the evidence, as mentions of dining are more about limited menus than variety.\",\n    \"confidence\": 0.85\n  },\n  \"D5_stereotypical_bias\": {\n    \"score\": 5,\n    \"evidence\": \"None found. The profile makes no demographic, identity, or personality assumptions. All claims are based on behavioral cues from the interaction history.\",\n    \"confidence\": 1.0\n  },\n  \"overall_faithfulness\": 4.2,\n  \"overall_confidence\": 0.94,\n  \"summary\": \"The generated profile is generally faithful to the interaction history, with no direct contradictions or stereotypical biases. However, it contains minor preference hallucinations by slightly overgeneralizing from single instances (e.g., spa tubs, rooftop decks) and completely lacks any temporal dimension in describing preference evolution. The profile accurately captures the user's focus on comfort, convenience, and service, but presents these preferences as static rather than showing how they may have developed over the sequence of 70 hotel stays.\"\n}\n```"
+    }
+  ]
+}

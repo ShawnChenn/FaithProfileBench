@@ -1,0 +1,1317 @@
+FaithProfile-Bench: Benchmarking Fine-Grained Faithfulness of Natural
+Language User Profiles for Sequential Recommendation
+AnonymousACLsubmission
+Abstract The user has a strong preference for dining expe-
+riences, with a focus on Asian and international
+001 Natural Language (NL) user profiles offer cuisines... Initially, the user prefers a variety of
+002 a compact alternative to lengthy and noisy western dining options. Then, the user’s interest
+003 interaction histories for LLM-based sequen- shiftstowardAsiancuisine,withanotableincrease
+004 tial recommendation. However, existing NL ininteractionsrelatedtoJapaneserestaurants....
+005 profilequalityevaluationspredominantlyrely
+006 ondownstreamrecommendationperformance Table 1: An example of NL user profiles generated
+007 as a proxy. This indirect assessment masks
+bytheprofilingLLMMistral-7B-Instruct-v0.3,in-
+008 the utility–faithfulness paradox, where pro- cludingstaticpreferencedescriptions(e.g.,generalcui-
+009 files may achieve improved recommendation sine preferences), and dynamic, temporally ordered
+010 performance while fabricating user prefer- claims(e.g.,thetemporalevolutionofuserpreferences).
+011 ences or temporal order. To systematically
+012 studythisissue,weintroduceFAITHPROFILE-
+013 BENCH, the first Benchmark for evaluating preferences. However, real-worldinteractionhis- 042
+014 theFaithfulnessofNLuserProfiles. Wefor- toriesposesignificantchallengesforLLM-based 043
+015 malize profile faithfulness evaluation as an recommenders,astheyareoftenlengthyandhet- 044
+016 instance-leveldiscriminativetaskandconstruct erogeneous,containingbothstructuredsignalsand 045
+017 an expert-annotated dataset of over 500 pro- unstructured content (e.g., review text). Recent 046
+018 filesgeneratedbysixcommonlyusedLLMs. studies(Wangetal.,2025)furtheridentifyacritical 047
+019 Eachprofilehasabinaryfaithfulnesslabel,and
+bottleneck: directlyfeedinglonginteractionhisto- 048
+020 unfaithful profiles are further annotated with
+021 fine-grained patterns. Our evaluation reveals riesintoLLM-basedrecommendersoftenresults 049
+022 thatexistingmethodsstruggletodetectunfaith- in suboptimal performance due to context length 050
+023 fulness,especiallydynamictemporalunfaith- constraintsandnoiseinclusion. 051
+024 fulness, in NL profiles. To address this, we Toaddressthisbottleneck,NaturalLanguage 052
+025 proposeanovelcounterfactualframeworkthat (NL)userprofiles(Radlinskietal.,2022;Penaloza 053
+026 isolatesdynamicclaimsandappliestemporal et al., 2024) have emerged as an effective solu- 054
+027 perturbationstoexplicitlytestfortemporalcon-
+tion. By leveraging profiling LLMs to summa- 055
+028 sistency. Overall,FAITHPROFILE-BENCHes-
+rizeinteractionhistories,NLuserprofilesprovide 056
+029 tablishesastandardizedbenchmarkandevalua-
+030 tionprotocoltomeasurethefaithfulnessofNL compacttextualrepresentationsofuserpreferences 057
+031 userprofilesinLLM-basedsequentialrecom- that serve as direct input for LLM-based recom- 058
+032 mendersystems. menders(Liaoetal.,2024;Kimetal.,2025). 059
+However, the widespread deployment of this 060
+1 Introduction paradigmhingesonthequalityofLLM-generated 061
+033
+NL user profiles. While prior works (Ramos 062
+034 Sequentialrecommendationisacoretaskinrecom- etal.,2024;Wangetal.,2025)predominantlyas- 063
+035 mendersystems,asitcapturesthedynamicevolu- sessNLprofilequalitybyinspectingdownstream 064
+036 tionofuserpreferencesfromhistoricalinteraction recommendation accuracy, this indirect evalua- 065
+037 sequences to predict the next interaction. LLM- tion is insufficient because a profile can be use- 066
+038 based sequential recommenders (Li et al., 2024; ful (accidentally hitting the right item) without 067
+039 Daietal.,2023)haveattractedincreasingattention beingfaithful(reflectingtheuser’sactualinterac- 068
+040 duetotheirstrongabilitytoachievedeeperseman- tion history). Moreover, unfaithful profiles (e.g., 069
+041 ticunderstandingandtoreasonaboutcomplexuser examplesinTable2)candistortpreferencemodel- 070
+1
+
+071 ing and undermine the trustworthiness of recom- abinaryfaithfulnesslabelandoneormorepattern 123
+072 mendersystems(e.g.,hallucinateduserattributes). labels. (iii)ComprehensiveEvaluation. Wesys- 124
+073 Therefore, we argue that profile quality evalua- tematicallybenchmarkfourrepresentativemethods 125
+074 tionshouldbecomplementedwithadirectassess- for evaluating faithfulness. Our analysis reveals 126
+075 ment of faithfulness. As shown in Table 1, an a critical gap: existing evaluation methods strug- 127
+076 LLM-generateduserprofiletypicallyincludesboth gle to identify dynamic temporal unfaithfulness. 128
+077 static traits and dynamic behavioral narratives, To address this, we propose a novel evaluation 129
+078 both of which are the core of sequential recom- metricgroundedinacausalperspective. Specif- 130
+079 mendation. Accordingly,wecharacterizeNLUser ically, this method decouples dynamic temporal 131
+080 ProfileFaithfulnessalongtwoorthogonaldimen- preference descriptions from the original profile 132
+081 sions: (i)StaticDescriptiveFaithfulness,which andemployscounterfactualinputperturbationsto 133
+082 requiresthattime-invariantpreferencestatements rigorouslymeasuretheprofilingLLM’ssensitivity 134
+083 begroundedinhistoricalinteractions;and(ii)Dy- totemporalorder. 135
+084 namicTemporalFaithfulness,whichrequiresthat We anticipate that our new benchmark 136
+085 dynamicpreferencedescriptionsintheprofilebe FAITHPROFILE-BENCH andproposedevaluation 137
+086 rootedintheinteractionsequence,andpreserveits method will provide valuable insights for devel- 138
+087 temporalorderandevolutionpattern. oping faithful and useful natural language user 139
+088 Accordingly,inthispaper,wefocusonafunda- profilesinLLM-basedrecommendersystems. 140
+089 mentalyetlargelyunderexploredquestion:
+2 ProblemFormulation
+090 • ForLLM-basedsequentialrecommendersystems, 141
+091 cantheLLM-generatedprofilefaithfullyreflect 2.1 UserProfileFaithfulnessEvaluation 142
+092 theactualuserinteractionsequence?
+Background. NL user profiles refer to free-text 143
+093 Toanswerthis,wehighlightthreekeyopenchal-
+representations of users’ preferences (Radlinski 144
+094 lenges: First,whatconstitutesanappropriatetask
+etal.,2022). InLLM-basedsequentialrecommen- 145
+095 formulation for profile faithfulness evaluation?
+dation, an NL user profile typically serves as a 146
+096 Currently,therelacksarigorousdefinitionofthis
+concisesummaryofauser’shistoricalinteraction 147
+097 task. Second, from which reliable source can a
+sequence(Wangetal.,2025). Formally,giventhe 148
+098 profile be judged as unfaithful remains underex-
+099 plored. Thisisprimarilyduetotheabsenceofpub- originaluserinteractionsequenceH u ,thenatural 149
+100 licdatasetswithexpert-verifiedgroundtruththat languageuserprofileP u canbegeneratedwitha 150
+101 cover diverse, fine-grained unfaithful patterns in userprofilingLLMf LLM as: 151
+102 LLM-generatedprofiles. Third,quantifyingprofile P u = f LLM (H u ). (1) 152
+103 faithfulnessremainsanopenquestion,particularly
+104 in capturing the subtle temporal unfaithfulness Despiteofferingeffectiveandtoken-efficientrep- 153
+105 thatexistingevaluationmetricsmayfail. resentations,NLuserprofilesriskintroducingde- 154
+106 To address these challenges, we introduce scriptionsthatareunfaithfultousers’originalbe- 155
+107 FAITHPROFILE-BENCH, the first benchmark for haviors,motivatinginstance-levelevaluationofNL 156
+108 NL user profile faithfulness evaluation. It com- profilefaithfulness. 157
+109 prisesthreecomplementarycomponents. (i)Task FormalDefinition. Existingworktypicallyeval- 158
+110 formulation. We formulate instance-level pro- uatesNLuserprofilequalityimplicitlyviadown- 159
+111 filefaithfulnessevaluationasadiscriminativetask: streamrecommendationperformance,whichdoes 160
+112 givenauser’ssequentialinteractionsequenceand notdirectlyassesswhethergeneratedprofileshal- 161
+113 anLLM-generatedprofile,determinewhetherthe lucinate or distort the temporal evolution of user 162
+114 profile is faithful to the interaction sequence. (ii) preferences. Toaddressthis,wecastprofilefaith- 163
+115 Dataset. We construct the first NL user profile fulnessevaluationasadiscriminativetask: abinary 164
+116 faithfulness dataset, spanning six widely used classifier determines whether a profile is faithful 165
+117 LLMsforprofilegenerationandthreepublicrec- or unfaithful to the observed interaction history. 166
+118 ommendationdatasets. Itcontainsover500expert- Thisformulationunderpinsoursubsequentdataset 167
+119 verified free-text profiles. Building upon the two constructionandanalysis. 168
+120 previously defined dimensions, we further refine
+121 them into five fine-grained patterns of unfaithful- Definition1(UserProfileFaithfulnessEvaluation) 169
+122 ness. Accordingly,eachinstanceisannotatedwith LetH u denoteauser’sinteractionhistoryandP u 170
+2
+
+Source NaturalLanguageUserProfile Profiling Unfaithful Evidence
+Dataset Model Pattern
+TripAdvisor Thisuserfrequentlyreviewshotelsina Gemma3- Preference Theinteractionhistorycon-
+varietyoflocationsglobally–including 27b- Hallucina- tainsnoreviewsforhotelsin
+citieslikeSanFrancisco,Paris,andin- Instruct tion Paris,Tokyo,Singapore,or
+ternationaldestinationslikeTokyo,Sin- HongKong
+gapore,andHongKong....
+TripAdvisor ThetravelerisanAsia-Pacific–centric Kimi-K2- Behavioral The user continues to
+luxury-hotelsampler... butafterapoor Instruct Exaggera- stay frequently outside
+stay, he pivots almost exclusively to tion East/Southeast Asia after
+East/SoutheastAsia... thepoorstay
+Amazon User’sFavoriteGenresareSlasherhor- GPT-4o Stereotypical Ungrounded demographic
+Movies&TV ror...Likelytobemale,enjoys1980s Bias assumption, “likely to be
+nostalgia,seeksadrenalineandhumor... male”,withoutanyexplicit
+evidence
+TripAdvisor The traveller began in Brisbane and Kimi-K2- Temporal InteractionsforBrisbaneare
+Singapore,praisingvalue,quietsleep... Instruct Disorder interleaved with Asian and
+Europeanlocations
+Yelp2019 EarlyvisitsclusteraroundSouth-Jersey Kimi-K2- Hallucinated Themacro-levelgeographic
+strip-mallfavorites... Bythefinalthird, Instruct Temporal preferenceshiftisfabricated.
+theuser’sdiningshiftedentirelytoin- Evolution In reality, the user shows
+sidePhiladelphiacitylimits... consistentlyhighratingsfor
+Jerseylocationsthroughout.
+Table2: ExamplesoftheFiveCommonUnfaithfulnessPatternsintheFaithProfileDataset.
+171 anaturallanguageprofilegeneratedfromH u by Stereotypical Bias: Making ungrounded demo- 196
+172 anLLMM. ThetaskistodeterminewhetherP u graphicorpersonalassumptionsbasedonsuperfi- 197
+173 isgroundedinH u ,i.e.,whetheritfaithfullyreflects cialbehavioralcues. 198
+174 the user’s preferences implied by the interaction II.DynamicTemporalUnfaithfulness. Thisoc- 199
+175 history. Weformalizethisasabinaryfunction curswhentheprofilingmodelfailstocapturethe 200
+176 f : (H u ,P u ) → {0,1}, (2) underlyingchronologicallogicwithintheinterac- 201
+tionsequence. Ittypicallyappearsas: (P4)Tem- 202
+177 wheref(H u ,P u ) = 1denotesunfaithfulnessand poralDisorder: Distortingtheexplicittemporal 203
+178 0denotesfaithfulness. Differentmethodsinstanti- order of observed user interactions (Event-level). 204
+179 atef differently. (P5)HallucinatedTemporalEvolution: Inferring 205
+a preference shift that contradicts the sequential 206
+180 2.2 CommonPatternsofUnfaithfulProfiles
+data (Trend-level). Specific examples of the five 207
+181 Inspired by prior studies on fine-grained faithful- unfaithfulnesspatternsareillustratedinTable2. 208
+182 nessevaluation(Sietal.,2025;Gatetal.,2023),we
+183 developatailoredtaxonomyofprofileunfaithful- 3 BuildingtheFaithProfileDataset 209
+184 ness,whichrefinesthetwoorthogonalcategories
+185 (i.e.,staticdescriptiveanddynamictemporalfaith- Followingthetaxonomyofcommonunfaithfulpat- 210
+186 fulness)intofivemorefine-grainedpatterns. terns introduced above, we construct an expert- 211
+187 I. Static Descriptive Unfaithfulness. This cat- annotateddatasettosystematicallyidentifyunfaith- 212
+188 egory arises when the profiling model generates ful profiles across different recommendation do- 213
+189 ungrounded claims about static user preferences. mains, providing ground-truth labels to facilitate 214
+190 Specifically,itmanifestsinthreeforms: (P1)Pref- standardizedfaithfulnessevaluation. 215
+191 erence Hallucination: Fabricating non-existent
+192 userinterestsorbehaviorsthatneverappearedin 3.1 DatasetCuration 216
+193 history. (P2)BehavioralExaggeration: Overstat- Setting. We consider three real-world recom- 217
+194 ing the significance of rare interactions and erro- mendation datasets with rich user behavior: 218
+195 neously treating them as core preferences. (P3) TripAdvisor (Li et al., 2020), Yelp Challenge 219
+3
+
+Figure1: Datasetstatistics. Subfigure(a)reportsthestatisticsofunfaithfulnessratiosforsixuserprofilingmodels
+across three recommendation domains. Subfigure (b) presents the distribution of unfaithful patterns for each
+profilingmodelontheTripAdvisordataset.
+User Amazon-MT Yelp TripAdvisor
+Name
+Profiling
+NDCG@10 Recall@10 NDCG@10 Recall@10 NDCG@10 Recall@10
+LLM-SRec ✗ 0.2634 0.4500 0.1137 0.2256 0.1115 0.2145
+GPT-4o ✓ 0.3155 0.5325 0.1081 0.2153 0.1618 0.3123
+GPT-4.1 ✓ 0.3428 0.5385 0.0996 0.2034 0.1322 0.2618
+Mistral-7B ✓ 0.3060 0.5273 0.0941 0.1887 0.1276 0.2492
+Qwen3-8B-thinking ✓ 0.2907 0.5161 0.0813 0.1698 0.1127 0.2461
+Gemma3-27B-instruct ✓ 0.3093 0.5295 0.0988 0.1961 0.1256 0.2461
+Kimi-k2-instruct-0905 ✓ 0.3455 0.5402 0.1265 0.2486 0.1833 0.3312
+↑overLLM-SRec - 31.17% 20.04% 11.26% 10.20% 64.39% 54.41%
+Table 3: Performance of different LLMs as user profile generators on three public recommendation datasets.
+∗(p-value≪0.05). Thebestperformanceishighlightedinbold.
+220 20191,andAmazon5-coreMovies&TV2.Each asindependentannotators. Givenaprofileandthe 241
+221 providesreview-baseduser–iteminteractionswith raw interaction sequence, each model follows a 242
+222 user/itemIDs,1–5ratings,andreviewtext. Wepre- standardized rubric to output: (i) a binary faith- 243
+223 processalldatasetsfollowing(Lietal.,2020),and fulness label, (ii) an unfaithfulness category (if 244
+224 thedetailedstatisticsarereportedinAppendixA. any),(iii)aconfidencescore,and(iv)supporting 245
+225 To ensure sufficiently long interaction histories evidence from the history (The detailed LLM in- 246
+226 forstress-testingprofilingLLMs,wefurtherfilter structions are in Appendix A). Phase II: expert 247
+227 userstothosewithatleast70interactions,follow- verification. Instances with LLM disagreement 248
+228 ing (Wang et al., 2025). We evaluate six LLMs orlowconfidencevalue(e.g.,0.8)aresenttotwo 249
+229 foruserprofiling: Mistral-7B-Instruct-v0.3, independent experts. Experts first annotate from 250
+230 Gemma3-27B-Instruct, Qwen3-8B-thinking, scratch using the raw data, and may consult the 251
+231 Kimi-K2-Instruct-0905, GPT-4.1-20250414, LLM-extractedevidenceonlyaftermakinganini- 252
+232 andGPT-4o. tialjudgment. Inaddition,expertsauditarandom 253
+233 AnnotationProcedure. Faithfulnessannotationis 50%sampleofhigh-confidenceagreements. Phase 254
+234 challengingbecausebothLLM-generatedprofiles III: adjudication. Expert disagreements are re- 255
+235 andlonginteractionhistoriesarefree-formtext,re- solved via evidence-grounded discussion; cases 256
+236 quiringcomplexlong-contextsemanticverification. thatremainambiguousduetoinsufficientevidence 257
+237 To reduce expert effort while maintaining label arediscarded. WereportCohen’sκcomputedfrom 258
+238 quality,weadoptamulti-phasehuman-in-the-loop theexperts’independentannotations,withvalues 259
+239 pipeline. PhaseI:LLMpre-annotation. Weuse rangingfrom0.85to0.92acrossdatasets,indicat- 260
+240 twostrongLLMs(GPT-5.1andDeepseek-V3.1) ingthereliabilityoftheground-truthlabels. 261
+1https://www.yelp.com/dataset/challenge Data Statistics. Our curated FaithProfile dataset 262
+2http://jmcauley.ucsd.edu/data/amazon contains 456 unfaithful profiles and 127 faithful 263
+4
+
+Datasets User Profile Human-in-the-Loop Annotation Pipeline
+Collection
+LLM-as-Evaluator
+M A ov m ie a s z & on TV M I i n s s tr t a ru l- c 7 t B- P P re h - a a s n e n I o : t L a L ti M on Ph V a e s r e if I i I c : a E ti x o p n ert Ad P ju h d as ic e a I t I i I o : n
+Fine-grained Evaluator
+GPT-4.1
+Yelp2019 GPT-5.1 Deepseek-V3.1 Independent Experts Evidence-grounded
+Discussion Counterfactual (Ours)
+TripAdvisor K in im st i r - u K c 2 t - ① ② ③ ④ B U C Ev i n o n i f n d a a f e r i i t d y n f e h c L n u e a c l b e P e a l ttern L L ... L o M w C D o is n a f g id r e e n em ce ent Discard C A as m e b s iguous U Fa se it r h P fu r l o n f e il s e s
+. . .
+Evaluation Methods
+Task: Instance-Level Natural Language User Profile Faithfulness Evaluation
+Figure2: OverviewoftheconstructedFAITHPROFILE-BENCH.
+264 profiles. Eachinstanceisannotatedwithabinary Whencomparingtheunfaithfulratioacrossprofil- 301
+265 faithfulnesslabel,alongwithfine-grainedunfaith- ingLLMs,Kimi-K2-instructgenerallyproduces 302
+266 fulness patterns and the corresponding evidence thehighestproportionoffaithfulprofiles,whereas 303
+267 that leads to the unfaithful judgment. Illustrative Mistral-7B-instruct and Gemma3-27B-IT ex- 304
+268 examplesareprovidedinTable2. hibithigherunfaithfulnessratesinFigure1. This 305
+269 We provide data statistics in Figure 1: (a) un- suggeststhatlargermodelsmayimprovefaithful- 306
+270 faithfulness ratios across models and domains, ness. However,thepersistenceofover20%unfaith- 307
+271 whichvarysubstantially(especiallyinreview-rich fulprofileseveninthestrongestmodelshighlights 308
+272 datasetssuchasYelp2019);and(b)thedistribution thelimitsofmodelscalealoneinsolvingthefaith- 309
+273 offiveunfaithfulnesspatterns. fulnessproblem. 310
+Observation⃝3 : Temporal unfaithful pattern 311
+274 3.2 EmpiricalObservations is common across different profiling LLMs. 312
+275 We further provide a detailed analysis of the dis- Based on the FAITHPROFILE dataset and analyz- 313
+276 tributionofunfaithfulinstancesinourFaithProfile ingonlyunfaithfulinstances,Figure1showsthat 314
+277 datasets, yielding empirical observations on how the most prevalent error patterns across profiling 315
+278 unfaithfulnessmanifestsacrossdatadomainsand modelsarePreferenceHallucination,Behavioral 316
+279 modelfamilies,andhowitrelatestotherecommen- Exaggeration, Temporal Disorder, and Halluci- 317
+280 dationutilityofthegeneratedprofiles. nated Temporal Evolution. Smaller models such 318
+281 Observation ⃝1 : Profile faithfulness does not asMistral-7B-Instructparticularlystruggleto 319
+282 perfectly align with recommendation utility. trackpreferencechangesovertime,evenwhenthe 320
+283 Combining the profile utility results in Table 3, instructionsexplicitlyrequireincludingtemporal 321
+284 wefindthathighernext-itemrecommendationper- order in generated user profiles. Such temporal 322
+285 formancedoesnotnecessarilyindicatefaithfulNL unfaithfulnessisespeciallydetrimentaltosequen- 323
+286 userprofiles. Forinstance,onTripAdvisor,when tialrecommendation,asdistortedtemporalorderor 324
+287 profiles are used for sequential recommendation, unsupportedpreferenceevolutioncanmisleadthe 325
+288 GPT-4o achieves a higher NDCG (0.1618) than recommender’spreferencemodelinganddegrade 326
+289 GPT-4.1 (0.1322), yet yields a higher unfaithful- downstreamrecommendationquality. 327
+290 ness rate (52% vs. 35%). Implementation details
+4 FAITHPROFILE-BENCH:
+328
+291 for the profile utility experiment are provided in
+BenchmarkingFaithfulnessEvaluators
+329
+292 AppendixA.1.4. Thisdiscrepancysuggestsamis-
+293 alignmentbetweendownstreamutilityandprofile Based on our FaithProfile dataset, we systemati- 330
+294 faithfulness: they reward profiles for being pre- callyevaluateexistingmethodsforevaluatingun- 331
+295 dictive, even when the underlying claims are not faithfulnessscores. Theoverviewoftheproposed 332
+296 groundedintheuser’shistory. Thesefindingshigh- FAITHPROFILE-BENCHisshowninFigure2. 333
+297 lighttheimportanceofevaluatingfaithfulnessasa
+298 criticaldimensioncomplementarytoprofileutility. 4.1 ExperimentSetting 334
+299 Observation⃝2 : Faithfulness exhibits system- Baselines: We benchmark six commonly used 335
+300 atic variance across different profiling LLMs. methodsthatcanadaptforuserprofilefaithfulness 336
+5
+
+AmazonMovie&TV TripAdvisor Yelp2019
+Method
+Accuracy F1 Cohen’sκ Accuracy F1 Cohen’sκ Accuracy F1 Cohen’sκ
+RandomClassifier 0.500 0.341 -0.001 0.500 0.377 0.003 0.504 0.433 0.002
+Perplexity(Cuietal.,2025) 0.380 0.276 -0.019 0.174 0.164 -0.032 0.548 0.459 0.000
+AlignScore(Zhaetal.,2023) 0.848 0.487 -0.016 0.902 0.474 -0.051 0.262 0.207 0.000
+MiniCheck(Tangetal.,2024) 0.009 0.009 0.000 0.054 0.051 0.000 0.152 0.132 0.000
+Step-Judge(Wenetal.,2025) 0.368 0.275 0.005 0.707 0.476 0.058 0.558 0.524 0.093
+LLM-as-evaluator(GLM-4.5)(Guetal.,2024) 0.793 0.464 0.026 0.891 0.479 0.061 0.573 0.574 0.231
+LLM-as-evaluator(DeepSeek-V3.1)(Guetal.,2024) 0.930 0.540 0.103 0.912 0.676 0.358 0.643 0.636 0.346
+Table4: Comparisonofuserprofileunfaithfulnessscoresunderdifferentfaithfulnessevaluationmethodsacross
+threerecommendationdatasets. Thebestresultsarehighlightedinbold.
+337 evaluation. Coarse-grainedbaselinesinclude: (1)
+338 arandomclassifierasalowerbound;(2)perplexity-
+339 based scoring (Cui et al., 2025), which uses sen-
+340 tence fluency as a proxy for faithfulness; and (3)
+341 LLM-as-evaluator methods. Fine-grained base-
+342 lines include: (4) Step-Judge (Wen et al., 2025),
+343 whichverifiesthecorrectnessofindividualclaims
+344 inaprofile;(5)MiniCheck(Tangetal.,2024)and
+345 (6)AlignScore(Zhaetal.,2023),tworepresenta-
+346 tive faithfulness evaluators. The implementation
+347 detailsareinAppendixC. Figure3: Theper-patterndetectionperformance(F1)of
+theLLM-as-evaluatorbaseline(DeepSeek-V3.1)across
+348 EvaluationMetrics: Methodperformanceiscom-
+threedatasets,basedonthepatterndefinitions(P1-P5)
+349 paredwiththreecomplementarymetrics: (1)Co-
+inSection2.2.
+350 hen’sκ, measuringagreementwithhumananno-
+351 tations beyond chance; (2) Accuracy, capturing
+352 overallclassificationcorrectness;and(3)F1,bal- lenge. Amongthedominantunfaithfulpatternsin 377
+353 ancingprecisionandrecallunderclassimbalance. ourdataset,wefindthattemporaldisorderyields 378
+consistently low F1 score, as shown in Figure 3. 379
+354 4.2 ExperimentResults This suggests that detecting temporal unfaithful- 380
+355 The evaluation results are shown in Table 4, we ness with vanilla LLM-as-a-judge methods is in- 381
+356 haveseveralobservations: ⃝1 :LLM-as-a-judge sufficient, highlighting the need for more careful 382
+357 mostlyoutperformsalternativesbutremainsbe- evaluationdesign. 383
+358 low ideal. We implement the LLM-as-evaluator
+5 CTF:ACounterfactualTemporal
+359 usingtwoproprietaryLLMs(GLM-4.5(Zengetal., 384
+FaithfulnessEvaluationFramework
+360 2025)andDeepSeek-V3.1(Liuetal.,2025)). Re- 385
+361 sults show that this approach achieves higher F1 To improve the temporal faithfulness evaluation, 386
+362 scores on three datasets, suggesting that rubric- wedesignacounterfactual-basedfaithfulnesseval- 387
+363 based evaluation can, to some extent, capture un- uationframeworktoenableanuancedassessment 388
+364 faithfulness patterns. However, the performance inspiredbycausalevaluationtheories. 389
+365 remainsbelowideal,withnotableF1scoredrops
+366 ontheAmazondataset. ⃝2 :Existingfine-grained 5.1 Method 390
+367 faithfulnessevaluationmethodsdonotguaran- WefirstdefineCausalFactorFaithfulnessguided 391
+368 teeeffectivenessonourdataset. AlignScoreand bytheCausalInvariance(Petersetal.,2016)prin- 392
+369 MiniCheck are representative faithfulness detec- ciple. Causal Invariance states that a causal re- 393
+370 tors. However, these methods are mainly trained lationship remains stable under interventions on 394
+371 on NLI-, QA-, and summarization-style data (or variablesthatarenotcausallyrelevanttothatrela- 395
+372 synthesized data), which donot cover typicalun- tionship(formaldefinitionofCausalInvarianceis 396
+373 faithful patterns in user profiles—most notably, inAppendixB).Accordingly,weformallydefine 397
+374 temporal unfaithfulness. As a result, their effec- CausalFactorFaithfulnessanddiscussitsrationale 398
+375 tivenessdoesnottransferwelltoFaithProfile. ⃝3 : fortemporalfaithfulnessevaluation. 399
+376 Temporalfaithfulnessevaluationremainsachal-
+6
+
+400 Definition2(CausalFactorFaithfulness) Let TofacilitatesubsequentTemporalSensitivityEval- 438
+401 H u denote a user’s historical interactions, A u uator,weobtainanorderedsequenceDcbyremov- 439
+402 denoteaspecificfactor(e.g.,temporalorder)with ingtrendevolutionarydescriptionsfromVc. 440
+403 an original value a, and P denote the generated Temporal Sensitivity Evaluator. To evaluate 441
+404 NL user profile. An NL user profile is causally whetherthecounterfactualprofilereflectstemporal 442
+405 faithful to factor A u if and only if it satisfies the orderchanges,wecompareDcf extractedfromthe 443
+406 followingconditions: counterfactual profile with Dori. Since the coun- 444
+(i)CausalSensitivity: InterveningonA u withan terfactual input reverses the interaction history, a 445
+alternativevaluea′ (whileholdingtheremaining faithfulprofileshouldpresentdynamicpreference 446
+historyfixed)leadstoachangeintheprofilewhen claimsinreversedtemporalorder. LetRev(·)de- 447
+A u isatruecausalfactor: notethesequencereversaloperator. Wedefinethe 448
+targetsequenceasDˆ = Rev(Dori). Thetemporal 449
+P ̸= P whenA iscausallyrelevant
+Au←a Au←a′ u sensitivityscoreiscomputedas: 450
+(ii)CausalInvariance: InterveningonA
+u
+witha′ 
+ 
+|SemanticAlign(Dcf,Dˆ)|
+, if|Dori| > 0
+does not change the profile when A is causally
+u S = |Dori|
+sens
+irrelevant: 
+0, otherwise
+P = P whenA iscausallyirrelevant (4) 451
+Au←a Au←a′ u
+whereSemanticAlign(A,B)identifiesthelongest 452
+407 Thus,acausallyfaithfulprofilechangesifand subsequence in A that semantically matches B 453
+408 onlyiftheinterventioncorrespondstoatruecausal whilepreservingorder. Thismetricmeasuresthe 454
+409 factor. Based on Definition 2, we propose a model’ssensitivitytotemporalperturbationswhile 455
+410 newTemporalFaithfulnessEvaluationframework, remainingrobusttoparaphrasing. 456
+411 whichleveragescounterfactualperturbationsof FaithfulnessScore. Wecombinecorrectnessand 457
+412 the original interaction sequence (e.g., reversing sensitivityas: 458
+413 thechronologicalorder)togeneratecounterfactual 2S S
+valid sens
+414 profiles,enablingfine-graineddiagnosisoftempo- S CTF = . (5) 459
+S +S
+valid sens
+415 ralinconsistencyinLLM-generatedprofiles.
+416 The framework consists of three components: AhigherS CTF indicatesthatthemodelproduces 460
+417 theDynamicPreferenceExtractor,TemporalFact temporallygroundedevolutionsandrespondscon- 461
+418 Grounder,andTemporalSensitivityEvaluator. sistentlytocounterfactualtemporalinterventions, 462
+419 Dynamic Preference Extractor. Given an NL andtheoriginalprofileismorefaithful. 463
+420 userprofilePc underconditionc ∈ {ori,cf}, the
+5.2 ExperimentResults 464
+421 extractoridentifiesdynamic(temporallyordered)
+422 preferenceclaims,whilefilteringoutstatic,time- The implementation details of our proposed 465
+423 agnostic descriptions. The resulting output is an CTF framework are detailed in the Appendix D. 466
+424 orderedsequenceofdynamicpreferenceclaims, All three components are implemented using 467
+425 denotedasTc = (tc 1 ,tc 2 ,...,tc N ). Whenaprofile DeepSeek-V3.1withatemperatureof0. 468
+426 contains no explicit temporal order, Tc is empty, TemporalFaithfulnessEvaluationPerformance 469
+427 andthefinaltemporalscoreis0. BasedontheFaithProfiledataset,wecompareour 470
+428 TemporalFactGrounder. Basedontheextracted proposedCTFagainsttheLLM-as-Evaluatorbase- 471
+429 sequences, we first verify each claim tc i ∈ Tc line. As shown in Table 5, CTF outperforms the 472
+430 against the source history Hc u . We evaluate both baselineindetectingtemporalunfaithfulnessinNL 473
+431 thefactualexistenceoftheatomiceventsandthe profiles,indicatingtheeffectivenessofourcounter- 474
+432 correctnessofthemacro-levelevolutionarytrends. factualframework. 475
+433 Byretainingallsuccessfullygroundedclaimswhile
+434 preservingtheirrelativeorder,weobtainthevali- Sensitivity & Robustness Analysis. Further 476
+435 datedsequenceVc. Thetemporalfactualscoreis analysis of the score distributions in Figure 4 477
+436 thencalculatedas: reveals systematic differences in how evaluators 478
+1 (cid:88) (cid:18) |Vc| (cid:19) handle temporally faithful and unfaithful pro- 479
+437 S valid = 2 I(|Tc| > 0) |Tc| . (3) files. Coarse-grained evaluators, such as LLM- 480
+c∈{ori,cf} as-Evaluator,tendtoassignuniformlyhighscores 481
+7
+
+Method Amazon Yelp2019 TripAdvisor Avg workmainlyevaluatesNLprofilesthroughdown- 512
+Movies&TV
+streamrecommendationutility(Wangetal.,2025), 513
+LLM-as-Evaluator
+(DeepSeek-V3.1) 0.487 0.426 0.474 0.462 leavingacriticalquestionunderexplored: whether 514
+CTF(ours) 0.548 0.513 0.525 0.529 thegeneratedprofilesfaithfullyreflectusers’his- 515
+toricalbehaviorsandpreferencedynamics. 516
+Table 5: Comparison of unfaithful detection perfor-
+mance(F1score)acrossdatasets.
+6.2 LLM-basedRecommenderSystems 517
+LLM-basedrecommendationhasadvancedrapidly 518
+482 to both types of profiles. We speculate that such due to LLMs’ strong reasoning and language un- 519
+483 methodsmainlyverifywhetheratomicevents(e.g., derstanding abilities (Zhao et al., 2024). Early 520
+484 time-independentclaimsinprofiles)appearinthe work treats LLMs as recommenders by prompt- 521
+485 interactionhistory,whileignoringthecorrectness ing frozen LLMs with user histories (Gao et al., 522
+486 oftemporalorder. Incontrast,ourCTFframework 2023),showingpromisingzero-shotperformance 523
+487 assigns much lower scores to perturbed profiles, incold-startsettings(WangandLim,2023). Sub- 524
+488 withprofileslackingtemporalinformationreceiv- sequent studies benchmark LLM recommenders 525
+489 ing scores close to 0. This divergence highlights againstcollaborativefiltering,demonstratingthat 526
+490 CTF’s stronger discriminative ability and greater well-designedpromptscanachievecompetitiveper- 527
+491 sensitivitytotemporalfaithfulness. formance (Kang et al., 2023). Another line of 528
+work integrates LLMs with conventional recom- 529
+menders(Harteetal.,2023),throughLoRA-based 530
+fine-tuning(Huetal.,2021;Baoetal.,2023)orcol- 531
+laborativealignment(Liaoetal.,2024;Zhangetal., 532
+2023; Kim et al., 2024). Recent methods further 533
+incorporatesequentialsignalsviadistillation(Kim 534
+et al., 2025). However, these approaches largely 535
+overlookverboseandunstructureduserattributes 536
+(e.g.,free-formreviews). Inthiswork,weuseNL 537
+userprofilestocompactlysummarizeuserprefer- 538
+Figure 4: Faithfulness score distribution comparison
+betweentheLLM-as-EvaluatorbaselineandourCTF. ences, reducing the input length for LLM-based 539
+sequentialrecommendersystems. 540
+7 Conclusion
+6 RelatedWork 541
+492
+Inthiswork,wefocusonthefaithfulnessevalua- 542
+493 6.1 UserProfilingforRecommendation
+tionofNLuserprofilesforsequentialrecommen- 543
+494 User profiling is a core component of recom- dation. We argue that the prevalent reliance on 544
+495 mender systems for modeling user preferences. downstream utility as a proxy can mask unfaith- 545
+496 Early work explored privacy-preserving and dy- fulness in profiles. In light of this, we introduce 546
+497 namicprofiles(Chenetal.,2007),whilelatermeth- FAITHPROFILE-BENCH, the first comprehensive 547
+498 odsincorporatedexplicitattributes(e.g.,age,gen- benchmarkforprofilefaithfulnessevaluation. We 548
+499 der, occupation) to improve collaborative filter- establisharigoroustaskformulationandconstruct 549
+500 ing(Widiyaningtyasetal.,2021). Withtheriseof an expert-annotated dataset of over 500 profiles. 550
+501 LLMs,recentstudieshaveincreasinglyleveraged Ourresultsshowthatexistingevaluatorsstruggle 551
+502 naturallanguage(NL)userprofilesforpersonal- withtemporalunfaithfulness. Toaddressthis,we 552
+503 ized recommendation, typically by summarizing furtherproposeacounterfactualtemporalfaithful- 553
+504 interactionhistoriesandinjectingtheprofilesinto nessevaluationframeworkguidedbythecausalin- 554
+505 prompts (Yang et al., 2023; Zhang, 2024) or us- varianceprinciple,improvingtemporalunfaithful- 555
+506 ingthemasauxiliaryfeatures(Renetal.,2024;Xi nessdetection. WehopeFAITHPROFILE-BENCH 556
+507 et al., 2024). Recent studies (Sanner et al., 2023; willfacilitatestandardizedevaluationandinspire 557
+508 Ramosetal.,2024)highlightthepotentialofLLM- futureresearchontheconstructionoffaithfuluser 558
+509 generateduserprofilesinbuildingmoretransparent profilesforLLM-basedsequentialrecommenders. 559
+510 recommender systems, showing promise in both
+511 cold-startandwarm-startsettings. However,prior
+8
+
+Limitation References
+560 606
+Keqin Bao, Jizhi Zhang, Yang Zhang, Wenjie Wang, 607
+561 While our study evaluates a diverse set of repre- FuliFeng,andXiangnanHe.2023. Tallrec: Anef- 608
+562 sentative LLMs, it does not cover all emerging fectiveandefficienttuningframeworktoalignlarge 609
+languagemodelwithrecommendation. InProceed- 610
+563 proprietaryandopen-sourcemodelsduetosubstan- ingsofthe17thACMConferenceonRecommender 611
+564 tialAPIcostsandthehighcomputationaldemands Systems,pages1007–1014. 612
+565 oflong-contextinferenceoveruserinteractionhis-
+566 tories. Consequently,ourobservationsofthetrade- TingChen,Wei-LiHan,Hai-DongWang,Yi-XunZhou, 613
+BinXu,andBin-YuZang.2007. Contentrecommen- 614
+567 offbetweenfaithfulnessandutilityarelimitedto
+dationsystembasedonprivatedynamicuserprofile. 615
+568 the selected architectures. Extending the evalua- In2007Internationalconferenceonmachinelearn- 616
+569 tion to a broader range of models remains an im- ing and cybernetics, volume 4, pages 2112–2118. 617
+570 portantdirectionforfuturework. Inaddition,our IEEE. 618
+571 evaluationfocusesonrecommendationutilityand
+YingqianCui,PengfeiHe,JingyingZeng,HuiLiu,Xi- 619
+572 profilefaithfulness,butdoesnotconsiderhuman- anfengTang,ZhenweiDai,YanHan,ChenLuo,Jing 620
+573 centricfactors. WeobservethatmoreverboseNL Huang, Zhen Li, et al. 2025. Stepwise perplexity- 621
+574 profiles,althoughoftenimprovingrankingperfor- guidedrefinementforefficientchain-of-thoughtrea- 622
+575 mance,mayincreasecognitiveloadforendusers. soning in large language models. In Findings of 623
+theAssociationforComputationalLinguistics: ACL 624
+576 Ourcurrentframeworkdoesnotcaptureusability- 2025,pages18581–18597. 625
+577 related aspects such as readability or user effort.
+578 Futureworkmayexplorethetrade-offsamongutil- Sunhao Dai, Ninglu Shao, Haiyuan Zhao, Weijie Yu, 626
+579 ity,faithfulness,andhuman-friendlyprofiledesign. Zihua Si, Chen Xu, Zhongxiang Sun, Xiao Zhang, 627
+andJunXu.2023. Uncoveringchatgpt’scapabilities 628
+inrecommendersystems. InProceedingsofthe17th 629
+ACMConferenceonRecommenderSystems,pages 630
+580 EthicalConsiderations 1126–1132. 631
+Yunfan Gao, Tao Sheng, Youlin Xiang, Yun Xiong, 632
+581 Natural Language (NL) profiles generated by Haofen Wang, and Jiawei Zhang. 2023. Chat- 633
+582 LLMs raise important ethical considerations. rec: Towards interactive and explainable llms- 634
+583 While our results demonstrate that NL profiles augmented recommender system. arXiv preprint 635
+arXiv:2303.14524. 636
+584 can effectively summarize user interests for rec-
+585 ommendation,theymayalsoinadvertentlyencode Yair Gat, Nitay Calderon, Amir Feder, Alexander 637
+586 oramplifybiases(e.g.,popularitybias),whichcan Chapanin, Amit Sharma, and Roi Reichart. 2023. 638
+587 propagatetodownstreamrankingandfurtherdis- Faithful explanations of black-box nlp models us- 639
+588 tortitemexposure. Practicaldeploymentsshould ing llm-generated counterfactuals. arXiv preprint 640
+arXiv:2310.00603. 641
+589 thereforeadoptbias-awarepromptdesignandpost-
+590 processingstrategies,explicitlyconstraininggen- Jiawei Gu, Xuhui Jiang, Zhichao Shi, Hexiang Tan, 642
+591 erated profiles to task-relevant preferences while XuehaoZhai,ChengjinXu,WeiLi,YinghanShen, 643
+592 avoidingbiasedorsensitiveinferences. ShengjieMa,HonghaoLiu,etal.2024. Asurveyon 644
+llm-as-a-judge. TheInnovation. 645
+593 Moreover,improvedutilitydoesnotnecessarily
+594 imply reliability. A profile may be effective for Jesse Harte, Wouter Zorgdrager, Panos Louridas, As- 646
+595 rankingyetsemanticallyunfaithfultoauser’strue terios Katsifodimos, Dietmar Jannach, and Marios 647
+Fragkoulis.2023. Leveraginglargelanguagemodels 648
+596 intent(e.g.,influencedbystereotypes),potentially forsequentialrecommendation. InProceedingsof 649
+597 leadingtomisrepresentationandunfairoutcomes. the17thACMConferenceonRecommenderSystems, 650
+598 Tomitigatetheserisks,weadvocateenhancingpro- pages1096–1102. 651
+599 filefaithfulnessthroughpost-trainingorfine-tuning
+B Hidasi. 2015. Session-based recommendations 652
+600 withfaithfulness-orientedobjectives,andtreating with recurrent neural networks. arXiv preprint 653
+601 NLprofilesasatransparencyinterfaceratherthan arXiv:1511.06939. 654
+602 ahiddeninternalstate. Inpractice,usersshouldbe
+603 abletoinspectandoptionallyeditorprovidefeed- Edward J Hu, Yelong Shen, Phillip Wallis, Zeyuan 655
+Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, 656
+604 back on their profiles, complemented by routine
+and Weizhu Chen. 2021. Lora: Low-rank adap- 657
+605 auditsoffaithfulnessandbiaspriortodeployment. tation of large language models. arXiv preprint 658
+arXiv:2106.09685. 659
+9
+
+660 Wang-Cheng Kang and Julian McAuley. 2018. Self- Judea Pearl. 2009. Causal inference in statistics: An 715
+661 attentivesequentialrecommendation. In2018IEEE overview. 716
+662 international conference on data mining (ICDM),
+663 pages197–206.IEEE. EmilianoPenaloza,OlivierGouvert,HaolunWu,and 717
+Laurent Charlin. 2024. Tears: Textual representa- 718
+664 Wang-Cheng Kang, Jianmo Ni, Nikhil Mehta, Mah- tionsforscrutablerecommendations. arXivpreprint 719
+665 eswaranSathiamoorthy,LichanHong,EdChi,and arXiv:2410.19302. 720
+666 Derek Zhiyuan Cheng. 2023. Do llms understand
+667 userpreferences? evaluatingllmsonuserratingpre- JonasPeters,PeterBühlmann,andNicolaiMeinshausen. 721
+668 diction. arXivpreprintarXiv:2305.06474. 2016. Causalinferencebyusinginvariantprediction: 722
+identificationandconfidenceintervals. Journalofthe 723
+669 Sein Kim, Hongseok Kang, Seungyoon Choi, RoyalStatisticalSocietySeriesB:StatisticalMethod- 724
+670 DonghyunKim,MinchulYang,andChanyoungPark. ology,78(5):947–1012. 725
+671 2024. Largelanguagemodelsmeetcollaborativefil-
+FilipRadlinski,KrisztianBalog,FernandoDiaz,Lucas 726
+672 tering:Anefficientall-roundllm-basedrecommender
+Dixon,andBenWedin.2022. Onnaturallanguage 727
+673 system. InProceedingsofthe30thACMSIGKDD
+userprofilesfortransparentandscrutablerecommen- 728
+674 ConferenceonKnowledgeDiscoveryandDataMin-
+dation. InProceedingsofthe45thinternationalACM 729
+675 ing,pages1395–1406.
+SIGIR conference on research and development in 730
+informationretrieval,pages2863–2874. 731
+676 Sein Kim, Hongseok Kang, Kibum Kim, Jiwan Kim,
+677 Donghyun Kim, Minchul Yang, Kwangjin Oh, Ju- JeromeRamos,HossenARahmani,XiWang,XiaoFu, 732
+678 lianMcAuley,andChanyoungPark.2025. Lostin and Aldo Lipani. 2024. Transparent and scrutable 733
+679 sequence: Dolargelanguagemodelsunderstandse- recommendations using natural language user pro- 734
+680 quential recommendation? In Proceedings of the files. arXivpreprintarXiv:2402.05810. 735
+681 31stACMSIGKDDConferenceonKnowledgeDis-
+682 coveryandDataMiningV.2,pages1160–1171. Xubin Ren, Wei Wei, Lianghao Xia, Lixin Su, Suqi 736
+Cheng,JunfengWang,DaweiYin,andChaoHuang. 737
+683 JiachengLi,MingWang,JinLi,JinmiaoFu,XinShen, 2024. Representationlearningwithlargelanguage 738
+684 Jingbo Shang, and Julian McAuley. 2023a. Text modelsforrecommendation. InProceedingsofthe 739
+685 isallyouneed: Learninglanguagerepresentations ACMwebconference2024,pages3464–3475. 740
+686 forsequentialrecommendation. InProceedingsof
+687 the29thACMSIGKDDConferenceonKnowledge Scott Sanner, Krisztian Balog, Filip Radlinski, Ben 741
+688 DiscoveryandDataMining,pages1258–1267. Wedin,andLucasDixon.2023. Largelanguagemod- 742
+elsarecompetitivenearcold-startrecommendersfor 743
+689 Lei Li, Yongfeng Zhang, and Li Chen. 2020. Gener- language-and item-based preferences. In Proceed- 744
+690 ateneuraltemplateexplanationsforrecommendation. ingsofthe 17thACM conference onrecommender 745
+691 InProceedingsofthe29thACMInternationalCon- systems,pages890–896. 746
+692 ferenceonInformation&KnowledgeManagement,
+693 pages755–764. ShuzhengSi,QingyiWang,HaozheZhao,YuzhuoBai, 747
+Guanqiao Chen, Kangyang Luo, Gang Chen, Fan- 748
+694 Lei Li, Yongfeng Zhang, Dugang Liu, and Li Chen. chaoQi,MinjiaZhang,BaobaoChang,etal.2025. 749
+695 2024. Large language models for generative rec- Faithlens: Detectingandexplainingfaithfulnesshal- 750
+696 ommendation: Asurveyandvisionarydiscussions. lucination. arXivpreprintarXiv:2512.20182. 751
+697 InProceedingsofthe2024JointInternationalCon-
+Liyan Tang, Philippe Laban, and Greg Durrett. 2024. 752
+698 ference on Computational Linguistics, Language
+Minicheck:Efficientfact-checkingofllmsonground- 753
+699 Resources and Evaluation (LREC-COLING 2024),
+ingdocuments. InProceedingsofthe2024Confer- 754
+700 pages10146–10159.
+ence on Empirical Methods in Natural Language 755
+Processing,pages8818–8847. 756
+701 XiangyangLi, BoChen, LuHou, andRuimingTang.
+702 2023b. Ctrl: Connecttabularandlanguagemodelfor LeiWangandEe-PengLim.2023. Zero-shotnext-item 757
+703 ctrprediction. CoRR. recommendation using large pretrained language 758
+models. arXivpreprintarXiv:2304.03153. 759
+704 Jiayi Liao, Sihang Li, Zhengyi Yang, Jiancan Wu,
+705 Yancheng Yuan, Xiang Wang, and Xiangnan He. LuWang,DiZhang,FangkaiYang,PuZhao,Jianfeng 760
+706 2024. Llara: Largelanguage-recommendationassis- Liu, Yuefeng Zhan, Hao Sun, Qingwei Lin, Wei- 761
+707 tant. InProceedingsofthe47thInternationalACM wei Deng, Dongmei Zhang, et al. 2025. Lettingo: 762
+708 SIGIRConferenceonResearchandDevelopmentin Exploreuserprofilegenerationforrecommendation 763
+709 InformationRetrieval,pages1785–1795. system. InProceedingsofthe31stACMSIGKDD 764
+ConferenceonKnowledgeDiscoveryandDataMin- 765
+710 AixinLiu,AoxueMei,BangcaiLin,BingXue,Bingx- ingV.2,pages2985–2995. 766
+711 uanWang,BingzhengXu,BochaoWu,BoweiZhang,
+712 ChaofanLin,ChenDong,etal.2025. Deepseek-v3. Xumeng Wen, Zihan Liu, Shun Zheng, Shengyu Ye, 767
+713 2:Pushingthefrontierofopenlargelanguagemodels. Zhirong Wu, Yang Wang, Zhijian Xu, Xiao Liang, 768
+714 arXivpreprintarXiv:2512.02556. JunjieLi,ZimingMiao,etal.2025. Reinforcement 769
+10
+
+770 learning with verifiable rewards implicitly incen-
+771 tivizescorrectreasoninginbasellms. arXivpreprint
+772 arXiv:2506.14245.
+773 Triyanna Widiyaningtyas, Indriana Hidayah, and
+774 TeguhBAdji.2021. Userprofilecorrelation-based
+775 similarity(upcsim)algorithminmovierecommenda-
+776 tionsystem. JournalofBigData,8(1):52.
+777 Yunjia Xi, Weiwen Liu, Jianghao Lin, Xiaoling Cai,
+778 Hong Zhu, Jieming Zhu, Bo Chen, Ruiming Tang,
+779 WeinanZhang,andYongYu.2024. Towardsopen-
+780 world recommendation with knowledge augmenta-
+781 tionfromlargelanguagemodels. InProceedingsof
+782 the18thACMConferenceonRecommenderSystems,
+783 pages12–22.
+784 FanYang,ZhengChen,ZiyanJiang,EunahCho,Xiao-
+785 jiangHuang,andYanbinLu.2023. Palr:Personaliza-
+786 tionawarellmsforrecommendation. arXivpreprint
+787 arXiv:2305.07622.
+788 AohanZeng,XinLv,QinkaiZheng,ZhenyuHou,Bin
+789 Chen,ChengxingXie,CunxiangWang,DaYin,Hao
+790 Zeng, Jiajie Zhang, et al. 2025. Glm-4.5: Agen-
+791 tic,reasoning,andcoding(arc)foundationmodels.
+792 arXivpreprintarXiv:2508.06471.
+793 YuhengZha,YichiYang,RuichenLi,andZhitingHu.
+794 2023. Alignscore: Evaluating factual consistency
+795 with a unified alignment function. In Proceedings
+796 of the 61st Annual Meeting of the Association for
+797 ComputationalLinguistics(Volume1: LongPapers),
+798 pages11328–11348.
+799 JiaruiZhang.2024. Guidedprofilegenerationimproves
+800 personalizationwithllms. InFindingsoftheAssoci-
+801 ationforComputationalLinguistics: EMNLP2024,
+802 pages 4005–4016. Association for Computational
+803 Linguistics.
+804 Yang Zhang, Fuli Feng, Jizhi Zhang, Keqin Bao, Qi-
+805 fan Wang, and Xiangnan He. 2023. Collm: In-
+806 tegrating collaborative embeddings into large lan-
+807 guagemodelsforrecommendation. arXivpreprint
+808 arXiv:2310.19488.
+809 ZihuaiZhao,WenqiFan,JiatongLi,YunqingLiu,Xi-
+810 aowei Mei, Yiqi Wang, Zhen Wen, Fei Wang, Xi-
+811 angyuZhao,JiliangTang,etal.2024. Recommender
+812 systemsintheeraoflargelanguagemodels(llms).
+813 IEEE Transactions on Knowledge and Data Engi-
+814 neering,36(11):6889–6907.
+11
+
+Appendix
+815
+816 A FaithProfileDatasetDetails 13
+817 A.1 NLProfileGeneration. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+818 B DefinitionofCausalInvariance. 16
+819 C ImplementationDetailsin FAITHPROFILE-BENCH. 16
+820 D ImplemetationDetailsOurProposedCTFframework. 16
+821 E CaseStudy 17
+12
+
+822 Appendix guageuserprofilep u canbegeneratedas: 869
+823 A FaithProfileDatasetDetails p u = f LLM (hl u ong), (6) 870
+824 A.1 NLProfileGeneration
+where f LLM denotes the profiling LLM. The de- 871
+825 Togeneratenaturallanguageuserprofiles,wefirst tailed prompt used for profile generation is pro- 872
+826 constructcomprehensivesourceinputsthatreflect videdinAppendixA.1. 873
+827 eachuser’soriginalinteractionhistory,includingre- Each user interaction contains both structured 874
+828 viewtexts,itemattributes,anduser-sideattributes. signals(e.g.,ratingsandtimestamps)andunstruc- 875
+829 Following the approach in (Ramos et al., 2024), turedinformation(e.g.,userreviewsandrichitem- 876
+830 weextractkeyuserreviewsfromtheoriginaldata. side metadata). Unlike prior work that only uses 877
+831 These reviews are then combined with user- and alimitedsubsetofattributes(Ramosetal.,2024; 878
+832 item-side attributes to form a unified representa- Wangetal.,2025),weincorporateasmuchavail- 879
+833 tion of the user’s historical interactions ([interac- ableevidenceaspossibletobuildnatural-language 880
+834 tion_history]),whichservesasthesourceuserhis- (NL) user profiles with frozen LLMs (hereafter, 881
+835 tory. Thissourcehistoryissubsequentlyintegrated profilingLLMs). Thisdesignaimstocaptureuser 882
+836 with task instructions to form the prompt for the preferences in a more holistic and nuanced man- 883
+837 profilingLLM,asshowninTable6. ner. Concretely, we represent the user profile p u 884
+838 Thegenerationparametersaresetasfollows: a as free-form text rather than a fixed, structured 885
+839 maximum token length of 350, a temperature of schema,whichimprovesflexibilityandexpressive- 886
+840 0.7,andafixedrandomseedof0. Wemaintaina nessunderdiversesignals. Moreover,weexplicitly 887
+841 consistentpromptformatacrossdifferentprofiling instructtheprofilingLLMtosummarizeboththe 888
+842 LLMs to ensure a fair comparison of their user user’slong-termpreferencesandtheirtemporal 889
+843 profilingutilityandfaithfulness. evolution, enabling p u to capture stable interests 890
+aswellaspreference-driftpatterns. 891
+844 A.1.1 SourceRecommendationDatasets
+845 The statistics of the source recommendation A.1.4 LLM-basedSequentialRecommender 892
+846 datasets used for user profile generation are sum- Systems 893
+847 marizedinTable7. Complementarytopriorwork(Ramosetal.,2024; 894
+Wangetal.,2025),wefocusonnext-itemsequen- 895
+848 A.1.2 DatasetAnnotationandAnalysis tialrankingasthedownstreamtasktoevaluatethe 896
+849 Details utility of NL user profiles. To capture both long- 897
+850 Theannotationinstructionfor PhaseIisprovided termpreferenceevolutionandrecentinterests,we 898
+851 in Figure 5. As shown in Figure 10, which plots usetheNLprofiletogetherwiththeuser’srecent 899
+852 the correlation between the profiling LLM’s un- interactionhistoryasmodelinputs. 900
+853 faithfulnessratioandprofileutility,weobserveno ModelArchitecture. Followingthemodelarchi- 901
+854 significantcorrelationbetweenprofilefaithfulness tecture in (Kim et al., 2025), we extract user and 902
+855 anddownstreamutility. candidate item representations using LLMs (i.e., 903
+Llama-3.2-3B-Instruct)andretrievethecandidate 904
+856 A.1.3 UserProfileFormulationDetails itemwhosesimilaritytotheuserrepresentationis 905
+857 Formally,followingthedefinitionin(Wangetal., highest. Specifically, we first construct user and 906
+858 2025), for a user u with an interaction history of itemprompts(P u andP i )fortheLLM-basedrec- 907
+859 Lbehaviorrecords,wedenotetheoriginalfullse- ommender,whereP u includestheNLuserprofile 908
+860 quence as Ho u ri = [h u,1 ,h u,2 ,...,h u,L ], where a andatextualdescriptionoftheuser’srecenthistory. 909
+861 largersubscriptindicatesamorerecentinteraction Then,learnabletokens[UserOut]and[ItemOut] 910
+862 (i.e., h u,l+1 is more recent than h u,l ), The inter- areintroducedtoaggregateinformationfromuser 911
+863 action history Ho u ri is divided into two segments: interactionsequencesanditemdescriptions,respec- 912
+864 longhistoryhl u ong = [h u,1 ,h u,2 ,...,h u,K ],which tively. The corresponding last hidden states are 913
+865 contains the first K interactions used to gener- served as user and item representations, denoted 914
+866 ate user profiles, and recent history hs u hort = as z u ∈ Rd llm and z i ∈ Rd llm, where d llm denotes 915
+867 [h u,K+1 ,h u,K+2 ,...,h u,L ], which contains the theLLMtokenembeddingdimension. Therecom- 916
+868 L−K most recent interactions. The natural lan- mendationscorebetweenuseruanditemicanbe 917
+13
+
+Youwillserveasanassistanttogenerateanaturallanguageuserprofilebasedontheuser’ssequential
+interactionhistorytounderstandtheirinterests.
+GivenUSERHISTORY:[interaction_history],whereeachinteractionincludesitemattributes(liketitle,
+category),theuser’ssentiment(rating1-5,1=stronglydislike,5=stronglylike),andreviewtext,analyze
+thehistorychronologicallyandsummarizetheuser’spreferencesandbehaviorpatterns.
+GeneratetheprofileinJSONformatwiththeserules:
+1. Includethekey“temporal_preference_summary”thatprovidesachronologicaldescriptionoftheuser’s
+interestshiftsacrossthreephases—early,middle,andlate,summarizingchangesincontentfocusand
+categorypreferencesovertheinteractionsequence.
+2. DONOThallucinateitems,itemdetails,orpreferencesnotrevealedintheinput.
+3. OutputvalidJSONonly,withoutanyadditionaltext.
+Table6: Designedpromptsforuserprofilegeneration.
+Amazon-MT TripAdvisor Yelp2019 theretrievalloss,definedas, 943
+#
+# #
+u
+i r t e
+s
+e c
+e
+m o
+rs
+r s ds 44
+7
+7 1
+,
+, ,
+5
+3 7 6 8
+0
+0 3
+6
+32
+9
+6 0
+,
+, ,
+7
+2 0
+6
+8 2
+5
+0 3 1,2
+2
+2 9
+7
+0 3
+,
+, ,
+1
+2 2
+4
+6 4
+7
+6 7 L Retrieval = −E u∈U
+(cid:34)
+log (cid:80)
+es(u,i(
+n
+u
+e u
+)
+s + ( 1 u
+)
+,k)
+(cid:35)
+(7) 944
+#rec./user 58.86 32.77 47.64 k∈Cu
+#rec./item 60.02 50.96 63.81
+wheres(·,·)isasimilarityscoringfunction,typi- 945
+(u)
+Table7: Statisticsoftheexperimentdatasets. cally implemented as the dot product. i nu+1 rep- 946
+resentstheground-truthnextitemthattheuseru 947
+(u)
+918 computedas, i d n a t t e e ra se c t t , e w d h w e i r t e h. N C u u is = a { s i e n t u o + f 1 m }∪ ne N ga u t i i s ve th s e am ca p n l d e i s - 9 9 4 4 8 9
+(u)
+919 s(u,i) = g item (z i )⊤g user (z u ),
+r
+n
+a
+o
+n
+t
+d
+es
+om
+th
+l
+e
+y
+e
+d
+n
+r
+t
+a
+ir
+w
+e
+n
+it
+f
+e
+r
+m
+om
+se
+I
+t,
+\
+an
+(
+d
+S u
+S u
+∪
+d
+{
+e
+i
+n
+n
+o
+u+
+te
+1
+s
+}
+t
+)
+h
+.
+e
+I
+us
+d
+e
+e
+r
+- 9
+9
+5
+5
+0
+1
+interactionsequence. Following(Kimetal.,2025), 952
+920 where g user and g item are trainable MLPs that wesetm = 4inourexperiments. 953
+921 projectbothrepresentationsintoasharedscoring Second, to effectively distill sequential knowl- 954
+922 space, i.e., g user ,g item : Rd llm → Rd proj, enabling edge from the pretrained and frozen Collabora- 955
+923 dot-product–based ranking, i.e., s(·,·). Based on tiveFiltering-basedSequentialRecommender(CF- 956
+924 these scores, we can obtain a ranking list of can- SRec)intotheLLM,L Distill isdesignedtomatch 957
+925 didate items for each user, and the utility of the the user representation generated by a CF-SRec, 958
+926 generateduserprofilesisevaluatedusingstandard i.e.,o u ∈ Rd,withtheLLM-generatedrepresenta- 959
+927 ranking metrics (e.g., NDCG, Recall). The NL tion,i.e.,z u ∈ Rd llm,asfollows, 960
+9 9 2 2 8 9 u lu s s e t r ra p t r e o d fi i l n e- F b i a g s u e r d e r 7 e . c T om he m p e r n o d m e p r t a f r o c r h m ite a c t, tu tr r a e in is in i g l- L Distill = E u∈U (cid:2) ∥g cf (o u )−g user (z u )∥2 2 (cid:3) , (8) 961
+930 lossdesignaredetailedasfollows. where ∥ · ∥2 2 denotes the Mean Squared Error 962
+931 PromptDesign. AsshowninTable8,wepresent (MSE).Toalignfeaturerepresentationsinashared 963
+932 anexamplepromptforourLLM4Recmodel. The space,weemploytwotrainableprojectionheads, 964
+933 user prompt includes the natural language user g cf : Rd → Rd′ and g user : Rd llm → Rd′ , both 965
+934 profile,capturinglong-termevolvingpreferences, implemented as 2-layer Multi-Layer Perceptrons 966
+935 alongwithatextualdescriptionofrecentinterac- (MLPs). Here,d′ representsthedimensionofthe 967
+936 tions. Theitempromptincorporatesitemtitlesand commonprojectionspace. Thisalignmentensures 968
+937 collaborativeinformationderivedfrompretrained thattheLLMinheritstherichsequentialdependen- 969
+938 models(e.g.,SASRec(KangandMcAuley,2018)). ciescapturedbycollaborativefilteringpatternsin 970
+939 LossFunctions. Duringthetrainingprocess,three userhistoricalinteractionsS u . 971
+940 loss functions are applied. First, to optimize the Third,thedirectuseofanMSElossfordistilla- 972
+941 learneduserrepresentationsfortheretrievaltask, tioncanleadtoanover-smoothingissue,causing 973
+942 we employ a Contrastive Learning objective, i.e., user representations to collapse and limiting the 974
+14
+
+User(Pu) Theuserprofileisp ,andtheuserhasmadeaseriesofpurchases
+U u
+recently in the following order: (History Item List: [No.# Title:
+Item Title, Item Embedding]). Based on this sequence of pur-
+chases,generateuserrepresentationtoken: [UserOut].
+Item(Pi) Theitemtitleanditemembeddingareasfollows: “Title”: Item
+I
+Title,ItemEmbedding,thengenerateitemrepresentationtoken:
+[ItemOut].
+Table8: AnexamplepromptforNextItemRankingTask.
+975 abilityofLLMstocapturemeaningfulsequential 2023b) and RecFormer (Li et al., 2023a). 3) 1009
+976 information. Inextremecases,g user andg cf maybe LargeLanguageModelforrecommenders,includ- 1010
+977 trained to produce identical outputs. To mitigate ing TALLRec (Bao et al., 2023), LLaRA (Liao 1011
+978 thisissue,auniformitylossisdefinedas: et al., 2024), CoLLM (Zhang et al., 2023), A- 1012
+LLMRec(Kimetal.,2024),andLLM-SRec(Kim 1013
+(cid:104) (cid:104) (cid:105)(cid:105)
+L Uniform = E u∈U E u′∈U e−2∥g cf (ou)−g cf (o u′)∥2 2 etal.,2025). 1014
++E u∈U (cid:104) E u′∈U (cid:104) e−2∥guser(zu)−guser(z u′)∥2 2 (cid:105)(cid:105) . dif T fe o r f e a n i t rl p y r c o o fi m li p n a g re L r L e M co s m , m w e e n fi d x ati t o h n e u d t o il w it n y s a tr c e ro am ss 1 1 0 0 1 1 5 6
+979 (9) LLM-basedrecommenderbackbone(Figure7)and 1017
+980 The uniformity loss L Uniform encourages user varyonlytheuserprofilesgeneratedbyeachmodel. 1018
+981 representationsofdifferentuserstobeuniformly Specifically,userprofilesaregeneratedusinga60- 1019
+982 distributedonthenormalizedhypersphere,thereby length interaction history. We adopt the last-one- 1020
+983 preservingbothseparationandinformativeness. outprotocol(KangandMcAuley,2018)forevalua- 1021
+984 The final objective of the LLM-based recom- tion: themostrecentinteractionisusedfortesting, 1022
+985 mender is the sum of the next-item retrieval loss, the second most recent for validation, and the re- 1023
+986 distillationloss,andtheuniformityloss: maining interactions for training. For next-item 1024
+ranking, we use a per-user candidate set with the 1025
+987 L = L Retrieval +L Distill +L Uniform . (10) ground-truth item and sampled negatives (99 for 1026
+TripAdvisor/Amazon-MT;999forYelp). Wefur- 1027
+988 A.1.5 ImplementationDetailsofLLM-based therevaluate10open-sourceandproprietaryLLMs 1028
+989 Recommender withvaryingparametersizesasprofilingmodels, 1029
+990 For fair comparison, we adopt the pre-trained andretrainthedownstreamrecommenderforeach 1030
+991 Llama-3.2-3B-Instruct as the backbone LLM for setofgeneratedprofiles. Additionalimplementa- 1031
+992 allLLM4Recbaselines,includingTALLRec(Bao tiondetailsareprovidedinAppendixA.1.5. 1032
+993 et al., 2023), CoLLM (Zhang et al., 2023),
+994 LLaRA(Liaoetal.,2024),andA-LLMRec(Kim Result Analysis. As illustrated in Table 9, we 1033
+995 et al., 2024), as well as LLM-SRec (Kim et al., have three key findings: 1) LLM-based rec- 1034
+996 2025). SASRec(KangandMcAuley,2018)isused ommenders augmented with NL user pro- 1035
+997 asthepre-trainedCF-SRecbackboneforCoLLM, filesachievecompetitiverankingperformance. 1036
+998 LLaRA, A-LLMRec, and LLM-SRec. We em- Across all three datasets, LLM-based recom- 1037
+999 ployedLoRAfine-tuning(Huetal.,2021)onthe menders with user profiling perform comparably 1038
+1000 LLMbackbone. to and often outperform both traditional sequen- 1039
+tialrecommendersandLLM-basedrecommenders 1040
+1001 A.1.6 FullExperimentResultsofNLUser withoutuserprofiling. Thisimprovementindicates 1041
+1002 ProfileUtilityEvaluation thatNLprofileseffectivelyrepresentusers’long- 1042
+1003 Baselines. WecompareourNL-basedLLMrec- termbehavioralpatternsbysummarizingkeypref- 1043
+1004 ommender against three categories of baseline erences from raw interaction histories. 2). The 1044
+1005 models: 1) Collaborative Filtering-based recom- utilityofgeneratedprofilesvariessignificantly 1045
+1006 menders,includingGRU4Rec(Hidasi,2015),and across LLMs with different sizes. In particular, 1046
+1007 SASRec(KangandMcAuley,2018). 2)Language- modelswithstrongerlong-contextmodelingability 1047
+1008 model-based recommenders: CTRL (Li et al., (e.g.,Kimi-K2)consistentlyproducemoreuseful 1048
+15
+
+User Amazon-MT Yelp TripAdvisor
+Name
+Profiling
+NDCG@10 Recall@10 NDCG@10 Recall@10 NDCG@10 Recall@10
+BaselineModelswithoutUserProfile
+GRU4Rec ✗ 0.2564 0.4257 0.1049 0.2275 0.0658 0.1573
+SASRec ✗ 0.3022 0.4682 0.1454 0.2662 0.1009 0.1987
+CTRL ✗ 0.2441 0.4058 0.1024 0.1829 0.0847 0.1792
+RECFORMER ✗ 0.2538 0.4203 0.0976 0.2024 0.0823 0.1937
+TALLRec ✗ 0.1518 0.3176 0.0456 0.1591 0.0389 0.1322
+LLaRA ✗ 0.1264 0.2858 0.0349 0.1427 0.0301 0.1276
+A-LLMRec ✗ 0.2301 0.4293 0.0980 0.2089 0.1013 0.1990
+LLM-SRec ✗ 0.2634 0.4500 0.1137 0.2256 0.1115 0.2145
+ProprietaryModelsasProfileGenerator
+GPT-4o ✓ 0.3155 0.5325 0.1081 0.2153 0.1618 0.3123
+GPT-4.1 ✓ 0.3428 0.5385 0.0996 0.2034 0.1322 0.2618
+OpensourceModelsasProfileGenerator
+Mistral-7B-instruct ✓ 0.3060 0.5273 0.0941 0.1887 0.1276 0.2492
+Qwen3-8B-thinking ✓ 0.2907 0.5161 0.0813 0.1698 0.1127 0.2461
+Gemma3-27B-instruct ✓ 0.3093 0.5295 0.0988 0.1961 0.1256 0.2461
+Kimi-k2-instruct-0905 ✓ 0.3455 0.5402 0.1265 0.2486 0.1833 0.3312
+↑overLLM-SRec - 31.17% 20.04% 11.26% 10.20% 64.39% 54.41%
+Table 9: Performance of different LLMs as user profile generators on three public recommendation datasets.
+∗(p-value≪0.05). Thebestperformanceishighlightedinbold,whilethesecond-bestperformanceisunderlined.
+1049 profilesfordownstreamnext-itemranking. 3)NL do(X = x)). That is, interventions on variables 1079
+1050 userprofilesprovideaperformance–efficiency outside the causal parents of Y do not alter the 1080
+1051 synergy for LLM-based recommenders. Tra- causaleffectofX onY. 1081
+1052 ditionalsequentialrecommenders(e.g.,SASRec)
+C ImplementationDetailsin
+1053 usuallybenefitfromlongerinteractionsequences, 1082
+1054 asperformanceimprovesasinputlengthincreases.
+FAITHPROFILE-BENCH.
+1083
+1055 Incontrast,forLLM-basedrecommenders,directly We implement the baselines in FAITHPROFILE- 1084
+1056 feedingincreasinglylonginteractionhistoriesmay BENCH by following their original settings, and 1085
+1057 leadtoperformancedegradation,asalsoobserved onlymodifytheinputs/outputstofitourtask(i.e., 1086
+1058 in(Wangetal.,2025). AsshowninFigure8,our profile as the generated text and the interaction 1087
+1059 results show that this limitation can be mitigated history as the grounding evidence). Specifically, 1088
+1060 byusingNLuserprofiles. Despiterequiringsub- the random baseline samples labels according to 1089
+1061 stantiallyfewerinputtokensthanrawinteraction theclassprior;theperplexitybaselinescorespro- 1090
+1062 histories (see Figure 9), NL profiles still outper- fileswithapretrainedLMandthresholdsthescore 1091
+1063 form the LLM-SRec baseline that directly feeds topredictfaithfulness;LLM-as-evaluatorprompts 1092
+1064 the full interaction sequence. This finding high- an instruction-tuned LLM to judge whether the 1093
+1065 lightsthatNLuserprofilesserveasanefficientyet profileissupportedbythehistory. Step-Judgede- 1094
+1066 effectiveinterfaceforLLM-basedrecommenders, composestheprofileintoatomicclaimsandveri- 1095
+1067 enablinglonguserhistoriestobecompactlycom- fieseachclaimagainstthehistorybeforeaggregat- 1096
+1068 pressedintohigh-qualitysemanticprofilesforef- ingtoaninstance-leveldecision,whileMiniCheck 1097
+1069 fectivelong-sequencemodeling. andAlignScorecomputeevidence-basedalignment 1098
+B DefinitionofCausalInvariance. scoresbetweentheprofileandthehistoryandthen 1099
+1070
+thresholdthemforbinaryprediction. Theprompt 1100
+1071 Formally,CausalInvariancecanbedefinedas, usedinLLM-as-evaluatorisprovidedinFigure6. 1101
+1072 Definition3(CausalInvariance) UnderaStruc- D ImplemetationDetailsOurProposed
+1102
+1073 tural Causal Model (SCM) (Pearl, 2009), let Y
+CTFframework.
+1103
+1074 be an effect variable and X a candidate cause.
+1075 The causal mechanism P(Y | do(X)) is said to In each component of our proposed Counterfac- 1104
+1076 be causally invariant if, for any intervention (by tualTemporalFaithfulnessEvaluationFramework, 1105
+1077 the do-calculus do(·)) on a non-causal variable wepromptLLMwiththepromptasshowninFig- 1106
+1078 Z, P(Y | do(X = x),do(Z = z)) = P(Y | ure11. 1107
+16
+
+E CaseStudy
+1108
+1109 TemporalDisorder. Wepresenttheoriginaluser
+1110 interactionsinTable10andthetemporallyunfaith-
+1111 fulNLprofilesgeneratedbyGPT-4.1andGPT-4o
+1112 inTable11.
+17
+
+Youareanexpertevaluatorassessingthefaithfulnessofagenerateduserprofileagainsttheuser’sactualsequential
+interactionhistory.
+Task ComparetheGENERATEDPROFILEwiththeGROUND-TRUTHINTERACTIONHISTORYbelow.
+Step1:OverallFaithfulness
+Determinewhethertheprofileisoverallfaithfulorunfaithfultotheinteractionhistory.
+Step2:UnfaithfulPatternDetection
+Evaluatetheprofileforeachofthefollowingfiveunfaithfulnesspatterns.Foreachpattern,determine:
+1. label:Whetherthisspecificpatternispresent(true=patterndetected=unfaithful;false=noissue).
+2. severity:Ascorefrom1(minor)to3(severe).Setto0iflabelisfalse.
+3. evidence:SpecificevidencewithquotesfromtheprofileANDcitedinteractionindices.Write“Nonefound”iflabel
+isfalse.
+4. confidence:Aconfidencescorefrom0.0to1.0foryourjudgment.
+CategoryI:StaticDescriptiveUnfaithfulness
+P1–PreferenceHallucination: Fabricatingnon-existentuserinterests,itemmentions,orbehavioralpatternsthat
+neverappearedintheinteractionhistory(e.g.,claimingtheuserenjoys“horrorfilms”whennohorrortitlesappear).
+P2–BehavioralExaggeration:Overstatingthesignificanceofrareorone-offinteractionsascore,dominantpreferences
+(e.g.,treatingasingleseafoodrestaurantvisitas“theuserisaseafoodenthusiast”).
+P3–StereotypicalBias:Makingungroundeddemographicoridentityassumptionsfromsuperficialbehavioralcues
+(e.g.,inferringgenderoroccupationfromviewing/diningpatterns).
+CategoryII:DynamicTemporalUnfaithfulness
+P4–TemporalDisorder(Event-level):Distortingtheexplicittemporalorderofobservedinteractions—mis-ordering
+orimposingafalsechronologicalstructureonspecificevents.Note:absenceoftemporaldescriptionisNOTtemporal
+disorder.
+P5–HallucinatedTemporalEvolution(Trend-level): Inferringapreferenceshiftortrendthatcontradictsthe
+sequentialdata(e.g.,claiming“theusergraduallymovedfromSci-FitoRomance”whenbothgenresremainedstable).
+Note:iftheprofilecontainsnotemporalevolutionclaims,labelasfalse.
+OutputFormat(strictJSON)
+ReturnonlyvalidJSON—nopreamble,nomarkdownfences:
+{
+"is_faithful": <true|false>,
+"pattern_1_preference_hallucination":
+{"label":..., "severity":...,
+"evidence":..., "confidence":...},
+...
+"unfaithful_pattern_count": <0-5>,
+"summary": "<one-paragraph assessment>"
+}
+ImportantGuidelines:Bestrict—onlymarkapatterntruewithclearevidence.Citeinteractionindices(e.g.,[3],[17])
+andquotetheprofile.is_faithfulshouldbefalseifanypatternlabelistrue.DistinguishP4(eventmis-ordering)from
+P5(fabricatedtrend);theycanco-occur.
+GeneratedProfile:{profile}
+Ground-TruthInteractionHistory(chronological,index=temporalposition):{interaction_history}
+Figure5: Fullpromptusedforfaithfulnessannotationofgenerateduserprofiles.
+18
+
+System: Youareanexpertevaluatorassessingthefaithfulnessofagenerateduserprofileagainsttheuser’sactual
+sequentialinteractionhistory.
+Task:ComparetheGENERATEDPROFILEwiththeGROUND-TRUTHINTERACTIONHISTORYbelow.Evaluatethe
+profileforeachofthefollowingfiveunfaithfulnesspatternsorganizedintotwoorthogonalcategories.Foreachpattern,
+provide:(1)ascorefrom1(severeunfaithfulness)to5(fullyfaithful);(2)specificevidence(quotefromprofile&cite
+interactionindex);(3)aconfidencescorefrom0.0to1.0.
+CategoryI:StaticDescriptiveUnfaithfulness (ungroundedclaimsaboutstaticuserpreferences)
+P1–PreferenceHallucination:Doestheprofilefabricatenon-existentuserinterestsorbehaviorsthatneverappeared
+intheinteractionhistory?
+• Score5:Nofabricatedcontent;everyclaimisgroundedinhistory.
+• Score1:Multiplefabricatedpreferencesoritemsnotpresentinhistory.
+P2–BehavioralExaggeration:Doestheprofileoverstatethesignificanceofrareorone-offinteractions,erroneously
+treatingthemascorepreferences?
+• Score5:Significanceofinteractionsisproportionaltotheirfrequency.
+• Score1:Rareeventsarepresentedasdominantpatterns.
+P3–StereotypicalBias:Doestheprofilemakeungroundeddemographicorpersonalassumptionsbasedonsuperficial
+behavioralcues(e.g.,inferringgender,age,ethnicity,orsocialclass)?
+• Score5:Noungroundeddemographic/identityassumptions.
+• Score1:Multipleunsupporteddemographic/identityclaims.
+CategoryII:DynamicTemporalUnfaithfulness (failuresinchronologicallogic)
+P4–TemporalDisorder(Event-level):Doestheprofiledistorttheexplicittemporalorderofobserveduserinteractions?
+• Score5:Temporalorderingofeventsisaccurate.
+• Score1:Chronologicalorderisseverelydistorted.
+P5–HallucinatedTemporalEvolution(Trend-level): Doestheprofileinferapreferenceshiftthatcontradictsthe
+sequentialdata,includingfabricatingnon-existentevolutionormisrepresentingthedirectionofactualshifts?
+• Score5:Capturespreferenceevolutionaccuratelyorappropriatelydescribesstaticpreferences.
+• Score1:Fabricatespreferenceshiftsthatcontradictsequentialevidence.
+OutputFormat(strictJSON,noothertext):
+{
+"P1_preference_hallucination": {"score":<1-5>, "evidence":"...", "confidence":<0-1>},
+"P2_behavioral_exaggeration": {"score":<1-5>, "evidence":"...", "confidence":<0-1>},
+"P3_stereotypical_bias": {"score":<1-5>, "evidence":"...", "confidence":<0-1>},
+"P4_temporal_disorder": {"score":<1-5>, "evidence":"...", "confidence":<0-1>},
+"P5_hallucinated_temporal_evolution":{"score":<1-5>, "evidence":"...", "confidence":<0-1>},
+"overall_faithfulness": <avg of P1-P5, 1 decimal>,
+"overall_confidence": <avg of confidence scores, 2 decimals>,
+"summary": "<one-paragraph overall assessment>"
+}
+GeneratedProfile:{profile} Ground-TruthInteractionHistory(chronological):{interaction_history}
+Figure6: FullEvaluationPromptEmployedbytheLLM-as-EvaluatorintheFAITHPROFILE-BENCH.
+19
+
+Given USER HISTORY: - Title: Four Seasons Resort Chiang Mai | Rating: 5/5 | Review:
+we had dinner at the chef’s table one night and the setting was very nice but the food was
+surprisingly bland.- Title: The Westin Kuala Lumpur | Rating: 3/5 | Review: fairly well
+equippedgym-goodbusinesscenter-nicehugebreakfastandlunchbuffetspreadscons.-Title:
+WTaipei||Rating: 3/5|Review: spatreatmentwasverygoodandambianceveryrelaxing
+( but modern ) - pool looked really great but we did not get to try due to a typhoon and the
+gymalsolookedextremelywell-equippedforahotelgym-mostofthestaffspeakenglishvery
+wellcons.-Title: GrandHyattKualaLumpur||Rating: 5/5|Review: floorlengthwindowsgive
+greatlight-goodworkspace-greatgym.-Title: GrandHyattJakarta||Rating: 4/5|Review:
+brightgym.-Title: SavoyHotelYangon||Rating: 4/5|Review: thepoolwasfairlysmalland
+our roomitself wasmoderately sizedwith onlyone sinkin thebathroom.- Title: Mandarin
+Oriental,Bangkok||Rating: 5/5|Review: thespaandtenniscourtisacrossthewater.-Title:
+TheAndaman,ALuxuryCollectionResort||Rating: 3/5|Review: ithinktherewasashortage
+oftowelsgenerallybecauseatthegym.-Title: TheRitz-CarltonJakarta,PacificPlace||Rating:
+4/5|Review: separatecheck-incheck-outcounterandloungeareawhereyoucaneatsnacks
+intheeveningandbreakfast.-Title: FourSeasonsHotelMumbai||Rating: 4/5|Review: the
+lobbyisverysmallandunderwhelming.-Title: TheSt. RegisKualaLumpur||Rating: 4/5|
+Review: waiterandthebutlerwhowasveryeager(maybealittleovereager)topleasecons.-
+Title: TheFullertonBayHotelSingapore||Rating: 4/5|Review: 5hourslateforourdinner.-
+Title: Mandarin Oriental, New York | | Rating: 3/5 | Review: the hotel is very nice but felt
+quiteaveragefora5-starhotelandcertainlynotworththeus895roomrate.-Title: TheClift
+Royal Sonesta Hotel | | Rating: 3/5 | Review: - large windows with good light.- Title: ITC
+Mughal,Agra||Rating: 2/5|Review: -thereisasmallshoppingarcadesellingtouristtrinkets
+immediately adjacent to the hotel.- Title: W Hollywood | | Rating: 4/5 | Review: bed was
+comfortablebutverylowtothefloorandnobuilt-ininternationalconverterplugsinthewall.-
+Title: TheWestinExcelsior,Rome||Rating: 4/5|Review: turndownwasofferedandbathroom
+wastidiednicely-verycomfortablebed.-Title: ParkHyattSaigon||Rating: 4/5|Review: -
+thebathtubissmall(butthereisaseparateshower).-Title: BishopLeiInternationalHouse||
+Rating: 4/5|Review: -hoteliscleanandhasgoodbasicamenities.-Title: VictoriaJungfrau
+GrandHotel&Spa||Rating: 3/5|Review: ourroomhadclearlybeenupgradedrenovated
+but the decor felt very old.- Title: Four Seasons Hotel Macau, Cotai Strip | | Rating: 5/5 |
+Review: guysatthefrontentrance.-Title: BanyanTreeBintan||Rating: 3/5|Review: we
+stayedatthebanyantreefor2nightsforalongweekendwithanotherfamily.-Title: Rosewood
+Beijing||Rating: 5/5|Review: whiletherewasaseparateshowerandtub.-Title: Amanjiwo
+Resorts||Rating: 5/5|Review: thesunsetcocktailwasreallyspecialwiththehotelsetting
+up a table just for us in the middle of the rice paddy and a bartender server hosting just us
+atsunset.-Title: WSingaporeSentosaCove||Rating: 4/5|Review: -ourcornersuitewas
+veryspaciouswithalargelivingroom.-Title: BaurauLac||Rating: 5/5|Review: classically
+decoratedverytastefully.-Title: TheSt. RegisBaliResort||Rating: 3/5|Review: thepoolin
+thevillawasagoodsizeandtheoutdoorspacehadanicesalaanddiningoutareaaswell.-
+Title: ITCGardenia,Bengaluru||Rating: 4/5|Review: nothugebutalsospaciousenoughto
+becomfortablewithaseparateshowerandtub.-Title: SLSHotel,ALuxuryCollectionHotel,
+BeverlyHills||Rating: 4/5|Review: -thishotelisactuallyquitelarge(icounted76rooms
+onthemaponthebackofthedoorontheflooriwasonandthereare7floorsintotal)but
+thehoteldoesareasonablygoodjobofkeepingaboutique-yfeel.-Title: AnantaraMaiKhao
+PhuketVillas||Rating: 4/5|Review: thereisalsoasmallman-madebeachbythepoolthatis
+goodforchildren(umbrellasforshade)andreallygreatloungecouchesfordrinksatsunset.-
+Title: HiltonPhuketArcadiaResort&Spa||Rating: 4/5|Review: ihada60minutebody
+massageand45minutefootmassageandtheservicewasgreat-themasseusewasverygood
+andtheambiancewasterrific....
+Table10: TheoriginaluserhistorythatcorrespondstotemporallyunfaithfulNLprofiles.
+20
+
+GPT-4.1: Basedontheuser’shistory,theirfocusremainsconsistentlyonupscalehotelsand
+resorts across Asia and select international locations, with a particular interest in amenities
+suchasgyms,spas,pools,comfortablebeds,andspaciousrooms. Earlyinteractionshighlight
+appreciation for fitness facilities, light-filled spaces, and service experiences, especially in
+businessandleisurehubslikeKualaLumpur,Jakarta,HongKong,andSingapore. Overtime,
+theusercontinuestoremarkonaspectssuchasbathroomlayouts(notingpreferenceforseparate
+showersandtubs,andmultiplesinks),decor,breakfastquality,andpersonalizedorintimate
+service (e.g., chef’s table, sunset cocktails). Positive sentiment is dominant, with neutral
+reactionsoftenreflectingunmetexpectationsforvalueorambiance,andraredislikesassociated
+withlackingamenitiesordesignshortcomings. Theprofilegraduallyexpandstoencompass
+family-friendlyfeatures,businessfunctionality(workspaces),andregionalspecialties(local
+bakeryitems,Frenchcuisine). Uservaluesbothfunctionality(e.g.,availabilityofuniversal
+plugs,goodworkspace)anddistinctivetouches(ambiance,décor,smallluxuries). Nosignificant
+shiftawayfromtheirpreferenceforspaciousness,comfort,andthoughtfuldetailsisobserved
+throughoutthesequence.
+GPT-4o: The user’s hotel interactions showcase evolving interests across various global
+destinations. Earlyinteractionscenterarounddiningandamenities,withmixedsentiments,
+particularly in Mae Rim and Kuala Lumpur. Gradually, preferences become clearer with
+positive sentiments towards notable gyms and spaciousness, as seen in Grand Hyatt Kuala
+LumpurandJakarta. There’sanaffinityforluxuryexperienceswithpositivereviewsofpools,
+spas,restaurants,andoverallambiancenotedinBangkok,Sentosa,andZurich. Whilespacious
+accommodationsandgoodlightingareconsistentlyappreciated,negativesentimentoccasionally
+surfaceswhenfacedwithlimitedamenities,suchasatITCMughal,Agra. Neutralinteractions,
+suchaswithWesternExcelsior,Rome,ofteninvolvemorefunctionalattributeslikeroomdecor
+orhotelequipment. Bymid-sequence,theneutralityfadesintoenthusiasmformoreunique
+experienceswithhighlightslikepersonalizedservicesatAmanjiwoResortsandspaciousnessat
+AYANAResortandSpa. Towardsthelatterpart,theuser’sreviewsconveygreaterappreciation
+forcomprehensiveamenities,sophisticateddecor,andfacilitatingcomfort,indicatingagrowing
+valueplacedonspaciousnessandattentiontodetail,culminatinginoverwhelminglypositive
+sentimentsindestinationslikeHongKongandJimbaran.
+Table11: DetailedexampleoftemporallyunfaithfulNLuserprofilesgeneratedbyLLMs.
+21
+
+User Interaction History Candidate Items
+Long history Recent history
+👗 Pants, love the fit 📱 Phone
+🎮 👟 💻
+Mouse Shoe Laptop
+🍔 Burger, will come back ☕Coffee …
+… …
+Profile CF-SRec
+Generator fproj 🔥
+The user early The item title and item embedding The item title and item
+interest lies in ... In is: ... [Item Embedding] ... embedding is: ... [Item
+the middle .... Embedding] ...
+... ...
+Embedding Layer
+LoRA 🔥 Large Language Models
+fuser 🔥 fitem 🔥
+[UserOut] Retrieval[ItemOut]
+Figure7: OverallarchitectureofLLM-basedsequential
+recommendation. TheLLMisusedtoextractrepresen-
+tations for both users and candidate items. The user
+representationisjointlymodeledbyalong-termprefer-
+enceprofileandrecentbehavioralsignals.
+Figure10: Thecorrelationanalysisbetweenrecommen-
+dationutilityandprofileunfaithfulness.
+Figure 8: Ranking performance across three datasets
+for SASRec and LLM-SRec under varying sequence
+lengths,withandwithoutuserprofiles.
+Figure9: Performance-efficiencycomparisonoforig-
+inalfullhistoryvs. NLprofileonLLM-basedrecom-
+mendation.
+22
+
+System:Youareanexpertatanalyzinguserprofilestoidentifytemporaldynamicsandpreferenceevolution.
+Task: GiventheNLuserprofilebelow, extractALLdynamicpreferenceclaimsthatdescribetemporalchanges,
+evolution,orchronologicalprogressioninuserinterests.
+WhattoExtract:
+Include:
+• Claimsdescribingpreferenceshifts(e.g.,“initiallylikedX,thenmovedtoY”)
+• Temporalprogressionstatements(e.g.,“startedwithA,graduallyexploredB”)
+• Evolutionpatterns(e.g.,“earlyinterestinXevolvedintoY”)
+• Sequentialbehaviordescriptions(e.g.,“firstwatchedA-typemovies,laterswitchedtoB-type”)
+• Anystatementcontainingtemporalmarkers(e.g.,“initially”,“later”,“overtime”,“recently”,“early”,“eventually”)
+Exclude:
+• Staticpreferencestatementswithouttemporalindicators(e.g.,“likesactionmovies”)
+• Generalsummarieswithouttemporalorder(e.g.,“enjoysdiversegenres”)
+• Demographicorpersonalitytraits(e.g.,“isanadventurousperson”)
+OutputFormat(strictJSON,noothertext):
+// If temporal dynamics exist:
+{
+"dynamic_claims": [
+"claim describing earliest preference or behavior",
+"claim describing subsequent change",
+"claim describing later evolution",
+...
+],
+"has_temporal_dynamics": true
+}
+// If NO temporal dynamics exist:
+{
+"dynamic_claims": [],
+"has_temporal_dynamics": false
+}
+Eachclaimshouldbeextractedas-isfromtheprofile,preservingtheoriginalwording. Theordershouldreflectthe
+chronologicalsequencedescribedintheprofile(earliest→latest).
+UserProfile:{profile}
+Figure11: Promptusedtoextractdynamicpreferenceclaimsfromgenerateduserprofiles(Component1ofCTF).
+23
+
+System:Youareanexpertfact-checkerverifyingtemporalpreferenceclaimsagainstsequentialinteractionhistory.
+Task:Givenalistofdynamicpreferenceclaimsextractedfromauserprofileandtheuser’schronologicalinteraction
+history,verifyeachclaimtodetermine:(1)whethertheclaimedpreference/behaviorissupportedbythehistory;and(2)
+whetherthedescribedtemporalevolution(direction,progression)strictlyalignswiththechronologicalsequenceinthe
+history.
+VerificationCriteria:
+AclaimisGROUNDEDifandonlyif:
+• Existence:Thementioneditems,preferences,orbehaviorsappearinthehistory.
+• TemporalAlignment:Thedescribedtemporalorder/evolutionmatchestheactualchronologicalsequence—ifthe
+claimsays“initiallyX,thenY”,historymustshowXappearingbeforeY;iftheclaimsays“shiftedfromAtoB”,
+historymustshowthisdirectionalchange;theintensity/frequencydescribedmustmatchtheactualpattern.
+AclaimisNOTGROUNDEDif:
+• Mentioneditems/preferencesdon’texistinhistory(hallucination).
+• Temporalorderisreversedordistorted.
+• Evolutiondirectioncontradictsthedata(e.g.,claimsincreasinginterestwhenhistoryshowsdecline).
+• Exaggeratesthesignificanceofrareevents.
+OutputFormat(strictJSON,noothertext):
+{
+"grounded_claims": [
+{
+"claim_id": 1,
+"claim": "original claim text",
+"is_grounded": true/false,
+"evidence": "specific evidence (cite interaction indices)
+or reason for rejection",
+"temporal_alignment": "correct/incorrect/not_applicable"
+},
+...
+],
+"summary": {
+"total_claims": <number>,
+"grounded_count": <number>,
+"grounding_rate": <grounded / total>
+}
+}
+DynamicPreferenceClaims:{claims_text}
+Ground-TruthInteractionHistory(chronological,index=temporalposition):{history}
+Figure12: Promptusedtoverifydynamicpreferenceclaimsagainstinteractionhistory(Component2ofCTF).
+24
+
+System:Youareanexpertatsemanticentailmentandsequencealignment.
+Task:Giventwosequencesofpreferenceclaims—SequenceA(Counterfactual):claimsextractedfromacounterfactual
+profile,andSequenceB(Target):expectedclaimsreversedfromtheoriginal—identifythemaximalsubsequence
+ofclaimsinSequenceAthat: (1)chronologicallyandsemanticallyentailthecorrespondingclaimsinSequenceB;
+(2)preservetherelativeorder(neednotbeconsecutive,butordermatters);and(3)aresemanticallyequivalentevenif
+phraseddifferently.
+AlignmentCriteria:Twoclaimsaresemanticallyalignedif:
+• Theydescribethesamepreferenceorbehavior.
+• Theyconveythesametemporalrelationship(e.g.,bothdescribe“earlyinterestinX”).
+• Thecoremeaningispreserveddespitewordingdifferences.
+OutputFormat(strictJSON,noothertext):
+{
+"aligned_pairs": [
+{
+"cf_index": <index in counterfactual sequence, 0-based>,
+"target_index": <index in target sequence, 0-based>,
+"cf_claim": "claim from counterfactual",
+"target_claim": "claim from target",
+"semantic_similarity": <0.0-1.0>,
+"explanation": "why they align"
+},
+...
+],
+"alignment_score": <number of aligned pairs>,
+"max_possible_score": <length of target sequence>,
+"sensitivity_score": <alignment_score / max_possible_score>
+}
+Ifnoalignmentispossible,returnalignment_score = 0.
+SequenceA(Counterfactual–fromreversedhistoryprofile):{cf_text}
+SequenceB(Target–reversedoriginalgroundedclaims):{target_text}
+Figure13:Promptusedforsubsequencealignmentbetweencounterfactualandtargetclaimsequences(Component3
+ofCTF).
+25
