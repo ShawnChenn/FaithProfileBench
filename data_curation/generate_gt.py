@@ -10,8 +10,8 @@ Output: gold_standard.json
 import json, os
 from collections import Counter, defaultdict
 
-INPUT  = r"e:\userprofile-bench\merged_all_pattern_judged_with_history.json"
-OUTPUT = r"e:\userprofile-bench\gold_standard.json"
+INPUT  = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data_json", "merged_all_pattern_judged_with_history.json")
+OUTPUT = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data_json", "gold_standard.json")
 
 PATTERNS = [
     'pattern_1_preference_hallucination',

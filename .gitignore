@@ -200,6 +200,7 @@ user_profiles/*
 rebuttal.md
 api/*
 archive/*
+data_curation/*
 
 # datasets/ large files
 datasets/Yelp2019/yelp_academic_dataset_review.json

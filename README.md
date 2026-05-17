@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-# FaithProfile-Bench
-The first user profile faithfulness benchmark
-=======
 # User Profile Recommendation
 
 ## Datasets
@@ -79,6 +75,9 @@ The few shot prompts used are contained in the file above.
 python evaluate.py
 ```
 
+python data_curation/generate_gt.py
+python data_curation/generate_new_profiles.py
+
 can by use to evaluate the recommender performance of the test set or sampling files. Please be sure to use the correct user profiles and pretrained model during evaluation.
 
 
@@ -87,4 +86,3 @@ To cite our work, please cite:
 ```
 
 ```
->>>>>>> 4d0a806 (Initial_commit_FaithProfile-Bench)

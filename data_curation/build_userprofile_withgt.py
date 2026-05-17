@@ -10,8 +10,8 @@ Rules:
 """
 import json, os
 
-INPUT  = r"e:\userprofile-bench\merged_all_pattern_judged_with_history.json"
-OUTPUT = r"e:\userprofile-bench\userprofile_withgt.json"
+INPUT  = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data_json", "merged_all_pattern_judged_with_history.json")
+OUTPUT = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data_json", "userprofile_withgt.json")
 
 PATTERNS = [
     'pattern_1_preference_hallucination',
