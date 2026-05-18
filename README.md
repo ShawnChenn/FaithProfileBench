@@ -76,7 +76,10 @@ python evaluate.py
 ```
 
 python data_curation/generate_gt.py
-python data_curation/generate_new_profiles.py
+
+python generate_new_profiles.py
+
+python annotate_profiles.py
 
 can by use to evaluate the recommender performance of the test set or sampling files. Please be sure to use the correct user profiles and pretrained model during evaluation.
 

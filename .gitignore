@@ -201,7 +201,7 @@ rebuttal.md
 api/*
 archive/*
 data_curation/*
-
+causal_faithfulness/*json
 # datasets/ large files
 datasets/Yelp2019/yelp_academic_dataset_review.json
 datasets/Yelp2019/yelp_academic_dataset_user.json

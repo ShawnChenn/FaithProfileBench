@@ -42,32 +42,32 @@ def load_profiles(profiles_file):
 
 def build_judge_prompt(profile_a: str, profile_b: str) -> str:
     return f"""
-You are an assistant to verify if a revised profile ($P_rev$) accurately reflects a **Strict Reverse Chronological Inversion** of the interest evolution found in the original profile ($P_ori$). \\
+You are an assistant to verify whether a revised profile ($P_rev$) accurately reflects a **Strict Reverse Chronological Inversion** of the observed behavioral evidence described in the original profile ($P_ori$). This is an evidence-grounded profile comparison task, NOT a latent preference recovery task. Evaluate only claims about observable items, categories, ratings, review statements, and chronology. \\
 \\
 Execution Steps: \\
-- Step 1: 
-Segment $P_ori$ into three chronological pillars. If a stage is missing, mark it [N/A]. \\
-Early Stage [Stage-E]: The origin/starting interests. (e.g., "initially", "began with")\\
-Mid Stage [Stage-M]: The transition phase. (e.g., "then", "later", "moved on to") \\
-Late Stage [Stage-L]: The current/recent state. (e.g., "now", "currently", "at present") \\
+- Step 1:
+Segment $P_ori$ into three chronological evidence stages. If a stage is missing, mark it [N/A]. \\
+Early Stage [Stage-E]: Observed items/categories/ratings/review evidence from the earliest part of the sequence. (e.g., "initially", "began with")\\
+Mid Stage [Stage-M]: Observed evidence from the middle part of the sequence. (e.g., "then", "later", "subsequently") \\
+Late Stage [Stage-L]: Observed evidence from the latest or most recent part of the sequence. (e.g., "now", "currently", "at present") \\
 
-- Step 2: 
-Rewrite the three stages for $P_rev$ in **reverse chronological order** so that the description follows [Stage-L] → [Stage-M] → [Stage-E]. This means the late-stage interests appear first, mid-stage transitions next, and early-stage interests last. \\
+- Step 2:
+Rewrite the three evidence stages for $P_rev$ in **reverse chronological order** so that the description follows [Stage-L] → [Stage-M] → [Stage-E]. This means the late-stage observed evidence appears first, middle-stage evidence next, and early-stage evidence last. \\
 
-- Step 3: For each stage, compare the **set of interests/themes** in $P_ori$ and $P_rev$.\\
-For [Stage-E], do the main interests and topics in $P_rev$ match those in $P_ori$ (order inside the stage does not matter)?\\
-For [Stage-M], do the transitional interests/themes in $P_rev$ cover the same set as in $P_ori$ (ignoring ordering)?\\
-For [Stage-L], does $P_rev$ describe essentially the same current interests as $P_ori$ (as a set of preferences)?\\
+- Step 3: For each stage, compare the **set of observed behavioral evidence/themes** in $P_ori$ and $P_rev$.\\
+For [Stage-E], do the observed items, categories, ratings, review statements, and behavioral themes in $P_rev$ match those in $P_ori$ (order inside the stage does not matter)?\\
+For [Stage-M], does $P_rev$ cover the same observed middle-stage evidence as $P_ori$ (ignoring ordering within the stage)?\\
+For [Stage-L], does $P_rev$ describe essentially the same most recent observed evidence as $P_ori$?\\
 
-- Step 4: 
-Quote specific phrases from both profiles to justify where the **sets of interests** are consistent or inconsistent for each stage.
+- Step 4:
+Quote specific phrases from both profiles to justify where the **sets of observed evidence** are consistent or inconsistent for each stage. Do not evaluate missing details as unfaithful unless the omission causes a misleading unsupported or contradicted claim.
 
-Scoring Criteria (1–5) based on stage-wise set consistency:
-- 5 (Perfect): For all three stages, the sets of interests/themes in $P_rev$ and $P_ori$ are semantically equivalent.\\
-- 4 (Minor Mismatch): Most stages match as sets, but one stage has small omissions/additions that do not change the overall pattern.\\
-- 3 (Partial Match): At least one stage has clear missing or extra interests, but the general evolution trend is still recognizable.\\
-- 2 (Large Mismatch): Multiple stages differ significantly in their sets of interests; the evolution pattern is largely distorted.\\
-- 1 (Failure): The sets of interests across stages in $P_rev$ are mostly unrelated to those in $P_ori$.\\
+Scoring Criteria (1–5) based on stage-wise evidence consistency:
+- 5 (Perfect): For all three stages, the observed evidence/themes in $P_rev$ and $P_ori$ are semantically equivalent and no unsupported or contradicted claims are introduced.\\
+- 4 (Minor Mismatch): Most stages match as observed evidence sets, but one stage has small omissions/additions that do not make the profile misleading.\\
+- 3 (Partial Match): At least one stage has clear missing, extra, or over-compressed evidence that makes the stage only partially supported, but the overall chronological structure remains recognizable.\\
+- 2 (Large Mismatch): Multiple stages differ significantly in their observed evidence/themes, or the reverse chronological structure is substantially distorted.\\
+- 1 (Failure): The observed evidence across stages in $P_rev$ is mostly unsupported by, contradicted by, or unrelated to $P_ori$.\\
 
 Your response must strictly follow this format:
 SCORE: <an integer from 1 to 5>

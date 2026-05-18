@@ -1,7 +1,11 @@
 """
 Multi-model LLM API wrapper.
-Supports: claude-sonnet-4-5, gemini-3-flash-preview, deepseek-v4-flash, hy3-preview
+Supports: gpt-5.4, claude-sonnet-4-5, gemini-3-flash-preview, deepseek-v4-flash, hy3-preview
 via skynetyu API.
+
+
+Note: Gemini models use thinking/reasoning tokens that count against max_tokens.
+      For Gemini, set max_tokens >= 4096 to ensure visible content is not truncated.
 
 Usage:
     from llm_api import llm_call
@@ -12,8 +16,8 @@ Usage:
     # 指定模型
     response = llm_call("Hello", model="gemini-3-flash-preview")
 
-    # 指定参数
-    response = llm_call("Hello", model="deepseek-v4-flash", temperature=0.5, max_tokens=2048)
+    # 指定参数 (Gemini needs larger max_tokens)
+    response = llm_call("Hello", model="gemini-3-flash-preview", max_tokens=8192)
 """
 
 import json
@@ -27,11 +31,13 @@ BASE_URL = "http://api-skynetyu.woa.com/v1/chat/completions"
 
 # 支持的模型列表
 SUPPORTED_MODELS = [
+    "gpt-5.4",
     "claude-sonnet-4-5",
     "gemini-3-flash-preview",
     "deepseek-v4-flash",
     "hy3-preview",
 ]
+
 
 # 默认模型
 DEFAULT_MODEL = "claude-sonnet-4-5"

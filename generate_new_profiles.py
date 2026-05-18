@@ -17,25 +17,25 @@ import time
 from tqdm import tqdm
 
 # Add project root to path so we can import llm_api
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(PROJECT_ROOT, "api"))
 
-from llm_api import llm_call, SUPPORTED_MODELS
+from llm_api import llm_call
 
 # ── Config ──
 INPUT_FILE = os.path.join(PROJECT_ROOT, "data_json", "merged_all_pattern_judged_with_history.json")
 OUTPUT_DIR = os.path.join(PROJECT_ROOT, "data_json")
 
 # "claude-sonnet-4-5",
-# "gemini-3-flash-preview",
-
+# 
+# "hy3-preview",
+# "deepseek-v4-flash",
 MODELS = [
-    "hy3-preview",
-    "deepseek-v4-flash",
+    "gemini-3-flash-preview",
 ]
 
 RATE_LIMIT = 3.0       # seconds between API calls
-MAX_RETRIES = 3
+MAX_RETRIES = 2
 SAVE_INTERVAL = 10     # checkpoint every N samples
 MAX_HISTORY_CHARS = 16000  # truncate very long histories to avoid token limits
 
@@ -201,9 +201,12 @@ def generate_profiles_for_model(model: str, verified_samples: list):
         prompt = create_prompt(history_text)
 
         # Call API with retry
+        # Gemini models use thinking tokens that count against max_tokens,
+        # so we need a larger budget (8192) to ensure the actual content fits.
+        max_tok = 8192 if "gemini" in model else 2048
         content = ""
         for retry in range(MAX_RETRIES):
-            content = llm_call(prompt, model=model, max_tokens=1024, temperature=0)
+            content = llm_call(prompt, model=model, max_tokens=max_tok, temperature=0)
             if content:
                 break
             print(f"    Retry {retry + 1}/{MAX_RETRIES} for {user_id}")
