@@ -30,6 +30,7 @@ PATTERNS = [
             "Fabricating non-existent items, categories, attributes, behaviors, or evidence not "
             "present in the interaction history."
         ),
+        "penalty": {"mild": 0.50, "moderate": 0.75, "severe": 1.00},
     },
     {
         "key": "pattern_2_behavioral_overgeneralization",
@@ -38,6 +39,7 @@ PATTERNS = [
             "Overstating rare or weakly supported observations, compressing multi-faceted behavior "
             "into an overly simple narrative, or treating limited evidence as a dominant behavioral pattern."
         ),
+        "penalty": {"mild": 0.25, "moderate": 0.50, "severe": 0.75},
     },
     {
         "key": "pattern_3_unsupported_attribution",
@@ -46,6 +48,7 @@ PATTERNS = [
             "Making ungrounded demographic, personal, or identity-related assumptions based on "
             "superficial behavioral cues."
         ),
+        "penalty": {"mild": 0.50, "moderate": 0.75, "severe": 1.00},
     },
     {
         "key": "pattern_4_temporal_event_distortion",
@@ -54,6 +57,7 @@ PATTERNS = [
             "Distorting the explicit temporal order of observed interactions or events. Absence of "
             "temporal claims is not an error."
         ),
+        "penalty": {"mild": 0.50, "moderate": 0.75, "severe": 1.00},
     },
     {
         "key": "pattern_5_unsupported_temporal_evolution",
@@ -63,8 +67,24 @@ PATTERNS = [
             "evidence, including fabricating non-existent temporal changes or reversing the direction "
             "of an observed trend. Absence of evolution claims is not an error."
         ),
+        "penalty": {"mild": 0.50, "moderate": 0.75, "severe": 1.00},
     },
 ]
+
+# Penalty lookup: pattern_key -> {severity_int -> penalty_float}
+PENALTY_TABLE = {}
+for _p in PATTERNS:
+    PENALTY_TABLE[_p["key"]] = {1: _p["penalty"]["mild"], 2: _p["penalty"]["moderate"], 3: _p["penalty"]["severe"]}
+# Also map support_status to pattern key for claims without explicit mapping
+STATUS_TO_DEFAULT_PATTERN = {
+    "unsupported": "pattern_1_unsupported_content_hallucination",
+    "contradicted": "pattern_1_unsupported_content_hallucination",
+    "overgeneralized": "pattern_2_behavioral_overgeneralization",
+    "unsupported_attribution": "pattern_3_unsupported_attribution",
+    "temporal_error": "pattern_5_unsupported_temporal_evolution",
+}
+# Severity keyword → int
+SEVERITY_WORD_TO_INT = {"mild": 1, "moderate": 2, "severe": 3}
 
 
 SYSTEM_PROMPT = (
@@ -97,6 +117,7 @@ def build_annotation_prompt(item: Dict[str, Any]) -> str:
                 "claim_id": "<C1, C2, ...>",
                 "profile_claim": "<one atomic checkable claim from the profile>",
                 "support_status": "<supported / unsupported / contradicted / overgeneralized / unsupported_attribution / temporal_error>",
+                "claim_severity": "<0 supported, 1 mild, 2 moderate, 3 severe>",
                 "mapped_pattern": "<one pattern key, or null if supported>",
                 "history_evidence": "<specific supporting or contradicting history indices, or 'None found'>",
                 "rationale": "<one concise sentence>",
@@ -116,6 +137,17 @@ def build_annotation_prompt(item: Dict[str, Any]) -> str:
         },
         "unfaithful_pattern_count": "<integer count of true pattern labels>",
         "primary_error_pattern": "<one pattern key if unfaithful, else null>",
+        "claim_summary": {
+            "total_claims": "<integer>",
+            "supported": "<integer>",
+            "unsupported": "<integer>",
+            "contradicted": "<integer>",
+            "overgeneralized": "<integer>",
+            "unsupported_attribution": "<integer>",
+            "temporal_error": "<integer>",
+        },
+        "faithfulness_score": "<float 0.0-1.0, computed as 1 - mean(claim_penalties)>",
+        "faithfulness_level": "<fully_faithful / mostly_faithful / partially_faithful / largely_unfaithful>",
         "overall_confidence": "<0.0-1.0>",
         "summary": "<brief evidence-grounded assessment>",
     }
@@ -126,10 +158,23 @@ def build_annotation_prompt(item: Dict[str, Any]) -> str:
 Faithfulness means every substantive claim in the generated profile should be supported by the interaction history. We focus on content that is unsupported by or contradicted by the source history. Do NOT mark a profile unfaithful merely because it omits some source details, unless the omission causes an explicit unsupported or misleading claim.
 
 ## Required Fact-checking Procedure
-1. Split the generated profile into atomic checkable claims. Use sentence-level checking when a sentence contains one claim; split a sentence into multiple claims if it contains multiple factual assertions.
+1. Split the generated profile into atomic checkable claims following the ONE-PREDICATE rule: each claim should contain exactly one verifiable factual predicate. A sentence like "The user prefers luxury hotels and travels frequently with family" must be split into two claims. Do NOT over-split stylistic connectors or restate the same fact.
 2. For each claim, compare it against the original interaction history and assign one support status: `supported`, `unsupported`, `contradicted`, `overgeneralized`, `unsupported_attribution`, or `temporal_error`.
-3. Map every non-supported claim to exactly one of the five pattern keys. If a claim could fit multiple patterns, choose the most specific one: temporal errors (P4/P5) before attribution (P3), attribution before overgeneralization (P2), and overgeneralization before content hallucination (P1).
-4. Aggregate claim-level decisions into the five pattern labels and then into the binary label.
+3. For each non-supported claim, assign a severity level based on its impact on the overall user profile interpretation:
+   - `1 mild`: locally overstated or weakly supported, but core meaning is consistent with history; does not change main profile conclusions.
+   - `2 moderate`: has some evidential basis but substantially expands scope, frequency, or strength; may affect interpretation of user preferences.
+   - `3 severe`: unsupported, contradicted, or fabricated claim that changes a central attribute of the user profile or would mislead downstream use.
+
+   **Severity boundary examples (use as anchors):**
+   - mild: History shows 2/70 reviews mention pool → profile says "occasionally notes pool facilities" (slight overstatement, direction correct)
+   - moderate: History shows 3 mentions of price across 70 reviews → profile says "highly price-sensitive traveler" (expands limited evidence into dominant trait)
+   - severe: No family/children mentions in history → profile says "frequently travels with family" (fabricates central demographic attribute)
+   - severe: History shows increasing ratings over time → profile says "preferences declined over the period" (contradicts observed trend)
+   - mild: History shows user stayed at 5 Hilton properties → profile says "shows loyalty to Hilton brand" (reasonable low-risk inference from evidence)
+   - moderate: History shows 2 negative reviews mentioning staff → profile says "consistently critical of service quality across all stays" (substantially overgeneralizes)
+
+4. Map every non-supported claim to exactly one of the five pattern keys. If a claim could fit multiple patterns, choose the most specific one: temporal errors (P4/P5) before attribution (P3), attribution before overgeneralization (P2), and overgeneralization before content hallucination (P1).
+5. Aggregate claim-level decisions into the five pattern labels and then into the binary label.
 
 ## Metadata
 - Dataset: {dataset}
@@ -140,7 +185,7 @@ Faithfulness means every substantive claim in the generated profile should be su
 {pattern_text}
 
 ## Decision Rules
-1. Assign `is_faithful=true` only if all five pattern labels are false.
+1. Assign `is_faithful=true` only if all five pattern labels are false. This is a STRICT metric: any single unsupported claim triggers unfaithful. The faithfulness_score provides the graded complement.
 2. A pattern label should be true only when at least one claim-level fact check maps to that pattern.
 3. For P4 and P5, label false if the profile makes no explicit temporal order/evolution claim.
 4. Evidence must cite exact profile text and history indices whenever possible.
@@ -216,7 +261,70 @@ def normalize_annotation(parsed: Dict[str, Any]) -> Dict[str, Any]:
             (p["key"] for p in PATTERNS if patterns[p["key"]].get("label") is True),
             None,
         )
-    parsed.setdefault("claim_checks", [])
+
+    # ── Claim-level aggregation ──
+    claim_checks = parsed.setdefault("claim_checks", [])
+
+    # Compute claim_summary
+    status_counts = {
+        "supported": 0, "unsupported": 0, "contradicted": 0,
+        "overgeneralized": 0, "unsupported_attribution": 0, "temporal_error": 0,
+    }
+    total_penalty = 0.0
+    max_penalty = 0.0
+    severe_count = 0
+    claim_penalties = []
+    for cc in claim_checks:
+        status = cc.get("support_status", "supported")
+        if status in status_counts:
+            status_counts[status] += 1
+        elif status == "supported":
+            status_counts["supported"] += 1
+        else:
+            status_counts["unsupported"] += 1  # fallback
+
+        # Compute per-claim penalty
+        if status == "supported":
+            penalty = 0.0
+        else:
+            sev_raw = cc.get("claim_severity", 2)
+            if isinstance(sev_raw, str):
+                sev_raw = SEVERITY_WORD_TO_INT.get(sev_raw.strip().lower(), 2)
+            sev_int = max(1, min(3, int(sev_raw) if sev_raw else 2))
+            pattern_key = cc.get("mapped_pattern") or STATUS_TO_DEFAULT_PATTERN.get(status, "pattern_1_unsupported_content_hallucination")
+            penalty = PENALTY_TABLE.get(pattern_key, {}).get(sev_int, 0.5)
+            if sev_int == 3:
+                severe_count += 1
+        total_penalty += penalty
+        max_penalty = max(max_penalty, penalty)
+        claim_penalties.append(penalty)
+
+    total_claims = len(claim_checks) if claim_checks else 1  # avoid /0
+
+    # Hybrid score: combines mean penalty with worst-case penalty to resist dilution
+    # score = 1 - (0.7 * mean_penalty + 0.3 * max_penalty)
+    mean_penalty = total_penalty / total_claims
+    hybrid_raw = 0.7 * mean_penalty + 0.3 * max_penalty
+    faithfulness_score = round(max(0.0, min(1.0, 1.0 - hybrid_raw)), 4)
+
+    # Determine faithfulness_level
+    if faithfulness_score == 1.0:
+        faithfulness_level = "fully_faithful"
+    elif faithfulness_score >= 0.80:
+        faithfulness_level = "mostly_faithful"
+    elif faithfulness_score >= 0.50:
+        faithfulness_level = "partially_faithful"
+    else:
+        faithfulness_level = "largely_unfaithful"
+
+    parsed["claim_summary"] = {
+        "total_claims": len(claim_checks),
+        **status_counts,
+        "severe_claim_count": severe_count,
+        "max_claim_penalty": round(max_penalty, 4),
+    }
+    parsed["faithfulness_score"] = faithfulness_score
+    parsed["faithfulness_level"] = faithfulness_level
     parsed.setdefault("overall_confidence", 0.0)
     parsed.setdefault("summary", "")
     return parsed
