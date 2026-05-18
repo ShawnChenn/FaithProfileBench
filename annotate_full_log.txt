@@ -1,0 +1,8 @@
+[resume] new_profiles_claude-sonnet-4-5.json: loaded 3 previous results
+
+=== Annotating new_profiles_claude-sonnet-4-5.json (132 items) ===
+Output: E:\userprofile-bench\data_json\annotated_new_profiles\annotated_new_profiles_claude-sonnet-4-5.json
+[4/132] user=737EB72BE9411B14E455319FA1159394, dataset=TripAdvisor, profile_model=claude-sonnet-4-5
+[5/132] user=76A79C19FF3315498931EA3C471993AB, dataset=TripAdvisor, profile_model=claude-sonnet-4-5
+  [saved] 5 annotations
+[6/132] user=BE510E7061C30CC08D2C289AB5C16FD2, dataset=TripAdvisor, profile_model=claude-sonnet-4-5

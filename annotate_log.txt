@@ -1,0 +1,10 @@
+
+=== Annotating new_profiles_claude-sonnet-4-5.json (3 items) ===
+Output: E:\userprofile-bench\data_json\annotated_new_profiles\annotated_new_profiles_claude-sonnet-4-5.json
+[1/3] user=205DF625679005852745841DCDFFE705, dataset=TripAdvisor, profile_model=claude-sonnet-4-5
+  [saved] 1 annotations
+[2/3] user=38F270397F53798EA2F8BC0D6DDB3CFD, dataset=TripAdvisor, profile_model=claude-sonnet-4-5
+  [saved] 2 annotations
+[3/3] user=3C9268CEF7EC7C69BC8223CC64022F6D, dataset=TripAdvisor, profile_model=claude-sonnet-4-5
+  [saved] 3 annotations
+[OK] Saved 3 annotations to E:\userprofile-bench\data_json\annotated_new_profiles\annotated_new_profiles_claude-sonnet-4-5.json
