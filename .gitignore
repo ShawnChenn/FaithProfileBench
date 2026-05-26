@@ -1,14 +1,7 @@
 __pycache__/
 *.pyc
-.codebuddy/
-.workbuddy/
 *.egg-info/
 dist/
 build/
 .env
 
-# Large data files (>10MB)
-causal_faithfulness/original_history/
-
-# Temp scripts
-_find_large.py
