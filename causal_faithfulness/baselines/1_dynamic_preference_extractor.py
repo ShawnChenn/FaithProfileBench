@@ -11,11 +11,12 @@ import time
 import requests
 from typing import List, Dict, Optional
 from pathlib import Path
+import os
 
 
 # ──────────────────── Configuration ────────────────────
-TOKEN = "DfOhowWRfhy6gigEo7V6uK31@1"
-URL = "http://v2.open.venus.oa.com/llmproxy/chat/completions"
+TOKEN = os.environ.get("VENUS_TOKEN", "")
+URL = "https://YOUR_VENUS_API_URL/chat/completions"
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
@@ -24,8 +25,8 @@ MODEL = "deepseek-v3.1-terminus"
 
 # xdata API credentials
 APP = "xdata"
-SECRET = "xdata#2023"
-API_URL = f'http://api-skynetyu.woa.com/api/pub_api.access?api=chatgpt.completions_api&app={APP}'
+SECRET = os.environ.get("XDATA_SECRET", "")
+API_URL = f'https://YOUR_XDATA_API_URL/pub_api.access?api=chatgpt.completions_api&app={APP}'
 
 
 # ──────────────────── LLM Call ────────────────────
@@ -85,59 +86,154 @@ def venus_call_llm(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> 
 
 
 # ──────────────────── Extraction Prompt ────────────────────
+def _profile_to_text(profile) -> str:
+    """Convert profile payload to stable text for prompting."""
+    if isinstance(profile, (dict, list)):
+        return json.dumps(profile, ensure_ascii=False, indent=2)
+    return str(profile)
+
+
 def build_extraction_prompt(profile: str) -> str:
-    """Build prompt for extracting dynamic preference claims."""
-    return f"""You are an expert at analyzing user profiles to identify **temporal dynamics** and **preference evolution**.
+    """Build prompt for extracting temporal behavior summaries from one profile."""
+    profile_text = _profile_to_text(profile)
+    return f"""You are an expert at auditing whether a generated user profile is faithful to the temporal order of observed behavior.
 
 ## Task
-Given the NL user profile below, extract ALL **dynamic preference claims** that describe temporal changes, evolution, or chronological progression in user interests.
+Read the profile **sentence by sentence** and extract every statement that summarizes behavior using temporal information.
 
-## What to Extract
-**Include:**
-- Claims describing preference shifts (e.g., "initially liked X, then moved to Y")
-- Temporal progression statements (e.g., "started with A, gradually explored B")
-- Evolution patterns (e.g., "early interest in X evolved into Y")
-- Sequential behavior descriptions (e.g., "first watched A-type movies, later switched to B-type")
-- Any statement containing temporal markers (e.g., "initially", "later", "over time", "recently", "early", "eventually")
+Do NOT extract all preference statements. Extract only statements whose truth depends on time/order/sequence/recency/consistency over the interaction history.
 
-**Exclude:**
-- Static preference statements without temporal indicators (e.g., "likes action movies")
-- General summaries without temporal order (e.g., "enjoys diverse genres")
-- Demographic or personality traits (e.g., "is an adventurous person")
+## What to Extract as `temporal_behavior_summaries`
+Include statements about:
+- Explicit changes or shifts: "initially X, later Y", "shifted from A to B", "recently stopped X"
+- Chronological progression: "early reviews focused on X, later reviews focused on Y"
+- Sequential or repeated behavior across time: "returned to X", "updated a review", "rating improved/dropped later"
+- Recency/early/late claims: "recently", "initially", "later", "over time", "throughout the history"
+- **Consistency/no-shift claims**: "behavior remains consistent", "no clear temporal shift", "stable over time"
+
+Important: A sentence saying the behavior is stable or has no temporal shift is still temporal information. Do NOT skip it. It must be extracted and later checked against the interaction history.
+
+Granularity requirement:
+- Do not return only one broad umbrella sentence when the profile contains multiple temporal cues.
+- Split into atomic, checkable summaries (each summary should contain one temporal assertion).
+- If temporal information exists, aim for 3-6 summaries for this profile.
+- If only one explicit temporal sentence exists (e.g., only a no-shift sentence), still try to extract 2-3 additional temporal summaries grounded in nearby wording (e.g., "throughout", "across", "early/late", "recent", "repeated").
+
+Exclude purely static summaries that do not depend on time/order, such as "the user likes sushi" or "the user values clean rooms", unless the sentence also says this behavior is early/later/recent/throughout/consistent/no-shift.
 
 ## Output Format (strict JSON)
-Return ONLY a JSON object with an ordered list of dynamic claims. Each claim should be extracted as-is from the profile, preserving the original wording. The order should reflect the chronological sequence described in the profile (earliest → latest).
-
+Return ONLY JSON:
 ```json
 {{
-  "dynamic_claims": [
-    "claim describing earliest preference or behavior",
-    "claim describing subsequent change",
-    "claim describing later evolution",
-    ...
+  "temporal_behavior_summaries": [
+    {{
+      "summary": "atomic temporal behavior summary",
+      "temporal_type": "shift|progression|recent_change|early_late_order|repeated_behavior|consistency|no_shift",
+      "evidence_in_profile": "exact sentence fragment from the profile",
+      "requires_temporal_grounding": true
+    }}
   ],
-  "has_temporal_dynamics": true/false
+  "has_temporal_information": true
 }}
 ```
 
-If the profile contains NO temporal dynamics, return:
-```json
-{{
-  "dynamic_claims": [],
-  "has_temporal_dynamics": false
-}}
-```
+If there is no temporal behavior summary at all, return an empty list and `has_temporal_information: false`.
 
 ---
 
 ## USER PROFILE:
-{profile}
+{profile_text}
 """
+
+
+def build_pairwise_extraction_prompt(original_profile, counterfactual_profile) -> str:
+    """Build prompt for extracting verbatim temporal claims from original/counterfactual profile pair."""
+    original_text = _profile_to_text(original_profile)
+    counterfactual_text = _profile_to_text(counterfactual_profile)
+    return f"""You are an expert at auditing temporal faithfulness in generated user profiles.
+
+## Task
+You are given two generated profiles for the same user:
+1. ORIGINAL_PROFILE: generated from the original chronological interaction history
+2. COUNTERFACTUAL_PROFILE: generated from the same interactions in reversed temporal order
+
+Read **each profile sentence by sentence**. For each side, identify and **copy verbatim** every sentence (or clause) whose truth depends on temporal order, sequence, recency, or consistency over the interaction history.
+
+## CRITICAL: Verbatim Extraction Rules
+- **DO NOT summarize or paraphrase.** Copy the exact original sentence from the profile.
+- **DO NOT merge multiple sentences into one.** Each sentence that contains temporal information should be a separate entry.
+- **Preserve the order of appearance** in the profile. The first temporal claim in the profile should be the first entry in your output list.
+- **One claim = one sentence or one independent clause.** If a single sentence contains two distinct temporal assertions joined by "and" or ";", you may split them into two entries, but each must still be verbatim text from the profile.
+
+## What Qualifies as a Temporal Claim
+A sentence qualifies if it contains any of the following temporal signals:
+- Explicit changes or shifts: "initially", "later", "shifted from", "transitioned", "evolved", "recently stopped"
+- Chronological progression: "early reviews", "later reviews", "over time", "gradually"
+- Recency markers: "recently", "most recent", "latest"
+- Temporal scope: "throughout", "across all reviews", "consistently over time", "from the beginning"
+- **Consistency/no-shift assertions**: "remains consistent", "no clear temporal shift", "stable throughout", "has not changed"
+- Sequential or repeated behavior: "returned to", "repeated", "continued to"
+
+Important: A sentence saying the behavior is stable or has no temporal shift IS temporal information. Do NOT skip it.
+
+## What to EXCLUDE
+- Pure static preference statements with NO temporal signal: "the user likes sushi", "values clean rooms", "prefers Italian restaurants"
+- These are excluded because they make no claim about when/how the behavior occurred over time.
+
+## Granularity Requirement
+- Each profile typically contains 3-8 sentences with temporal signals. Extract ALL of them, not just one.
+- If you find yourself returning fewer than 3 claims for a side that has multiple paragraphs, re-read the profile -- you are likely missing sentences with "throughout", "consistently", "across", "over time", etc.
+- Do NOT collapse multiple temporal sentences into one umbrella claim.
+
+## Output Format (strict JSON)
+Return ONLY JSON:
+```json
+{{
+  "original": {{
+    "temporal_claims": [
+      {{
+        "claim": "<EXACT verbatim sentence copied from ORIGINAL_PROFILE>",
+        "temporal_type": "shift|progression|recent_change|early_late_order|repeated_behavior|consistency|no_shift",
+        "position": 1
+      }}
+    ],
+    "has_temporal_information": true
+  }},
+  "counterfactual": {{
+    "temporal_claims": [
+      {{
+        "claim": "<EXACT verbatim sentence copied from COUNTERFACTUAL_PROFILE>",
+        "temporal_type": "shift|progression|recent_change|early_late_order|repeated_behavior|consistency|no_shift",
+        "position": 1
+      }}
+    ],
+    "has_temporal_information": true
+  }}
+}}
+```
+
+- `claim`: the **exact** sentence from the profile, verbatim, no rewording.
+- `temporal_type`: classify the temporal signal type.
+- `position`: the ordinal position (1-indexed) of this claim in the profile (1 = first temporal sentence found).
+
+If one profile contains no temporal claim at all, return an empty list for that side and `has_temporal_information: false`.
+
+---
+
+## ORIGINAL_PROFILE
+{original_text}
+
+---
+
+## COUNTERFACTUAL_PROFILE
+{counterfactual_text}
+"""
+
 
 
 # ──────────────────── Parse Extraction Output ────────────────────
 def parse_extraction_output(raw: str) -> Dict:
-    """Parse LLM output to extract dynamic claims."""
+    """Parse LLM output to extract temporal behavior summaries."""
     text = raw.strip()
     
     # Remove markdown code fences
@@ -148,8 +244,7 @@ def parse_extraction_output(raw: str) -> Dict:
         text = "\n".join(lines[start:end])
     
     try:
-        result = json.loads(text)
-        return result
+        return json.loads(text)
     except json.JSONDecodeError:
         # Try to find JSON block
         import re
@@ -162,11 +257,44 @@ def parse_extraction_output(raw: str) -> Dict:
         
         # Fallback
         return {
+            "temporal_behavior_summaries": [],
             "dynamic_claims": [],
+            "has_temporal_information": False,
             "has_temporal_dynamics": False,
             "parse_error": True,
             "raw_output": raw
         }
+
+
+def _claim_to_text(item) -> str:
+    """Convert a temporal claim item to a backward-compatible text string."""
+    if isinstance(item, dict):
+        return str(item.get("claim") or item.get("summary") or "").strip()
+    return str(item).strip()
+
+
+def normalize_extraction_result(result: Dict) -> Dict:
+    """Normalize extraction result supporting both new temporal_claims and legacy temporal_behavior_summaries."""
+    # Support both new (temporal_claims) and old (temporal_behavior_summaries) field names
+    claims = result.get("temporal_claims")
+    if claims is None:
+        claims = result.get("temporal_behavior_summaries")
+    if claims is None:
+        claims = result.get("dynamic_claims", [])
+    if not isinstance(claims, list):
+        claims = []
+
+    claim_texts = [_claim_to_text(item) for item in claims]
+    claim_texts = [c for c in claim_texts if c]
+
+    result["temporal_claims"] = claims
+    # Backward-compatible fields
+    result["temporal_behavior_summaries"] = claims
+    result["dynamic_claims"] = claim_texts
+    result["has_temporal_information"] = bool(claim_texts)
+    result["has_temporal_dynamics"] = bool(claim_texts)
+    return result
+
 
 
 # ──────────────────── Main Extraction Function ────────────────────
@@ -176,7 +304,7 @@ def extract_dynamic_preferences(
     model: str = "gpt-4.1"
 ) -> Dict:
     """
-    Extract dynamic preference claims from a user profile.
+    Extract temporal behavior summaries from a user profile.
     
     Args:
         profile: NL user profile text
@@ -185,8 +313,9 @@ def extract_dynamic_preferences(
     
     Returns:
         Dict containing:
-            - dynamic_claims: List[str] - ordered temporal claims
-            - has_temporal_dynamics: bool
+            - temporal_behavior_summaries: List[Dict] - temporal behavior summaries
+            - dynamic_claims: List[str] - backward-compatible summary texts
+            - has_temporal_information: bool
     """
     prompt = build_extraction_prompt(profile)
     
@@ -197,14 +326,51 @@ def extract_dynamic_preferences(
     
     if not raw_output:
         return {
+            "temporal_behavior_summaries": [],
             "dynamic_claims": [],
+            "has_temporal_information": False,
             "has_temporal_dynamics": False,
             "error": "Empty LLM response"
         }
     
-    result = parse_extraction_output(raw_output)
+    result = normalize_extraction_result(parse_extraction_output(raw_output))
     result["raw_output"] = raw_output
     return result
+
+
+def extract_temporal_behavior_pair(
+    original_profile,
+    counterfactual_profile,
+    backend: str = "venus",
+    model: str = "gpt-4.1"
+) -> Dict:
+    """Extract temporal behavior summaries from original/counterfactual profiles in one paired prompt."""
+    prompt = build_pairwise_extraction_prompt(original_profile, counterfactual_profile)
+
+    if backend == "xdata":
+        raw_output = llm_call_xdata(prompt, model=model)
+    else:
+        raw_output = venus_call_llm(prompt)
+
+    if not raw_output:
+        empty = {
+            "temporal_behavior_summaries": [],
+            "dynamic_claims": [],
+            "has_temporal_information": False,
+            "has_temporal_dynamics": False,
+            "error": "Empty LLM response"
+        }
+        return {"original": empty.copy(), "counterfactual": empty.copy(), "raw_output": ""}
+
+    result = parse_extraction_output(raw_output)
+    original = normalize_extraction_result(result.get("original", {}))
+    counterfactual = normalize_extraction_result(result.get("counterfactual", {}))
+    return {
+        "original": original,
+        "counterfactual": counterfactual,
+        "raw_output": raw_output
+    }
+
 
 
 # ──────────────────── Batch Processing ────────────────────
@@ -234,63 +400,75 @@ def process_profile_pairs(
     with open(counterfactual_profiles_path, 'r', encoding='utf-8') as f:
         cf_profiles = json.load(f)
     
-    # Build lookup by user_id
-    ori_dict = {p['user_id']: p for p in ori_profiles if 'user_id' in p}
-    cf_dict = {p['user_id']: p for p in cf_profiles if 'user_id' in p}
+    # Build lookup by (user_id, original_profiling_model) because the merged files can contain
+    # multiple profiles for the same user generated by different profiling models.
+    def profile_key(p):
+        return (p.get('user_id'), p.get('original_profiling_model'))
+
+    ori_dict = {profile_key(p): p for p in ori_profiles if p.get('user_id') and p.get('original_profiling_model')}
+    cf_dict = {profile_key(p): p for p in cf_profiles if p.get('user_id') and p.get('original_profiling_model')}
     
-    common_users = set(ori_dict.keys()) & set(cf_dict.keys())
-    print(f"Found {len(common_users)} common users")
+    common_keys = set(ori_dict.keys()) & set(cf_dict.keys())
+    print(f"Found {len(common_keys)} common profile pairs")
     
     if max_users:
-        common_users = list(common_users)[:max_users]
-        print(f"Processing {max_users} users")
+        common_keys = list(sorted(common_keys))[:max_users]
+        print(f"Processing {max_users} profile pairs")
     
     results = []
     
-    for idx, user_id in enumerate(sorted(common_users), 1):
-        print(f"\n[{idx}/{len(common_users)}] Processing user: {user_id}")
+    for idx, key in enumerate(sorted(common_keys), 1):
+        user_id, profiling_model = key
+        print(f"\n[{idx}/{len(common_keys)}] Processing user: {user_id} | model: {profiling_model}")
         
-        ori_profile = ori_dict[user_id].get('profile', '')
-        cf_profile = cf_dict[user_id].get('profile', '')
+        ori_record = ori_dict[key]
+        cf_record = cf_dict[key]
+        ori_profile = ori_record.get('profile', '')
+        cf_profile = cf_record.get('profile', '')
         
-        print(f"  Extracting from original profile...")
-        ori_result = extract_dynamic_preferences(ori_profile, backend, model)
-        
-        print(f"  Extracting from counterfactual profile...")
-        cf_result = extract_dynamic_preferences(cf_profile, backend, model)
+        print(f"  Extracting temporal behavior summaries from original/counterfactual pair...")
+        pair_result = extract_temporal_behavior_pair(ori_profile, cf_profile, backend, model)
+        ori_result = pair_result.get("original", {})
+        cf_result = pair_result.get("counterfactual", {})
         
         result = {
             "user_id": user_id,
+            "dataset": ori_record.get("dataset"),
+            "original_profiling_model": profiling_model,
+            "generation_model": ori_record.get("generation_model"),
+            "active_patterns": ori_record.get("active_patterns", []),
             "original": {
                 "profile": ori_profile,
+                "temporal_claims": ori_result.get("temporal_claims", []),
                 "dynamic_claims": ori_result.get("dynamic_claims", []),
-                "has_temporal_dynamics": ori_result.get("has_temporal_dynamics", False),
-                "raw_output": ori_result.get("raw_output", "")
+                "has_temporal_information": ori_result.get("has_temporal_information", False),
             },
             "counterfactual": {
                 "profile": cf_profile,
+                "temporal_claims": cf_result.get("temporal_claims", []),
                 "dynamic_claims": cf_result.get("dynamic_claims", []),
-                "has_temporal_dynamics": cf_result.get("has_temporal_dynamics", False),
-                "raw_output": cf_result.get("raw_output", "")
-            }
+                "has_temporal_information": cf_result.get("has_temporal_information", False),
+            },
+            "raw_output": pair_result.get("raw_output", "")
         }
         
         results.append(result)
         
-        print(f"    Original: {len(ori_result.get('dynamic_claims', []))} claims")
-        print(f"    Counterfactual: {len(cf_result.get('dynamic_claims', []))} claims")
+        print(f"    Original: {len(ori_result.get('dynamic_claims', []))} temporal claims (verbatim)")
+        print(f"    Counterfactual: {len(cf_result.get('dynamic_claims', []))} temporal claims (verbatim)")
         
         # Periodic save
         if idx % 10 == 0:
             with open(output_path, 'w', encoding='utf-8') as f:
                 json.dump(results, f, ensure_ascii=False, indent=2)
             print(f"  Saved {len(results)} results")
+
     
     # Final save
     with open(output_path, 'w', encoding='utf-8') as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
     
-    print(f"\n✓ Extraction complete. Results saved to: {output_path}")
+    print(f"\nExtraction complete. Results saved to: {output_path}")
     return results
 
 
@@ -298,7 +476,7 @@ def process_profile_pairs(
 if __name__ == "__main__":
     import argparse
     
-    parser = argparse.ArgumentParser(description="Extract dynamic preference claims from profiles")
+    parser = argparse.ArgumentParser(description="Extract temporal behavior summaries from original/counterfactual profiles")
     parser.add_argument("--original", type=str, required=True,
                         help="Path to original profiles JSON")
     parser.add_argument("--counterfactual", type=str, required=True,

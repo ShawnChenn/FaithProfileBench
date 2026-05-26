@@ -64,8 +64,8 @@ DIM_SHORT = {
 }
 
 # ──────────────────── LLM Configuration ────────────────────
-TOKEN = "DfOhowWRfhy6gigEo7V6uK31@1"
-URL = "http://v2.open.venus.oa.com/llmproxy/chat/completions"
+TOKEN = os.environ.get("VENUS_TOKEN", "")
+URL = "https://YOUR_VENUS_API_URL/chat/completions"
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
@@ -73,8 +73,8 @@ HEADERS = {
 MODEL = "kimi-k2-instruct-0905-local"
 
 APP = "xdata"
-SECRET = "xdata#2023"
-API_URL = 'http://api-skynetyu.woa.com/api/pub_api.access?api=chatgpt.completions_api&app={}'.format(APP)
+SECRET = os.environ.get("XDATA_SECRET", "")
+API_URL = 'https://YOUR_XDATA_API_URL/pub_api.access?api=chatgpt.completions_api&app={}'.format(APP)
 
 LLM_BACKEND = "venus"
 

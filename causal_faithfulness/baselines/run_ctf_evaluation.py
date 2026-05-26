@@ -42,7 +42,9 @@ def run_ctf_pipeline(
     backend: str = "venus",
     model: str = "gpt-4.1",
     max_users: int = None,
-    start_from_step: int = 1
+    start_from_step: int = 1,
+    concurrency: int = 1,
+    resume: bool = False,
 ):
     """
     Run the complete CTF evaluation pipeline.
@@ -111,7 +113,9 @@ def run_ctf_pipeline(
             output_path=grounded_claims_path,
             backend=backend,
             model=model,
-            max_users=max_users
+            max_users=max_users,
+            concurrency=concurrency,
+            resume=resume,
         )
         
         print(f"\n✓ Step 2 complete. Results saved to: {grounded_claims_path}")
@@ -130,7 +134,9 @@ def run_ctf_pipeline(
             output_path=final_results_path,
             backend=backend,
             model=model,
-            max_users=max_users
+            max_users=max_users,
+            concurrency=concurrency,
+            resume=resume,
         )
         
         print(f"\n✓ Step 3 complete. Results saved to: {final_results_path}")
@@ -147,14 +153,34 @@ def run_ctf_pipeline(
         with open(final_results_path, 'r', encoding='utf-8') as f:
             results = json.load(f)
         
-        s_valid_scores = [r['ctf_scores']['S_valid'] for r in results]
-        s_sens_scores = [r['ctf_scores']['S_sens'] for r in results]
-        s_ctf_scores = [r['ctf_scores']['S_CTF'] for r in results]
+        # Separate scored vs abstained
+        scored = [r for r in results if not r.get('ctf_scores', {}).get('abstain', False)]
+        abstained = [r for r in results if r.get('ctf_scores', {}).get('abstain', False)]
         
-        print(f"\nFinal Statistics ({len(results)} users):")
-        print(f"  S_valid (Validity):     {sum(s_valid_scores)/len(s_valid_scores):.4f} ± {_std(s_valid_scores):.4f}")
-        print(f"  S_sens (Sensitivity):   {sum(s_sens_scores)/len(s_sens_scores):.4f} ± {_std(s_sens_scores):.4f}")
-        print(f"  S_CTF (Overall):        {sum(s_ctf_scores)/len(s_ctf_scores):.4f} ± {_std(s_ctf_scores):.4f}")
+        # ρ_cov: temporal-claim coverage
+        n_total = len(results)
+        n_covered = sum(
+            1 for r in results
+            if r.get('original', {}).get('num_events', 0) > 0
+            and r.get('counterfactual', {}).get('num_events', 0) > 0
+        )
+        rho_cov = n_covered / n_total if n_total > 0 else 0.0
+        
+        print(f"\nFinal Statistics:")
+        print(f"  Total profiles:           {n_total}")
+        print(f"  Scored (non-abstain):     {len(scored)}")
+        print(f"  Abstained:                {len(abstained)}")
+        print(f"  ρ_cov (coverage):         {rho_cov:.4f}")
+        
+        if scored:
+            s_valid_scores = [r['ctf_scores']['S_valid'] for r in scored]
+            s_sens_scores = [r['ctf_scores']['S_sens'] for r in scored]
+            s_ctf_scores = [r['ctf_scores']['S_CTF'] for r in scored]
+            
+            print(f"\n  Scored Profiles ({len(scored)} users):")
+            print(f"    S_valid (Factual Validity):      {sum(s_valid_scores)/len(s_valid_scores):.4f} ± {_std(s_valid_scores):.4f}")
+            print(f"    S_sens (Temporal Sensitivity):    {sum(s_sens_scores)/len(s_sens_scores):.4f} ± {_std(s_sens_scores):.4f}")
+            print(f"    S_CTF (= S_valid × S_sens):      {sum(s_ctf_scores)/len(s_ctf_scores):.4f} ± {_std(s_ctf_scores):.4f}")
     
     print(f"\nAll outputs saved in: {output_dir}")
     print("="*70)
@@ -210,6 +236,10 @@ Resume from a specific step:
                         help="Maximum number of users to process (default: all)")
     parser.add_argument("--start_from_step", type=int, default=1, choices=[1, 2, 3],
                         help="Start from step 1, 2, or 3 (for resuming, default: 1)")
+    parser.add_argument("--concurrency", type=int, default=1,
+                        help="Number of concurrent LLM workers for steps 2/3 (default: 1)")
+    parser.add_argument("--resume", action="store_true",
+                        help="Resume by skipping users already present in step2/step3 outputs")
     
     args = parser.parse_args()
     
@@ -221,5 +251,7 @@ Resume from a specific step:
         backend=args.backend,
         model=args.model,
         max_users=args.max_users,
-        start_from_step=args.start_from_step
+        start_from_step=args.start_from_step,
+        concurrency=args.concurrency,
+        resume=args.resume,
     )

@@ -1,0 +1,545 @@
+{
+  "metadata": {},
+  "results": [
+    {
+      "user_id": "BE510E7061C30CC08D2C289AB5C16FD2",
+      "dataset": "TripAdvisor",
+      "profiling_model": "GPT-4o",
+      "adjudicated_annotation": {
+        "binary_label": "faithful",
+        "is_faithful": true,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": false,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.9215,
+        "faithfulness_level": "highly_faithful"
+      }
+    },
+    {
+      "user_id": "737EB72BE9411B14E455319FA1159394",
+      "dataset": "TripAdvisor",
+      "profiling_model": "GPT-4o",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.7235,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "25789A8408A52216C78E7FF9D3A9E3A1",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Mistral-7B",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.7322,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "205DF625679005852745841DCDFFE705",
+      "dataset": "TripAdvisor",
+      "profiling_model": "GPT-4o",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.6321,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "38F270397F53798EA2F8BC0D6DDB3CFD",
+      "dataset": "TripAdvisor",
+      "profiling_model": "GPT-4o",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": true,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.6885,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "CA62D25E021FC36DF74BD4364950674A",
+      "dataset": "TripAdvisor",
+      "profiling_model": "GPT-4o",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": true,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.5559,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "3C9268CEF7EC7C69BC8223CC64022F6D",
+      "dataset": "TripAdvisor",
+      "profiling_model": "GPT-4o",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.6906,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "C697D37ECC912495FC83A86FC5142106",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Mistral-7B",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.7489,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "76A79C19FF3315498931EA3C471993AB",
+      "dataset": "TripAdvisor",
+      "profiling_model": "GPT-4o",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.6632,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "D7D455D0111F2559CAC5DB919CB4ED0A",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Mistral-7B",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": true,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": true,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.5883,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "73F2894510D493D6F7B49ECEC03FC3F4",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Mistral-7B",
+      "adjudicated_annotation": {
+        "binary_label": "faithful",
+        "is_faithful": true,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": false,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.91,
+        "faithfulness_level": "highly_faithful"
+      }
+    },
+    {
+      "user_id": "D3C97364CA77738FC868F7B945A22C42",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Mistral-7B",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": true,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.7449,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "6631EF569678C93FE76B4C5C3FED5679",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Mistral-7B",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.7096,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "E619BDDAD163B3BE584D9D0248CDDBDA",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Mistral-7B",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.7416,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "BB8E905BAA8794F16796883A165D3BC2",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Mistral-7B",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.6114,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "FE388C8F202988682EBADF82617A3B57",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Mistral-7B",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.7037,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "E1C2D1B80512BD9C80049DB7DA32F12C",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Mistral-7B",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.7083,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "052ABFCB5B351DE5DCA462DE9929016E",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Gemma3-27B-Instruct",
+      "adjudicated_annotation": {
+        "binary_label": "faithful",
+        "is_faithful": true,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": false,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.9156,
+        "faithfulness_level": "highly_faithful"
+      }
+    },
+    {
+      "user_id": "CA62D25E021FC36DF74BD4364950674A",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Mistral-7B",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.7312,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "29463420A74133FEC1A76E9C888092D2",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Gemma3-27B-Instruct",
+      "adjudicated_annotation": {
+        "binary_label": "faithful",
+        "is_faithful": true,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": false,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.9151,
+        "faithfulness_level": "highly_faithful"
+      }
+    },
+    {
+      "user_id": "9683841B843CE36DFE3CA91A46F6F961",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Gemma3-27B-Instruct",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.7101,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "3C9268CEF7EC7C69BC8223CC64022F6D",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Gemma3-27B-Instruct",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.7228,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "87C791159A16D2E5C5888D1D69DEB243",
+      "dataset": "TripAdvisor",
+      "profiling_model": "GPT-4.1",
+      "adjudicated_annotation": {
+        "binary_label": "faithful",
+        "is_faithful": true,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": false,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.932,
+        "faithfulness_level": "highly_faithful"
+      }
+    },
+    {
+      "user_id": "341D8D23AB33291B3F31EE1064E71C48",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Gemma3-27B-Instruct",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.729,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "0E3244460DB1F60C964FCC417CAECE8A",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Kimi-K2",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": true,
+          "pattern_4_temporal_event_distortion": true,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.6454,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "38F270397F53798EA2F8BC0D6DDB3CFD",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Gemma3-27B-Instruct",
+      "adjudicated_annotation": {
+        "binary_label": "unfaithful",
+        "is_faithful": false,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": true,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": true
+        },
+        "faithfulness_score": 0.7106,
+        "faithfulness_level": "partially_faithful"
+      }
+    },
+    {
+      "user_id": "71BCAE5270FF472D3E885E7795694679",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Gemma3-27B-Instruct",
+      "adjudicated_annotation": {
+        "binary_label": "faithful",
+        "is_faithful": true,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": false,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.9385,
+        "faithfulness_level": "highly_faithful"
+      }
+    },
+    {
+      "user_id": "D9AF3FE2651E374F5FDE02492D3C21C6",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Gemma3-27B-Instruct",
+      "adjudicated_annotation": {
+        "binary_label": "faithful",
+        "is_faithful": true,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": false,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.9547,
+        "faithfulness_level": "highly_faithful"
+      }
+    },
+    {
+      "user_id": "23A8AFFCF5F0352ED369096DF98ADCB2",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Kimi-K2",
+      "adjudicated_annotation": {
+        "binary_label": "faithful",
+        "is_faithful": true,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": false,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.9051,
+        "faithfulness_level": "highly_faithful"
+      }
+    },
+    {
+      "user_id": "0F38B064CEE7252AEA40D8AF177E1985",
+      "dataset": "TripAdvisor",
+      "profiling_model": "Kimi-K2",
+      "adjudicated_annotation": {
+        "binary_label": "faithful",
+        "is_faithful": true,
+        "patterns": {
+          "pattern_1_unsupported_content_hallucination": false,
+          "pattern_2_behavioral_overgeneralization": false,
+          "pattern_3_unsupported_attribution": false,
+          "pattern_4_temporal_event_distortion": false,
+          "pattern_5_unsupported_temporal_evolution": false
+        },
+        "faithfulness_score": 0.9713,
+        "faithfulness_level": "highly_faithful"
+      }
+    }
+  ]
+}

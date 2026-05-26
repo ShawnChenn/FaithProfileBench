@@ -257,20 +257,16 @@ def main():
     parser.add_argument("--max_length", type=int, default=4096,
                         help="Max token length for model input")
     parser.add_argument("--max_samples", type=int, default=None,
-                        help="Max samples to evaluate (None = all)")
+                        help="Max samples per dataset (stratified sampling with seed=42)")
     args = parser.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    # ── 1. Load judged records ──
-    print(f"Loading judged records from: {args.judged_file}")
-    records = load_judged_records(args.judged_file)
+    # ── 1. Load data (profile + history + GT from adjudicated annotations) ──
+    from bench_data_loader import load_benchmark_data
+    records = load_benchmark_data(lenient=True, max_per_dataset=args.max_samples)
 
-    # ── 2. Load interaction histories for all datasets present ──
-    datasets_needed = set(r["dataset"] for r in records)
-    all_histories = load_all_histories(datasets_needed)
-
-    # ── 3. Load model ──
+    # ── 2. Load model ──
     print(f"\nLoading model: {args.model_name} on {device}")
     tokenizer = AutoTokenizer.from_pretrained(args.model_name, trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(
@@ -297,15 +293,11 @@ def main():
         dataset = rec["dataset"]
         profile = rec.get("profile", "")
         gt_label = rec["gt_label"]
+        history_str = rec.get("history", "")
 
-        # Retrieve interaction history
-        hist_data = all_histories.get(dataset, {})
-        user_hist = hist_data.get(user_id)
-        if user_hist is None:
+        if not profile or not history_str:
             skipped_no_history += 1
             continue
-
-        history_str = format_interaction_history(user_hist)
 
         # Compute PPL(P|S) and PPL(P)
         ppl_cond = calculate_perplexity(model, tokenizer, history_str, profile, device, args.max_length)

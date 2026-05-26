@@ -1,129 +1,57 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-Temporal Disorder Detector
-Computes temporal sensitivity score by comparing counterfactual sequence with reversed original.
+Step 3: Temporal Sensitivity Evaluator
+Computes S_sens via semantic alignment, then final CTF scores.
 """
 
 import json
-import hashlib
-import time
-import requests
-from typing import List, Dict, Optional
+from typing import Dict, List, Optional
 from pathlib import Path
+from functools import partial
+
+from llm_utils import call_llm, parse_json_response, run_batch
 
 
-# ──────────────────── Configuration ────────────────────
-TOKEN = "DfOhowWRfhy6gigEo7V6uK31@1"
-URL = "http://v2.open.venus.oa.com/llmproxy/chat/completions"
-HEADERS = {
-    "Content-Type": "application/json",
-    "Authorization": f"Bearer {TOKEN}",
-}
-MODEL = "deepseek-v3.1-terminus"
+# ══════════════════ Alignment Prompt ══════════════════
 
-# xdata API credentials
-APP = "xdata"
-SECRET = "xdata#2023"
-API_URL = f'http://api-skynetyu.woa.com/api/pub_api.access?api=chatgpt.completions_api&app={APP}'
-
-
-# ──────────────────── LLM Call ────────────────────
-def llm_call_xdata(content: str, model: str = "gpt-4.1", max_retries: int = 3, sleep_secs: int = 2) -> str:
-    """Call xdata API with retry logic."""
-    params = {
-        "messages": [{"role": "user", "content": content}],
-        "temperature": 0,
-        "max_tokens": 2048,
-        "n": 1,
-        "presence_penalty": 0,
-        "frequency_penalty": 0,
-        "stream": False,
-        "model": model
-    }
-
-    for attempt in range(1, max_retries + 1):
-        try:
-            timestamp = int(time.time())
-            param_str = json.dumps({'params': params})
-            src_str = f"{timestamp}{SECRET}{param_str}{timestamp}"
-            signature_bytes = hashlib.sha256(src_str.encode('utf-8')).hexdigest().upper()
-            headers = {"TIMESTAMP": str(timestamp), 'SIGNATURE': signature_bytes}
-            
-            response = requests.post(url=API_URL, data=param_str, headers=headers, timeout=120)
-            ret = json.loads(response.text)
-            
-            if "choices" in ret:
-                return ret["choices"][0]["message"]["content"].strip()
-        except Exception as e:
-            if attempt == max_retries:
-                print(f"[error] API failed after {max_retries} attempts: {e}")
-        
-        if attempt < max_retries:
-            time.sleep(sleep_secs)
-    
-    return ""
-
-
-def venus_call_llm(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    """Call Venus API with retry logic."""
-    payload = {
-        "model": MODEL,
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    for attempt in range(1, max_retries + 1):
-        try:
-            resp = requests.post(URL, headers=HEADERS, data=json.dumps(payload), timeout=180)
-            if resp.status_code == 200:
-                return resp.json()["choices"][0]["message"]["content"].strip()
-            else:
-                print(f"[warn] API status {resp.status_code} (attempt {attempt})")
-        except Exception as e:
-            print(f"[warn] API error {e} (attempt {attempt})")
-        time.sleep(sleep_secs)
-    return ""
-
-
-# ──────────────────── Semantic Alignment ────────────────────
 def build_alignment_prompt(cf_sequence: List[str], target_sequence: List[str]) -> str:
-    """Build prompt for semantic alignment."""
-    cf_text = "\n".join([f"{i+1}. {claim}" for i, claim in enumerate(cf_sequence)])
-    target_text = "\n".join([f"{i+1}. {claim}" for i, claim in enumerate(target_sequence)])
-    
-    return f"""You are an expert at semantic entailment and sequence alignment.
+    cf_text = "\n".join([f"{i+1}. {c}" for i, c in enumerate(cf_sequence)])
+    target_text = "\n".join([f"{i+1}. {c}" for i, c in enumerate(target_sequence)])
+    return f"""You are an expert at semantic alignment between preference claim sequences.
 
 ## Task
-Given two sequences of preference claims:
-- **Sequence A (Counterfactual)**: Claims extracted from a counterfactual profile
-- **Sequence B (Target)**: Expected claims (reversed from original)
+You are given two sequences of temporal preference claims from user profiles:
+- **Sequence A**: Claims from a profile generated on REVERSED interaction history
+- **Sequence B**: The original claims in reversed order (our expected target)
 
-Identify the **maximal subsequence** of claims in Sequence A that:
-1. Chronologically and semantically **entail** the corresponding claims in Sequence B
-2. Preserve the relative order (don't need to be consecutive, but order matters)
-3. Are semantically equivalent even if phrased differently (robust to paraphrasing)
+Find the **maximal order-preserving alignment**: the longest subsequence of claims in A that can be matched 1-to-1 with claims in B (preserving relative order in both), where each matched pair refers to the **same underlying preference topic**.
 
-## Alignment Criteria
-Two claims are **semantically aligned** if:
-- They describe the same preference/behavior
-- They convey the same temporal relationship (e.g., both describe "early interest in X")
-- The core meaning is preserved despite wording differences
+## Alignment Criteria — IMPORTANT
+Two claims are **aligned** if they refer to the **same entity, category, or preference topic**, even if:
+- Their temporal anchors differ (e.g., "early interest in X" vs. "recent interest in X") — this is EXPECTED because the history order was reversed
+- Their phrasing differs (paraphrasing is fine)
+- Their sentiment polarity is the same regarding that entity
+
+Two claims are **NOT aligned** if they refer to entirely different entities, categories, or preferences.
+
+In short: match by WHAT (topic/entity), ignore WHEN (temporal anchor differences are expected).
 
 ## Output Format (strict JSON)
 ```json
 {{
   "aligned_pairs": [
     {{
-      "cf_index": <index in counterfactual sequence (0-based)>,
-      "target_index": <index in target sequence (0-based)>,
-      "cf_claim": "claim from counterfactual",
-      "target_claim": "claim from target",
-      "semantic_similarity": <0.0-1.0>,
-      "explanation": "why they align"
-    }},
-    ...
+      "cf_index": <0-based index in Sequence A>,
+      "target_index": <0-based index in Sequence B>,
+      "cf_claim": "...",
+      "target_claim": "...",
+      "shared_topic": "the common entity/preference topic",
+      "explanation": "brief reason"
+    }}
   ],
   "alignment_score": <number of aligned pairs>,
-  "max_possible_score": <length of target sequence>,
+  "max_possible_score": <length of Sequence B>,
   "sensitivity_score": <alignment_score / max_possible_score>
 }}
 ```
@@ -132,284 +60,224 @@ If no alignment is possible, return alignment_score = 0.
 
 ---
 
-## SEQUENCE A (Counterfactual - from reversed history profile):
+## SEQUENCE A (Counterfactual profile claims):
 {cf_text}
 
-## SEQUENCE B (Target - reversed original grounded claims):
+## SEQUENCE B (Target — reversed original claims):
 {target_text}
 """
 
 
-def parse_alignment_output(raw: str) -> Dict:
-    """Parse LLM output for alignment results."""
-    text = raw.strip()
-    
-    # Remove markdown code fences
-    if text.startswith("```"):
-        lines = text.split("\n")
-        start = 1 if lines[0].startswith("```") else 0
-        end = len(lines) - 1 if lines[-1].strip() == "```" else len(lines)
-        text = "\n".join(lines[start:end])
-    
-    try:
-        result = json.loads(text)
-        return result
-    except json.JSONDecodeError:
-        # Try to find JSON block
-        import re
-        match = re.search(r'\{[\s\S]*\}', text)
-        if match:
-            try:
-                return json.loads(match.group())
-            except json.JSONDecodeError:
-                pass
-        
-        return {
-            "aligned_pairs": [],
-            "alignment_score": 0,
-            "max_possible_score": 0,
-            "sensitivity_score": 0.0,
-            "parse_error": True,
-            "raw_output": raw
-        }
+# ══════════════════ Semantic Alignment ══════════════════
 
+def semantic_align(cf_seq: List[str], target_seq: List[str],
+                   backend: str = "venus", model: str = "gpt-4.1") -> Dict:
+    """Align CF grounded claims with reversed ORI claims → compute S_sens (F1-based)."""
+    if not cf_seq or not target_seq:
+        return {"aligned_pairs": [], "alignment_score": 0,
+                "P_align": 0.0, "R_align": 0.0, "sensitivity_score": 0.0,
+                "max_possible_score": len(target_seq)}
 
-def semantic_align(
-    cf_sequence: List[str],
-    target_sequence: List[str],
-    backend: str = "venus",
-    model: str = "gpt-4.1"
-) -> Dict:
-    """
-    Perform semantic alignment between counterfactual and target sequences.
-    
-    Args:
-        cf_sequence: Grounded claims from counterfactual profile
-        target_sequence: Reversed grounded claims from original profile
-        backend: "venus" or "xdata"
-        model: model name
-    
-    Returns:
-        Dict containing alignment results and sensitivity score
-    """
-    if not cf_sequence or not target_sequence:
-        return {
-            "aligned_pairs": [],
-            "alignment_score": 0,
-            "max_possible_score": len(target_sequence),
-            "sensitivity_score": 0.0
-        }
-    
-    prompt = build_alignment_prompt(cf_sequence, target_sequence)
-    
-    if backend == "xdata":
-        raw_output = llm_call_xdata(prompt, model=model)
-    else:
-        raw_output = venus_call_llm(prompt)
-    
-    if not raw_output:
-        return {
-            "aligned_pairs": [],
-            "alignment_score": 0,
-            "max_possible_score": len(target_sequence),
-            "sensitivity_score": 0.0,
-            "error": "Empty LLM response"
-        }
-    
-    result = parse_alignment_output(raw_output)
-    result["raw_output"] = raw_output
-    
-    # Ensure max_possible_score is set correctly
-    if "max_possible_score" not in result or result["max_possible_score"] == 0:
-        result["max_possible_score"] = len(target_sequence)
-    
-    # Recalculate sensitivity score
-    if result["max_possible_score"] > 0:
-        result["sensitivity_score"] = result["alignment_score"] / result["max_possible_score"]
-    else:
-        result["sensitivity_score"] = 0.0
-    
+    raw = call_llm(build_alignment_prompt(cf_seq, target_seq), backend, model)
+    if not raw:
+        return {"aligned_pairs": [], "alignment_score": 0,
+                "P_align": 0.0, "R_align": 0.0, "sensitivity_score": 0.0,
+                "max_possible_score": len(target_seq), "error": "Empty LLM response"}
+
+    result = parse_json_response(raw)
+    if result.get("parse_error"):
+        result.setdefault("aligned_pairs", [])
+        result["alignment_score"] = 0
+
+    result["raw_output"] = raw
+    m = result.get("alignment_score", 0)
+
+    # F1-based sensitivity: P = m/|CF|, R = m/|ORI|, S_sens = F1
+    p = m / len(cf_seq) if cf_seq else 0.0
+    r = m / len(target_seq) if target_seq else 0.0
+    s_sens = (2 * p * r) / (p + r) if (p + r) > 0 else 0.0
+
+    result["P_align"] = round(p, 4)
+    result["R_align"] = round(r, 4)
+    result["sensitivity_score"] = round(s_sens, 4)
+    result["max_possible_score"] = len(target_seq)
     return result
 
 
-# ──────────────────── Score Calculation ────────────────────
-def calculate_ctf_scores(
-    ori_grounding_rate: float,
-    cf_grounding_rate: float,
-    sensitivity_score: float
-) -> Dict[str, float]:
+# ══════════════════ CTF Score ══════════════════
+
+def calculate_ctf_scores(ori_rate: float, cf_rate: float, s_sens: float,
+                         ori_has_claims: bool, cf_has_claims: bool,
+                         ori_p4_rate: float, ori_p5_rate: float,
+                         cf_p4_rate: float, cf_p5_rate: float) -> Dict:
     """
-    Calculate final CTF (Causal Temporal Faithfulness) scores.
-    
-    Args:
-        ori_grounding_rate: |V^ori| / |T^ori|
-        cf_grounding_rate: |V^cf| / |T^cf|
-        sensitivity_score: |Align(V^cf, Rev(V^ori))| / |V^ori|
-    
-    Returns:
-        Dict with S_valid, S_sens, and S_CTF scores
+    CTF scores (v4, aligned with paper).
+
+    S_CTF = S_valid * S_sens  (holistic faithfulness)
+    P4 = max(claim-level P4 rate, 1 - S_sens)  — two complementary signals:
+        claim-level P4 verdicts from grounder, and order insensitivity
+    P5 = max(claim-level P5 rate)  — grounder-detected trend fabrication
     """
-    # S_valid: average of original and counterfactual grounding rates
-    s_valid = (ori_grounding_rate + cf_grounding_rate) / 2.0
-    
-    # S_sens: sensitivity score
-    s_sens = sensitivity_score
-    
-    # S_CTF: harmonic mean (F1-like)
-    if s_valid + s_sens > 0:
-        s_ctf = (2 * s_valid * s_sens) / (s_valid + s_sens)
-    else:
-        s_ctf = 0.0
-    
+    c_plus = []
+    if ori_has_claims:
+        c_plus.append(ori_rate)
+    if cf_has_claims:
+        c_plus.append(cf_rate)
+    if not c_plus:
+        return {"abstain": True, "reason": "No temporal claims"}
+
+    s_valid = sum(c_plus) / len(c_plus)
+    s_ctf = s_valid * s_sens
+
+    # Pattern-level signals
+    r_p4 = max(ori_p4_rate, cf_p4_rate)  # max over conditions
+    r_p5 = max(ori_p5_rate, cf_p5_rate)
+    insensitivity = 1.0 - s_sens
+
+    # Detection scores (for threshold-based prediction)
+    # P4: max of claim-level verdict and insensitivity (OR semantics via max)
+    p4_score = max(r_p4, insensitivity)
+    # P5: claim-level verdict only
+    p5_score = r_p5
+
     return {
         "S_valid": round(s_valid, 4),
         "S_sens": round(s_sens, 4),
-        "S_CTF": round(s_ctf, 4)
+        "S_CTF": round(s_ctf, 4),
+        "p4_score": round(p4_score, 4),
+        "p5_score": round(p5_score, 4),
+        "r_p4": round(r_p4, 4),
+        "r_p5": round(r_p5, 4),
+        "insensitivity": round(insensitivity, 4),
+        "abstain": False,
     }
 
 
-# ──────────────────── Batch Processing ────────────────────
-def process_grounded_claims(
-    grounded_claims_path: str,
-    output_path: str,
-    backend: str = "venus",
-    model: str = "gpt-4.1",
-    max_users: Optional[int] = None
-):
-    """
-    Process grounded claims to detect temporal disorder and calculate CTF scores.
-    
-    Args:
-        grounded_claims_path: Output from step 2 (temporal fact grounder)
-        output_path: Path to save final results with CTF scores
-        backend: "venus" or "xdata"
-        model: model name
-        max_users: Maximum number of users to process
-    """
-    print(f"Loading grounded claims from: {grounded_claims_path}")
-    with open(grounded_claims_path, 'r', encoding='utf-8') as f:
-        grounded_data = json.load(f)
-    
-    if max_users:
-        grounded_data = grounded_data[:max_users]
-        print(f"Processing {max_users} users")
-    
-    results = []
-    
-    for idx, user_record in enumerate(grounded_data, 1):
-        user_id = user_record['user_id']
-        print(f"\n[{idx}/{len(grounded_data)}] Processing user: {user_id}")
-        
-        # Get grounded sequences
-        ori_grounded = user_record['original']['grounded_sequence']
-        cf_grounded = user_record['counterfactual']['grounded_sequence']
-        
-        # Get grounding rates
-        ori_rate = user_record['original']['grounding_rate']
-        cf_rate = user_record['counterfactual']['grounding_rate']
-        
-        # Reverse original sequence to get target
-        target_sequence = list(reversed(ori_grounded))
-        
-        print(f"  Original grounded: {len(ori_grounded)}, CF grounded: {len(cf_grounded)}")
-        print(f"  Computing semantic alignment...")
-        
-        # Compute semantic alignment
-        alignment_result = semantic_align(cf_grounded, target_sequence, backend, model)
-        
-        alignment_score = alignment_result.get('alignment_score', 0)
-        sensitivity_score = alignment_result.get('sensitivity_score', 0.0)
-        
-        print(f"  Alignment: {alignment_score}/{len(target_sequence)}, Sensitivity: {sensitivity_score:.3f}")
-        
-        # Calculate CTF scores
-        ctf_scores = calculate_ctf_scores(ori_rate, cf_rate, sensitivity_score)
-        
-        print(f"  S_valid={ctf_scores['S_valid']:.3f}, S_sens={ctf_scores['S_sens']:.3f}, S_CTF={ctf_scores['S_CTF']:.3f}")
-        
-        result = {
-            "user_id": user_id,
-            "original": {
-                "grounded_sequence": ori_grounded,
-                "grounding_rate": ori_rate,
-                "num_grounded": len(ori_grounded),
-                "num_total": user_record['original'].get('dynamic_claims', [])
-            },
-            "counterfactual": {
-                "grounded_sequence": cf_grounded,
-                "grounding_rate": cf_rate,
-                "num_grounded": len(cf_grounded),
-                "num_total": user_record['counterfactual'].get('dynamic_claims', [])
-            },
-            "alignment": {
-                "target_sequence": target_sequence,
-                "aligned_pairs": alignment_result.get('aligned_pairs', []),
-                "alignment_score": alignment_score,
-                "max_possible_score": len(target_sequence),
-                "sensitivity_score": sensitivity_score,
-                "raw_output": alignment_result.get('raw_output', '')
-            },
-            "ctf_scores": ctf_scores
-        }
-        
-        results.append(result)
-        
-        # Periodic save
-        if idx % 10 == 0:
-            with open(output_path, 'w', encoding='utf-8') as f:
-                json.dump(results, f, ensure_ascii=False, indent=2)
-            print(f"  Saved {len(results)} results")
-    
-    # Final save
-    with open(output_path, 'w', encoding='utf-8') as f:
-        json.dump(results, f, ensure_ascii=False, indent=2)
-    
-    # Calculate overall statistics
-    s_valid_scores = [r['ctf_scores']['S_valid'] for r in results]
-    s_sens_scores = [r['ctf_scores']['S_sens'] for r in results]
-    s_ctf_scores = [r['ctf_scores']['S_CTF'] for r in results]
-    
-    print(f"\n{'='*60}")
-    print(f"Temporal Faithfulness Evaluation Summary ({len(results)} users)")
-    print(f"{'='*60}")
-    print(f"Average S_valid (Validity Score):     {sum(s_valid_scores)/len(s_valid_scores):.4f}")
-    print(f"Average S_sens (Sensitivity Score):   {sum(s_sens_scores)/len(s_sens_scores):.4f}")
-    print(f"Average S_CTF (Overall CTF Score):    {sum(s_ctf_scores)/len(s_ctf_scores):.4f}")
-    print(f"\n✓ Evaluation complete. Results saved to: {output_path}")
-    
-    return results
+# ══════════════════ Per-User Worker ══════════════════
 
+def process_one_user(user_record: Dict, backend: str, model: str,
+                     use_full_grounded: bool = True) -> Optional[Dict]:
+    """Step 3 for a single user: alignment + scoring."""
+    ori = user_record['original']
+    cf = user_record['counterfactual']
+    ori_claims = ori.get('dynamic_claims', [])
+    cf_claims = cf.get('dynamic_claims', [])
 
-# ──────────────────── CLI ────────────────────
-if __name__ == "__main__":
-    import argparse
-    
-    parser = argparse.ArgumentParser(description="Detect temporal disorder and compute CTF scores")
-    parser.add_argument("--grounded_claims", type=str, required=True,
-                        help="Path to grounded claims JSON (output from step 2)")
-    parser.add_argument("--output", type=str, required=True,
-                        help="Path to save final CTF evaluation results")
-    parser.add_argument("--backend", type=str, default="venus", choices=["venus", "xdata"],
-                        help="LLM backend")
-    parser.add_argument("--model", type=str, default="gpt-4.1",
-                        help="Model name (for xdata backend)")
-    parser.add_argument("--max_users", type=int, default=None,
-                        help="Maximum number of users to process")
-    
-    args = parser.parse_args()
-    
-    process_grounded_claims(
-        grounded_claims_path=args.grounded_claims,
-        output_path=args.output,
-        backend=args.backend,
-        model=args.model,
-        max_users=args.max_users
+    # Choose alignment sequences
+    if use_full_grounded:
+        align_ori = ori.get('grounded_sequence', [])
+        align_cf = cf.get('grounded_sequence', [])
+    else:
+        align_ori = ori.get('event_sequence', [])
+        align_cf = cf.get('event_sequence', [])
+
+    target_seq = list(reversed(align_ori))
+
+    # Semantic alignment
+    if align_ori and align_cf:
+        align_result = semantic_align(align_cf, target_seq, backend, model)
+    else:
+        align_result = {"aligned_pairs": [], "alignment_score": 0,
+                        "P_align": 0.0, "R_align": 0.0, "sensitivity_score": 0.0,
+                        "max_possible_score": len(align_ori)}
+
+    s_sens = align_result.get('sensitivity_score', 0.0)
+
+    # CTF scores
+    scores = calculate_ctf_scores(
+        ori.get('grounding_rate', 0.0), cf.get('grounding_rate', 0.0), s_sens,
+        bool(ori_claims), bool(cf_claims),
+        ori.get('p4_rate', 0.0), ori.get('p5_rate', 0.0),
+        cf.get('p4_rate', 0.0), cf.get('p5_rate', 0.0),
     )
 
+    return {
+        "user_id": user_record['user_id'],
+        "original_profiling_model": user_record.get('original_profiling_model', ''),
+        "dataset": user_record.get('dataset', ''),
+        "active_patterns": user_record.get('active_patterns', []),
+        "original": {
+            "grounded_sequence": ori.get('grounded_sequence', []),
+            "event_sequence": ori.get('event_sequence', []),
+            "grounding_rate": ori.get('grounding_rate', 0.0),
+            "p4_rate": ori.get('p4_rate', 0.0),
+            "p5_rate": ori.get('p5_rate', 0.0),
+            "n_order_dependent": ori.get('n_order_dependent', 0),
+            "order_asymmetry": ori.get('order_asymmetry', 0.0),
+        },
+        "counterfactual": {
+            "grounded_sequence": cf.get('grounded_sequence', []),
+            "event_sequence": cf.get('event_sequence', []),
+            "grounding_rate": cf.get('grounding_rate', 0.0),
+            "p4_rate": cf.get('p4_rate', 0.0),
+            "p5_rate": cf.get('p5_rate', 0.0),
+        },
+        "alignment": {
+            "target_sequence": target_seq,
+            "aligned_pairs": align_result.get('aligned_pairs', []),
+            "alignment_score": align_result.get('alignment_score', 0),
+            "P_align": align_result.get('P_align', 0.0),
+            "R_align": align_result.get('R_align', 0.0),
+            "sensitivity_score": s_sens,
+            "raw_output": align_result.get('raw_output', ''),
+        },
+        "ctf_scores": scores,
+    }
 
-# Example usage:
-# python 3_temporal_disorder_detector.py \
-#   --grounded_claims grounded_claims.json \
-#   --output ctf_scores.json \
-#   --backend venus \
-#   --max_users 100
+
+# ══════════════════ CLI ══════════════════
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="Step 3: Temporal sensitivity evaluation + CTF scoring")
+    parser.add_argument("--grounded_claims", required=True, help="Output from Step 2")
+    parser.add_argument("--output", required=True, help="Output path")
+    parser.add_argument("--backend", default="venus", choices=["venus", "xdata"])
+    parser.add_argument("--model", default="gpt-4.1")
+    parser.add_argument("--max_users", type=int, default=None)
+    parser.add_argument("--concurrency", type=int, default=1)
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--use-full-grounded", action="store_true", default=True, dest="use_full_grounded",
+                        help="V3: use full grounded_sequence for alignment (default)")
+    parser.add_argument("--event-sequence-only", action="store_false", dest="use_full_grounded",
+                        help="Legacy V2: use event_sequence only")
+    args = parser.parse_args()
+
+    with open(args.grounded_claims, 'r', encoding='utf-8') as f:
+        data = json.load(f)
+    if args.max_users:
+        data = data[:args.max_users]
+
+    # Resume
+    results, done_keys = [], set()
+    if args.resume and Path(args.output).exists():
+        try:
+            with open(args.output, 'r', encoding='utf-8') as f:
+                results = json.load(f)
+            done_keys = {(r['user_id'], r.get('original_profiling_model', '')) for r in results}
+            print(f"[resume] {len(results)} existing results")
+        except Exception:
+            results, done_keys = [], set()
+
+    todo = [r for r in data if (r.get('user_id', ''), r.get('original_profiling_model', '')) not in done_keys]
+    print(f"Step3: total={len(data)} | done={len(done_keys)} | todo={len(todo)} | concurrency={args.concurrency}")
+
+    worker = partial(process_one_user, backend=args.backend, model=args.model,
+                     use_full_grounded=args.use_full_grounded)
+    results = run_batch(todo, worker, concurrency=args.concurrency,
+                        output_path=args.output, existing_results=results)
+
+    # Summary
+    scored = [r for r in results if not r['ctf_scores'].get('abstain')]
+    if scored:
+        n = len(scored)
+        avg_valid = sum(r['ctf_scores']['S_valid'] for r in scored) / n
+        avg_sens = sum(r['ctf_scores']['S_sens'] for r in scored) / n
+        avg_ctf = sum(r['ctf_scores']['S_CTF'] for r in scored) / n
+        print(f"\n{'='*50}\nCTF Summary ({n} scored, {len(results)-n} abstained)\n{'='*50}")
+        print(f"S_valid: {avg_valid:.4f}  S_sens: {avg_sens:.4f}  S_CTF: {avg_ctf:.4f}")
+    print(f"[Done] Results saved to: {args.output}")
+
+
+if __name__ == "__main__":
+    main()

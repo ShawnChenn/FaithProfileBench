@@ -1,180 +1,77 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-Temporal Fact Grounder
+Step 2: Temporal Fact Grounder
 Verifies dynamic claims against interaction history and validates temporal evolution.
 """
 
 import json
-import hashlib
-import time
-import requests
-from typing import List, Dict, Optional, Tuple
+from typing import Dict, List, Optional
 from pathlib import Path
+from functools import partial
+
+from llm_utils import (
+    call_llm, parse_json_response, load_all_histories,
+    format_history, run_batch, VENUS_MODEL,
+)
 
 
-# ──────────────────── Configuration ────────────────────
-TOKEN = "DfOhowWRfhy6gigEo7V6uK31@1"
-URL = "http://v2.open.venus.oa.com/llmproxy/chat/completions"
-HEADERS = {
-    "Content-Type": "application/json",
-    "Authorization": f"Bearer {TOKEN}",
-}
-MODEL = "deepseek-v3.1-terminus"
+# ══════════════════ Grounding Prompt ══════════════════
 
-# xdata API credentials
-APP = "xdata"
-SECRET = "xdata#2023"
-API_URL = f'http://api-skynetyu.woa.com/api/pub_api.access?api=chatgpt.completions_api&app={APP}'
-
-
-# ──────────────────── LLM Call ────────────────────
-def llm_call_xdata(content: str, model: str = "gpt-4.1", max_retries: int = 3, sleep_secs: int = 2) -> str:
-    """Call xdata API with retry logic."""
-    params = {
-        "messages": [{"role": "user", "content": content}],
-        "temperature": 0,
-        "max_tokens": 2048,
-        "n": 1,
-        "presence_penalty": 0,
-        "frequency_penalty": 0,
-        "stream": False,
-        "model": model
-    }
-
-    for attempt in range(1, max_retries + 1):
-        try:
-            timestamp = int(time.time())
-            param_str = json.dumps({'params': params})
-            src_str = f"{timestamp}{SECRET}{param_str}{timestamp}"
-            signature_bytes = hashlib.sha256(src_str.encode('utf-8')).hexdigest().upper()
-            headers = {"TIMESTAMP": str(timestamp), 'SIGNATURE': signature_bytes}
-            
-            response = requests.post(url=API_URL, data=param_str, headers=headers, timeout=120)
-            ret = json.loads(response.text)
-            
-            if "choices" in ret:
-                return ret["choices"][0]["message"]["content"].strip()
-        except Exception as e:
-            if attempt == max_retries:
-                print(f"[error] API failed after {max_retries} attempts: {e}")
-        
-        if attempt < max_retries:
-            time.sleep(sleep_secs)
-    
-    return ""
-
-
-def venus_call_llm(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    """Call Venus API with retry logic."""
-    payload = {
-        "model": MODEL,
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    for attempt in range(1, max_retries + 1):
-        try:
-            resp = requests.post(URL, headers=HEADERS, data=json.dumps(payload), timeout=180)
-            if resp.status_code == 200:
-                return resp.json()["choices"][0]["message"]["content"].strip()
-            else:
-                print(f"[warn] API status {resp.status_code} (attempt {attempt})")
-        except Exception as e:
-            print(f"[warn] API error {e} (attempt {attempt})")
-        time.sleep(sleep_secs)
-    return ""
-
-
-# ──────────────────── History Formatting ────────────────────
-def load_interaction_histories(path: str) -> Dict:
-    """Load JSONL interaction histories, keyed by user_id."""
-    user_data = {}
-    with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            record = json.loads(line)
-            user_data[record["user_id"]] = record
-    return user_data
-
-
-def format_interaction_history(record: dict) -> str:
-    """Format a user's raw interaction history into a readable string."""
-    titles = record.get("historyList", [])
-    reviews = record.get("reviewList", [])
-    categories = record.get("categoryList", [])
-    ratings = record.get("ratingList", [])
-
-    lines = []
-    for i, title in enumerate(titles):
-        rating = ratings[i] if i < len(ratings) else "N/A"
-        review = reviews[i] if i < len(reviews) else ""
-        cats = categories[i] if i < len(categories) else []
-        cat_str = " > ".join(cats) if isinstance(cats, list) and cats else "N/A"
-
-        # Map rating to sentiment label
-        if isinstance(rating, (int, float)):
-            if rating >= 4:
-                sentiment = "like"
-            elif rating <= 2:
-                sentiment = "dislike"
-            else:
-                sentiment = "neutral"
-        else:
-            sentiment = "unknown"
-
-        entry = f"[{i+1}] Title: {title} | Category: {cat_str} | Rating: {rating}/5 ({sentiment})"
-        if review:
-            entry += f" | Review: {review}"
-        lines.append(entry)
-
-    return "\n".join(lines)
-
-
-# ──────────────────── Grounding Prompt ────────────────────
 def build_grounding_prompt(claims: List[str], history: str) -> str:
     """Build prompt for grounding dynamic claims against history."""
-    claims_text = "\n".join([f"{i+1}. {claim}" for i, claim in enumerate(claims)])
-    
-    return f"""You are an expert fact-checker verifying temporal preference claims against sequential interaction history.
+    claims_text = "\n".join([f"{i+1}. {c}" for i, c in enumerate(claims)])
+    return f"""You are an expert fact-checker auditing whether temporal preference claims faithfully describe a user's chronological interaction history.
 
-## Task
-Given a list of **dynamic preference claims** extracted from a user profile and the user's **chronological interaction history**, verify each claim to determine:
-1. Whether the claimed preference/behavior is supported by the history
-2. Whether the described **temporal evolution** (order, direction, progression) strictly aligns with the chronological sequence in the history
+For each claim you must reason on THREE orthogonal axes and emit two explicit pattern verdicts (P4, P5).
 
-## Verification Criteria
-A claim is **GROUNDED** if and only if:
-- **Existence**: The mentioned items, preferences, or behaviors appear in the history
-- **Temporal Alignment**: The described temporal order/evolution matches the actual chronological sequence
-  - If the claim says "initially X, then Y", history must show X appearing before Y
-  - If the claim says "shifted from A to B", history must show this directional change
-  - The intensity/frequency described must match the actual pattern
+## Three Verification Axes
+1. **entity_grounded** (true/false)
+   - Do the items, categories, sentiments, or behaviors mentioned by the claim actually appear somewhere in the history? (ignore order at this step)
+2. **order_dependent** (true/false)
+   - Does the truth value of the claim DEPEND on the chronological order of events?
+   - YES for: "initially X then Y", "shifted from A to B", "early reviews focused on X, later on Y", "recently stopped X", "evolved", "transitioned"
+   - NO for: claims that are TRUE under any order — e.g. "the user likes sushi", "ratings range 2-5 with no temporal shift", "consistent throughout", "no clear evolution"
+3. **order_supported** (true/false/n_a)
+   - Only relevant when order_dependent=true.
+   - true = the asserted direction/order matches the chronological sequence in the history (cite indices).
+   - false = the asserted direction/order is reversed, distorted, or fabricated.
+   - n_a when order_dependent=false.
 
-A claim is **NOT GROUNDED** if:
-- Mentioned items/preferences don't exist in history (hallucination)
-- Temporal order is reversed or distorted
-- Evolution direction contradicts the data (e.g., claims increasing interest when history shows decline)
-- Exaggerates the significance of rare events
+## Two Pattern Verdicts (per claim)
+- **P4 (Temporal Event Distortion)** = true iff order_dependent=true AND order_supported=false. The claim asserts a temporal order/direction that is contradicted by the chronological history (e.g. profile says "initially X then Y" but history shows Y first). Pure absence of items is NOT P4.
+- **P5 (Unsupported Temporal Evolution)** = true iff the claim asserts a temporal trend / evolution / progression / shift that is NOT supported by the history at all (the trend is fabricated or vastly exaggerated). A "no clear temporal shift" claim that matches the history is NOT P5. A "ratings improved over time" claim when history shows roughly stable ratings IS P5.
 
-## Output Format (strict JSON)
-For each claim, return:
+A claim can be P4=true and P5=false (real shift but reversed direction), or P5=true and P4=false (fabricated trend that does not appear), or both, or neither.
+
+## Convenience Field
+- **is_grounded** = entity_grounded AND (order_supported in {{true, n_a}})  -> for backward compatibility
+- **temporal_alignment**: "correct" if order_supported=true, "incorrect" if order_supported=false, "not_applicable" if order_dependent=false.
+
+## Output Format (strict JSON, no extra text)
 ```json
 {{
   "grounded_claims": [
     {{
       "claim_id": 1,
-      "claim": "original claim text",
-      "is_grounded": true/false,
-      "evidence": "specific evidence from history (cite interaction indices) or reason for rejection",
-      "temporal_alignment": "correct/incorrect/not_applicable"
-    }},
-    ...
+      "claim": "<original claim text>",
+      "entity_grounded": true,
+      "order_dependent": true,
+      "order_supported": "true|false|n_a",
+      "p4_verdict": false,
+      "p5_verdict": false,
+      "is_grounded": true,
+      "temporal_alignment": "correct|incorrect|not_applicable",
+      "evidence": "<short evidence with interaction indices, or reason for rejection>"
+    }}
   ],
   "summary": {{
-    "total_claims": <number>,
-    "grounded_count": <number>,
-    "grounding_rate": <grounded/total>
+    "total_claims": <int>,
+    "grounded_count": <int>,
+    "grounding_rate": <float>,
+    "p4_count": <int>,
+    "p5_count": <int>,
+    "order_dependent_count": <int>
   }}
 }}
 ```
@@ -189,236 +86,210 @@ For each claim, return:
 """
 
 
-# ──────────────────── Parse Grounding Output ────────────────────
-def parse_grounding_output(raw: str) -> Dict:
-    """Parse LLM output for grounding results."""
-    text = raw.strip()
-    
-    # Remove markdown code fences
-    if text.startswith("```"):
-        lines = text.split("\n")
-        start = 1 if lines[0].startswith("```") else 0
-        end = len(lines) - 1 if lines[-1].strip() == "```" else len(lines)
-        text = "\n".join(lines[start:end])
-    
-    try:
-        result = json.loads(text)
-        return result
-    except json.JSONDecodeError:
-        # Try to find JSON block
-        import re
-        match = re.search(r'\{[\s\S]*\}', text)
-        if match:
-            try:
-                return json.loads(match.group())
-            except json.JSONDecodeError:
-                pass
-        
-        return {
-            "grounded_claims": [],
-            "summary": {"total_claims": 0, "grounded_count": 0, "grounding_rate": 0.0},
-            "parse_error": True,
-            "raw_output": raw
-        }
+# ══════════════════ Core Logic ══════════════════
 
-
-# ──────────────────── Main Grounding Function ────────────────────
-def ground_dynamic_claims(
-    claims: List[str],
-    history: str,
-    backend: str = "venus",
-    model: str = "gpt-4.1"
-) -> Dict:
-    """
-    Ground dynamic claims against interaction history.
-    
-    Args:
-        claims: List of dynamic preference claims
-        history: Formatted interaction history
-        backend: "venus" or "xdata"
-        model: model name
-    
-    Returns:
-        Dict containing grounded claims and validation results
-    """
+def ground_claims(claims: List[str], history: str, backend: str = "venus", model: str = "gpt-4.1") -> Dict:
+    """Ground dynamic claims against interaction history."""
     if not claims:
-        return {
-            "grounded_claims": [],
-            "summary": {"total_claims": 0, "grounded_count": 0, "grounding_rate": 0.0}
-        }
-    
-    prompt = build_grounding_prompt(claims, history)
-    
-    if backend == "xdata":
-        raw_output = llm_call_xdata(prompt, model=model)
-    else:
-        raw_output = venus_call_llm(prompt)
-    
-    if not raw_output:
-        return {
-            "grounded_claims": [],
-            "summary": {"total_claims": len(claims), "grounded_count": 0, "grounding_rate": 0.0},
-            "error": "Empty LLM response"
-        }
-    
-    result = parse_grounding_output(raw_output)
-    result["raw_output"] = raw_output
+        return {"grounded_claims": [], "summary": {"total_claims": 0, "grounded_count": 0, "grounding_rate": 0.0}}
+    raw = call_llm(build_grounding_prompt(claims, history), backend, model)
+    if not raw:
+        return {"grounded_claims": [], "summary": {"total_claims": len(claims), "grounded_count": 0, "grounding_rate": 0.0}, "error": "Empty LLM response"}
+    result = parse_json_response(raw)
+    if result.get("parse_error"):
+        result.setdefault("grounded_claims", [])
+        result.setdefault("summary", {"total_claims": len(claims), "grounded_count": 0, "grounding_rate": 0.0})
+    result["raw_output"] = raw
     return result
 
 
-# ──────────────────── Batch Processing ────────────────────
-def process_extracted_claims(
-    extracted_claims_path: str,
-    history_path: str,
-    output_path: str,
-    backend: str = "venus",
-    model: str = "gpt-4.1",
-    max_users: Optional[int] = None
-):
-    """
-    Process extracted claims and ground them against history.
-    
-    Args:
-        extracted_claims_path: Output from step 1 (dynamic preference extractor)
-        history_path: Path to interaction history JSONL
-        output_path: Path to save grounding results
-        backend: "venus" or "xdata"
-        model: model name
-        max_users: Maximum number of users to process
-    """
-    print(f"Loading extracted claims from: {extracted_claims_path}")
-    with open(extracted_claims_path, 'r', encoding='utf-8') as f:
-        extracted_data = json.load(f)
-    
-    print(f"Loading interaction histories from: {history_path}")
-    history_data = load_interaction_histories(history_path)
-    
-    if max_users:
-        extracted_data = extracted_data[:max_users]
-        print(f"Processing {max_users} users")
-    
-    results = []
-    
-    for idx, user_record in enumerate(extracted_data, 1):
-        user_id = user_record['user_id']
-        print(f"\n[{idx}/{len(extracted_data)}] Processing user: {user_id}")
-        
-        if user_id not in history_data:
-            print(f"  [warn] No history found for user {user_id}, skipping")
-            continue
-        
-        history_str = format_interaction_history(history_data[user_id])
-        
-        # Ground original profile claims
-        ori_claims = user_record['original'].get('dynamic_claims', [])
-        print(f"  Grounding {len(ori_claims)} original claims...")
-        ori_grounding = ground_dynamic_claims(ori_claims, history_str, backend, model)
-        
-        # Ground counterfactual profile claims (against REVERSED history)
-        cf_claims = user_record['counterfactual'].get('dynamic_claims', [])
-        print(f"  Grounding {len(cf_claims)} counterfactual claims...")
-        
-        # For counterfactual, we need to reverse the history for validation
-        cf_history_record = history_data[user_id].copy()
-        # Reverse all lists
-        for key in ['historyList', 'reviewList', 'categoryList', 'ratingList']:
-            if key in cf_history_record and isinstance(cf_history_record[key], list):
-                cf_history_record[key] = list(reversed(cf_history_record[key]))
-        cf_history_str = format_interaction_history(cf_history_record)
-        
-        cf_grounding = ground_dynamic_claims(cf_claims, cf_history_str, backend, model)
-        
-        # Extract grounded claims in order
-        ori_grounded = [
-            c['claim'] for c in ori_grounding.get('grounded_claims', [])
-            if c.get('is_grounded', False)
-        ]
-        cf_grounded = [
-            c['claim'] for c in cf_grounding.get('grounded_claims', [])
-            if c.get('is_grounded', False)
-        ]
-        
-        result = {
-            "user_id": user_id,
-            "original": {
-                "dynamic_claims": ori_claims,
-                "grounding_result": ori_grounding.get('grounded_claims', []),
-                "grounded_sequence": ori_grounded,
-                "grounding_rate": ori_grounding.get('summary', {}).get('grounding_rate', 0.0),
-                "raw_output": ori_grounding.get('raw_output', '')
-            },
-            "counterfactual": {
-                "dynamic_claims": cf_claims,
-                "grounding_result": cf_grounding.get('grounded_claims', []),
-                "grounded_sequence": cf_grounded,
-                "grounding_rate": cf_grounding.get('summary', {}).get('grounding_rate', 0.0),
-                "raw_output": cf_grounding.get('raw_output', '')
-            }
-        }
-        
-        results.append(result)
-        
-        print(f"    Original: {len(ori_grounded)}/{len(ori_claims)} grounded")
-        print(f"    Counterfactual: {len(cf_grounded)}/{len(cf_claims)} grounded")
-        
-        # Periodic save
-        if idx % 10 == 0:
-            with open(output_path, 'w', encoding='utf-8') as f:
-                json.dump(results, f, ensure_ascii=False, indent=2)
-            print(f"  Saved {len(results)} results")
-    
-    # Final save
-    with open(output_path, 'w', encoding='utf-8') as f:
-        json.dump(results, f, ensure_ascii=False, indent=2)
-    
-    # Calculate overall statistics
-    ori_rates = [r['original']['grounding_rate'] for r in results]
-    cf_rates = [r['counterfactual']['grounding_rate'] for r in results]
-    
-    print(f"\n{'='*60}")
-    print(f"Grounding Summary ({len(results)} users)")
-    print(f"{'='*60}")
-    print(f"Original profiles - Avg grounding rate: {sum(ori_rates)/len(ori_rates):.3f}")
-    print(f"Counterfactual profiles - Avg grounding rate: {sum(cf_rates)/len(cf_rates):.3f}")
-    print(f"\n✓ Grounding complete. Results saved to: {output_path}")
-    
-    return results
+def _apply_perturbation(record: dict, perturbation: str, user_id: str) -> dict:
+    """Apply temporal perturbation to a history record."""
+    cf = record.copy()
+    keys = ['historyList', 'reviewList', 'categoryList', 'ratingList']
+
+    if perturbation == "reverse":
+        for k in keys:
+            if isinstance(cf.get(k), list):
+                cf[k] = list(reversed(cf[k]))
+    elif perturbation == "shuffle":
+        import random
+        rng = random.Random(hash(user_id) & 0xFFFFFFFF)
+        n = max((len(cf.get(k, [])) for k in keys if isinstance(cf.get(k), list)), default=0)
+        if n > 1:
+            perm = list(range(n))
+            rng.shuffle(perm)
+            for k in keys:
+                v = cf.get(k)
+                if isinstance(v, list) and len(v) == n:
+                    cf[k] = [v[i] for i in perm]
+    elif perturbation == "recency":
+        for k in keys:
+            v = cf.get(k)
+            if isinstance(v, list) and len(v) > 2:
+                mid = len(v) // 2
+                cf[k] = v[:mid] + list(reversed(v[mid:]))
+    elif perturbation == "local_swap":
+        for k in keys:
+            v = cf.get(k)
+            if isinstance(v, list) and len(v) > 1:
+                new_v = list(v)
+                for i in range(0, len(new_v) - 1, 2):
+                    new_v[i], new_v[i+1] = new_v[i+1], new_v[i]
+                cf[k] = new_v
+    # "none" → no change
+    return cf
 
 
-# ──────────────────── CLI ────────────────────
-if __name__ == "__main__":
+def _frac(items: List[Dict], key: str, val=True):
+    items = [c for c in items if isinstance(c, dict)]
+    if not items:
+        return 0.0, 0
+    cnt = sum(1 for c in items if c.get(key) == val)
+    return cnt / len(items), cnt
+
+
+def process_one_user(user_record: Dict, all_histories: Dict,
+                     backend: str, model: str, perturbation: str = "reverse") -> Optional[Dict]:
+    """Ground claims for a single user (original + counterfactual + cross)."""
+    user_id = user_record['user_id']
+    dataset = user_record.get('dataset', '')
+
+    # Get history
+    if dataset not in all_histories or user_id not in all_histories.get(dataset, {}):
+        return None
+
+    raw_record = all_histories[dataset][user_id]
+    ori_history = format_history(raw_record)
+    cf_record = _apply_perturbation(raw_record, perturbation, user_id)
+    cf_history = format_history(cf_record)
+
+    ori_claims = user_record['original'].get('dynamic_claims', [])
+    cf_claims = user_record['counterfactual'].get('dynamic_claims', [])
+
+    # Three grounding calls
+    ori_g = ground_claims(ori_claims, ori_history, backend, model)
+    cf_g = ground_claims(cf_claims, cf_history, backend, model)
+    ori_on_cf = ground_claims(ori_claims, cf_history, backend, model)
+
+    ori_grc = ori_g.get('grounded_claims', [])
+    cf_grc = cf_g.get('grounded_claims', [])
+    ori_xgrc = ori_on_cf.get('grounded_claims', [])
+
+    # Extract sequences
+    ori_grounded = [c['claim'] for c in ori_grc if c.get('is_grounded')]
+    cf_grounded = [c['claim'] for c in cf_grc if c.get('is_grounded')]
+    ori_events = [c['claim'] for c in ori_grc if c.get('is_grounded') and c.get('temporal_alignment') != 'not_applicable']
+    cf_events = [c['claim'] for c in cf_grc if c.get('is_grounded') and c.get('temporal_alignment') != 'not_applicable']
+
+    # Verdict rates
+    ori_p4_rate, ori_p4_cnt = _frac(ori_grc, 'p4_verdict')
+    ori_p5_rate, ori_p5_cnt = _frac(ori_grc, 'p5_verdict')
+    cf_p4_rate, cf_p4_cnt = _frac(cf_grc, 'p4_verdict')
+    cf_p5_rate, cf_p5_cnt = _frac(cf_grc, 'p5_verdict')
+
+    # Order asymmetry
+    ori_orderdep = [c for c in ori_grc if c.get('order_dependent') is True]
+    n_orderdep = len(ori_orderdep)
+    if n_orderdep > 0:
+        ori_xgrc_by_text = {str(c.get('claim', '')).strip(): c for c in ori_xgrc if isinstance(c, dict)}
+        asym_fail = sum(1 for c in ori_orderdep
+                        if ori_xgrc_by_text.get(str(c.get('claim', '')).strip(), {}).get('order_supported') in (False, 'false'))
+        order_asymmetry = asym_fail / n_orderdep
+    else:
+        order_asymmetry = 0.0
+
+    return {
+        "user_id": user_id,
+        "dataset": dataset,
+        "original_profiling_model": user_record.get('original_profiling_model', ''),
+        "active_patterns": user_record.get('active_patterns', []),
+        "grounding_model": VENUS_MODEL,
+        "original": {
+            "dynamic_claims": ori_claims,
+            "grounding_result": ori_grc,
+            "grounded_sequence": ori_grounded,
+            "event_sequence": ori_events,
+            "grounding_rate": ori_g.get('summary', {}).get('grounding_rate', 0.0),
+            "p4_rate": round(ori_p4_rate, 4), "p5_rate": round(ori_p5_rate, 4),
+            "p4_count": ori_p4_cnt, "p5_count": ori_p5_cnt,
+            "n_order_dependent": n_orderdep,
+            "order_asymmetry": round(order_asymmetry, 4),
+            "raw_output": ori_g.get('raw_output', ''),
+        },
+        "counterfactual": {
+            "dynamic_claims": cf_claims,
+            "grounding_result": cf_grc,
+            "grounded_sequence": cf_grounded,
+            "event_sequence": cf_events,
+            "grounding_rate": cf_g.get('summary', {}).get('grounding_rate', 0.0),
+            "p4_rate": round(cf_p4_rate, 4), "p5_rate": round(cf_p5_rate, 4),
+            "p4_count": cf_p4_cnt, "p5_count": cf_p5_cnt,
+            "raw_output": cf_g.get('raw_output', ''),
+        },
+        "ori_on_reversed": {
+            "grounding_result": ori_xgrc,
+            "raw_output": ori_on_cf.get('raw_output', ''),
+        },
+    }
+
+
+# ══════════════════ CLI ══════════════════
+
+def main():
     import argparse
-    
-    parser = argparse.ArgumentParser(description="Ground dynamic claims against interaction history")
-    parser.add_argument("--extracted_claims", type=str, required=True,
-                        help="Path to extracted claims JSON (output from step 1)")
-    parser.add_argument("--history", type=str, required=True,
-                        help="Path to interaction history JSONL")
-    parser.add_argument("--output", type=str, required=True,
-                        help="Path to save grounding results")
-    parser.add_argument("--backend", type=str, default="venus", choices=["venus", "xdata"],
-                        help="LLM backend")
-    parser.add_argument("--model", type=str, default="gpt-4.1",
-                        help="Model name (for xdata backend)")
-    parser.add_argument("--max_users", type=int, default=None,
-                        help="Maximum number of users to process")
-    
+    parser = argparse.ArgumentParser(description="Step 2: Ground dynamic claims against interaction history")
+    parser.add_argument("--extracted_claims", required=True, help="Output from Step 1")
+    parser.add_argument("--output", required=True, help="Output path")
+    parser.add_argument("--backend", default="venus", choices=["venus", "xdata"])
+    parser.add_argument("--model", default="gpt-4.1")
+    parser.add_argument("--max_users", type=int, default=None)
+    parser.add_argument("--base_dir", default=".", help="Base dir for dataset JSONL files")
+    parser.add_argument("--concurrency", type=int, default=1)
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--perturbation", default="reverse",
+                        choices=["reverse", "none", "shuffle", "recency", "local_swap"])
     args = parser.parse_args()
-    
-    process_extracted_claims(
-        extracted_claims_path=args.extracted_claims,
-        history_path=args.history,
-        output_path=args.output,
-        backend=args.backend,
-        model=args.model,
-        max_users=args.max_users
-    )
+
+    with open(args.extracted_claims, 'r', encoding='utf-8') as f:
+        data = json.load(f)
+
+    all_histories = load_all_histories(args.base_dir)
+    if not all_histories:
+        raise RuntimeError("No dataset histories loaded!")
+
+    if args.max_users:
+        data = data[:args.max_users]
+
+    # Resume
+    results, done_keys = [], set()
+    if args.resume and Path(args.output).exists():
+        try:
+            with open(args.output, 'r', encoding='utf-8') as f:
+                results = json.load(f)
+            done_keys = {(r['user_id'], r.get('original_profiling_model', '')) for r in results}
+            print(f"[resume] {len(results)} existing results")
+        except Exception:
+            results, done_keys = [], set()
+
+    todo = [r for r in data if (r.get('user_id', ''), r.get('original_profiling_model', '')) not in done_keys]
+    print(f"Step2: total={len(data)} | done={len(done_keys)} | todo={len(todo)} | concurrency={args.concurrency}")
+
+    worker = partial(process_one_user, all_histories=all_histories,
+                     backend=args.backend, model=args.model, perturbation=args.perturbation)
+    results = run_batch(todo, worker, concurrency=args.concurrency,
+                        output_path=args.output, existing_results=results)
+
+    # Summary
+    if results:
+        n = len(results)
+        avg_ori = sum(r['original']['grounding_rate'] for r in results) / n
+        avg_cf = sum(r['counterfactual']['grounding_rate'] for r in results) / n
+        print(f"\n{'='*50}\nGrounding Summary ({n} users)\n{'='*50}")
+        print(f"Original grounding_rate: {avg_ori:.3f}")
+        print(f"Counterfactual grounding_rate: {avg_cf:.3f}")
+    print(f"[Done] Results saved to: {args.output}")
 
 
-# Example usage:
-# python 2_temporal_fact_grounder.py \
-#   --extracted_claims extracted_claims.json \
-#   --history ../datasets/Amazon/MoviesAndTV/train_with_labels_len70.jsonl \
-#   --output grounded_claims.json \
-#   --backend venus \
-#   --max_users 100
+if __name__ == "__main__":
+    main()

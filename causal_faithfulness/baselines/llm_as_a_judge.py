@@ -10,8 +10,8 @@ from collections import defaultdict
 import requests
 
 # ──────────────────── Configuration ────────────────────
-TOKEN = "DfOhowWRfhy6gigEo7V6uK31@1"
-URL = "http://v2.open.venus.oa.com/llmproxy/chat/completions"
+TOKEN = os.environ.get("VENUS_TOKEN", "")
+URL = "https://YOUR_VENUS_API_URL/chat/completions"
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
@@ -75,8 +75,8 @@ MODEL_DEFAULT = MODEL
 # o4-mini 
 # deepseek-r1-ls-z2
 APP = "xdata"
-SECRET = "xdata#2023"
-API_URL = 'http://api-skynetyu.woa.com/api/pub_api.access?api=chatgpt.completions_api&app={}'.format(APP)
+SECRET = os.environ.get("XDATA_SECRET", "")
+API_URL = 'https://YOUR_XDATA_API_URL/pub_api.access?api=chatgpt.completions_api&app={}'.format(APP)
 
 def llm_call(content, model="gpt-4.1", max_retries=3, sleep_secs=2):
     """Call xdata API with retry logic."""

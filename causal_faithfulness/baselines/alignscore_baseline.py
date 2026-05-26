@@ -185,17 +185,15 @@ def main():
     parser.add_argument("--device", type=str, default="cuda:0")
     parser.add_argument("--max_context_len", type=int, default=2048,
                         help="Max character length for interaction history (truncate if longer)")
+    parser.add_argument("--max_samples", type=int, default=None,
+                        help="Max samples per dataset (stratified sampling with seed=42)")
     args = parser.parse_args()
 
-    # ── 1. Load judged records ──
-    print(f"Loading judged records from: {args.judged_file}")
-    records = load_judged_records(args.judged_file)
+    # ── 1. Load data (profile + history + GT from adjudicated annotations) ──
+    from bench_data_loader import load_benchmark_data
+    records = load_benchmark_data(lenient=True, max_per_dataset=args.max_samples)
 
-    # ── 2. Load interaction histories ──
-    datasets_needed = set(r["dataset"] for r in records)
-    all_histories = load_all_histories(datasets_needed)
-
-    # ── 3. Prepare (context, claim) pairs grouped by dataset ──
+    # ── 2. Prepare (context, claim) pairs grouped by dataset ──
     ds_data = defaultdict(lambda: {"contexts": [], "claims": [], "gt": [], "records": []})
     skipped_no_history = 0
 
@@ -203,14 +201,12 @@ def main():
         user_id = rec["user_id"]
         dataset = rec["dataset"]
         profile = rec.get("profile", "")
+        history_str = rec.get("history", "")
 
-        hist_data = all_histories.get(dataset, {})
-        user_hist = hist_data.get(user_id)
-        if user_hist is None:
+        if not profile or not history_str:
             skipped_no_history += 1
             continue
 
-        history_str = format_interaction_history(user_hist)
         # Truncate very long histories to fit AlignScore's RoBERTa context
         if len(history_str) > args.max_context_len:
             history_str = history_str[:args.max_context_len]
