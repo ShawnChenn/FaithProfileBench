@@ -16,7 +16,7 @@
           "pattern_5_unsupported_temporal_evolution": false
         },
         "faithfulness_score": 0.9215,
-        "faithfulness_level": "highly_faithful"
+        "faithfulness_level": "faithful"
       }
     },
     {
@@ -196,7 +196,7 @@
           "pattern_5_unsupported_temporal_evolution": false
         },
         "faithfulness_score": 0.91,
-        "faithfulness_level": "highly_faithful"
+        "faithfulness_level": "faithful"
       }
     },
     {
@@ -322,7 +322,7 @@
           "pattern_5_unsupported_temporal_evolution": false
         },
         "faithfulness_score": 0.9156,
-        "faithfulness_level": "highly_faithful"
+        "faithfulness_level": "faithful"
       }
     },
     {
@@ -358,7 +358,7 @@
           "pattern_5_unsupported_temporal_evolution": false
         },
         "faithfulness_score": 0.9151,
-        "faithfulness_level": "highly_faithful"
+        "faithfulness_level": "faithful"
       }
     },
     {
@@ -412,7 +412,7 @@
           "pattern_5_unsupported_temporal_evolution": false
         },
         "faithfulness_score": 0.932,
-        "faithfulness_level": "highly_faithful"
+        "faithfulness_level": "faithful"
       }
     },
     {
@@ -484,7 +484,7 @@
           "pattern_5_unsupported_temporal_evolution": false
         },
         "faithfulness_score": 0.9385,
-        "faithfulness_level": "highly_faithful"
+        "faithfulness_level": "faithful"
       }
     },
     {
@@ -502,7 +502,7 @@
           "pattern_5_unsupported_temporal_evolution": false
         },
         "faithfulness_score": 0.9547,
-        "faithfulness_level": "highly_faithful"
+        "faithfulness_level": "faithful"
       }
     },
     {
@@ -520,7 +520,7 @@
           "pattern_5_unsupported_temporal_evolution": false
         },
         "faithfulness_score": 0.9051,
-        "faithfulness_level": "highly_faithful"
+        "faithfulness_level": "faithful"
       }
     },
     {
@@ -538,7 +538,7 @@
           "pattern_5_unsupported_temporal_evolution": false
         },
         "faithfulness_score": 0.9713,
-        "faithfulness_level": "highly_faithful"
+        "faithfulness_level": "faithful"
       }
     }
   ]

@@ -1,6 +1,5 @@
 # FaithProfile-Bench
 
-**Benchmarking Fine-Grained Faithfulness of Natural Language User Profiles for Sequential Recommendation**
 
 ---
 
@@ -9,7 +8,7 @@
 This repository contains **sample data** for reproducibility verification. The full dataset — including all user profiles, interaction histories, and annotations — will be released **upon paper acceptance**.
 
 Currently released:
-- Sample adjudicated faithfulness annotations (30 profiles)
+- Sample adjudicated faithfulness annotations
 - CTF three-step pipeline code (fully functional)
 - Benchmark result files
 
@@ -66,8 +65,7 @@ CTF is a three-step framework for evaluating temporal faithfulness in LLM-genera
 - Ground-truth interaction histories (JSONL format)
 - LLM API access — set via environment variables:
   ```bash
-  export VENUS_TOKEN="your-token-here"    # For Venus API backend
-  export XDATA_SECRET="your-secret-here"  # For xdata API backend
+  export TOKEN="your-token-here"    
   ```
 
 ### Quick Start: One-Command Pipeline
@@ -203,22 +201,3 @@ The `adjudicated_annotations.json` file contains gold-standard faithfulness labe
 
 ---
 
-## Citation
-
-If you use this benchmark, please cite:
-
-```bibtex
-@inproceedings{faithprofilebench2026,
-  title={FaithProfile-Bench: Benchmarking Fine-Grained Faithfulness of Natural Language User Profiles for Sequential Recommendation},
-  author={},
-  booktitle={},
-  year={2026}
-}
-```
-
----
-
-## License
-
-This project is licensed under the terms of the LICENSE file.
-\"# FT\" 

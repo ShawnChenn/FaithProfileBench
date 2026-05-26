@@ -9,3 +9,6 @@ build/
 
 # Large data files (>10MB)
 causal_faithfulness/original_history/
+
+# Temp scripts
+_find_large.py
