@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Shared LLM utilities for the CTF pipeline (Steps 1–3).
-Provides Venus/xdata API calls, JSON parsing, dataset loading, and history formatting.
+Provides LLM API calls, JSON parsing, dataset loading, and history formatting.
 """
 
 import json
@@ -19,45 +19,45 @@ import os
 
 # ══════════════════ API Configuration ══════════════════
 
-TOKEN = os.environ.get("VENUS_TOKEN", "")
-VENUS_URL = "https://YOUR_VENUS_API_URL/chat/completions"
-VENUS_HEADERS = {
+TOKEN = os.environ.get("LLM_API_TOKEN", "")
+LLM_API_URL = "https://YOUR_LLM_API_URL/chat/completions"
+LLM_API_HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
 }
-VENUS_MODEL = "deepseek-v3.1-terminus"
+LLM_DEFAULT_MODEL = "deepseek-v3.1-terminus"
 
-XDATA_APP = "xdata"
-XDATA_SECRET = os.environ.get("XDATA_SECRET", "")
-XDATA_URL = f"https://YOUR_XDATA_API_URL/pub_api.access?api=chatgpt.completions_api&app={XDATA_APP}"
+LLM_API_APP = os.environ.get("LLM_API_APP", "default")
+LLM_API_SECRET = os.environ.get("LLM_API_SECRET", "")
+LLM_API_URL_2 = f"https://YOUR_LLM_API_URL/pub_api.access?api=chatgpt.completions_api&app={LLM_API_APP}"
 
 
 # ══════════════════ LLM Calls ══════════════════
 
-def call_llm(prompt: str, backend: str = "venus", model: str = "gpt-4.1",
+def call_llm(prompt: str, backend: str = "api_a", model: str = "gpt-4.1",
              max_retries: int = 3, sleep_secs: float = 2) -> str:
-    """Unified LLM call — routes to Venus or xdata based on backend."""
-    if backend == "xdata":
-        return _call_xdata(prompt, model, max_retries, sleep_secs)
-    return _call_venus(prompt, max_retries, sleep_secs)
+    """Unified LLM call — routes to API-A or API-B based on backend."""
+    if backend == "api_b":
+        return _call_api_b(prompt, model, max_retries, sleep_secs)
+    return _call_api_a(prompt, max_retries, sleep_secs)
 
 
-def _call_venus(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    payload = {"model": VENUS_MODEL, "messages": [{"role": "user", "content": prompt}]}
+def _call_api_a(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
+    payload = {"model": LLM_DEFAULT_MODEL, "messages": [{"role": "user", "content": prompt}]}
     for attempt in range(1, max_retries + 1):
         try:
-            resp = requests.post(VENUS_URL, headers=VENUS_HEADERS,
+            resp = requests.post(LLM_API_URL, headers=LLM_API_HEADERS,
                                  data=json.dumps(payload), timeout=180)
             if resp.status_code == 200:
                 return resp.json()["choices"][0]["message"]["content"].strip()
-            print(f"[warn] Venus status {resp.status_code} (attempt {attempt})")
+            print(f"[warn] API status {resp.status_code} (attempt {attempt})")
         except Exception as e:
-            print(f"[warn] Venus error {e} (attempt {attempt})")
+            print(f"[warn] API error {e} (attempt {attempt})")
         time.sleep(sleep_secs)
     return ""
 
 
-def _call_xdata(prompt: str, model: str = "gpt-4.1",
+def _call_api_b(prompt: str, model: str = "gpt-4.1",
                 max_retries: int = 3, sleep_secs: float = 2) -> str:
     params = {
         "messages": [{"role": "user", "content": prompt}],
@@ -69,15 +69,15 @@ def _call_xdata(prompt: str, model: str = "gpt-4.1",
         try:
             ts = int(time.time())
             param_str = json.dumps({"params": params})
-            sig = hashlib.sha256(f"{ts}{XDATA_SECRET}{param_str}{ts}".encode()).hexdigest().upper()
+            sig = hashlib.sha256(f"{ts}{LLM_API_SECRET}{param_str}{ts}".encode()).hexdigest().upper()
             headers = {"TIMESTAMP": str(ts), "SIGNATURE": sig}
-            resp = requests.post(XDATA_URL, data=param_str, headers=headers, timeout=120)
+            resp = requests.post(LLM_API_URL_2, data=param_str, headers=headers, timeout=120)
             ret = json.loads(resp.text)
             if "choices" in ret:
                 return ret["choices"][0]["message"]["content"].strip()
         except Exception as e:
             if attempt == max_retries:
-                print(f"[error] xdata failed after {max_retries} attempts: {e}")
+                print(f"[error] API-B failed after {max_retries} attempts: {e}")
         if attempt < max_retries:
             time.sleep(sleep_secs)
     return ""

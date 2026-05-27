@@ -14,7 +14,7 @@ Usage:
         --counterfactual_profiles ../user_profiles/amazon_profiles_counterfactual.json \
         --history ../datasets/Amazon/MoviesAndTV/train_with_labels_len70.jsonl \
         --output_dir ./ctf_results \
-        --backend venus \
+        --backend api_a \
         --max_users 100
 """
 
@@ -39,7 +39,7 @@ def run_ctf_pipeline(
     counterfactual_profiles: str,
     history: str,
     output_dir: str,
-    backend: str = "venus",
+    backend: str = "api_a",
     model: str = "gpt-4.1",
     max_users: int = None,
     start_from_step: int = 1,
@@ -54,8 +54,8 @@ def run_ctf_pipeline(
         counterfactual_profiles: Path to counterfactual profiles JSON
         history: Path to interaction history JSONL
         output_dir: Directory to save all outputs
-        backend: "venus" or "xdata"
-        model: Model name (for xdata)
+        backend: "api_a" or "api_b"
+        model: Model name for the LLM API
         max_users: Maximum number of users to process
         start_from_step: Start from step 1, 2, or 3 (for resuming)
     """
@@ -207,7 +207,7 @@ Example usage:
     --counterfactual_profiles ../user_profiles/amazon_profiles_gpt4o_V2_counterfactual.json \\
     --history ../datasets/Amazon/MoviesAndTV/train_with_labels_len70.jsonl \\
     --output_dir ./ctf_results_gpt4o \\
-    --backend venus \\
+    --backend api_a \\
     --max_users 100
 
 Resume from a specific step:
@@ -228,10 +228,10 @@ Resume from a specific step:
                         help="Path to interaction history JSONL")
     parser.add_argument("--output_dir", type=str, required=True,
                         help="Directory to save all output files")
-    parser.add_argument("--backend", type=str, default="venus", choices=["venus", "xdata"],
-                        help="LLM backend (default: venus)")
+    parser.add_argument("--backend", type=str, default="api_a", choices=["api_a", "api_b"],
+                        help="LLM backend (default: api_a)")
     parser.add_argument("--model", type=str, default="gpt-4.1",
-                        help="Model name for xdata backend (default: gpt-4.1)")
+                        help="Model name for API-B backend (default: gpt-4.1)")
     parser.add_argument("--max_users", type=int, default=None,
                         help="Maximum number of users to process (default: all)")
     parser.add_argument("--start_from_step", type=int, default=1, choices=[1, 2, 3],

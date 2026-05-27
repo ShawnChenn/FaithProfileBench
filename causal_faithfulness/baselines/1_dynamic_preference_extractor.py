@@ -15,23 +15,23 @@ import os
 
 
 # ──────────────────── Configuration ────────────────────
-TOKEN = os.environ.get("VENUS_TOKEN", "")
-URL = "https://YOUR_VENUS_API_URL/chat/completions"
+TOKEN = os.environ.get("LLM_API_TOKEN", "")
+URL = "https://YOUR_LLM_API_URL/chat/completions"
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
 }
 MODEL = "deepseek-v3.1-terminus"
 
-# xdata API credentials
-APP = "xdata"
-SECRET = os.environ.get("XDATA_SECRET", "")
-API_URL = f'https://YOUR_XDATA_API_URL/pub_api.access?api=chatgpt.completions_api&app={APP}'
+# LLM API B credentials
+APP = os.environ.get("LLM_API_APP", "default")
+SECRET = os.environ.get("LLM_API_SECRET", "")
+API_URL = f'https://YOUR_LLM_API_URL/pub_api.access?api=chatgpt.completions_api&app={APP}'
 
 
 # ──────────────────── LLM Call ────────────────────
-def llm_call_xdata(content: str, model: str = "gpt-4.1", max_retries: int = 3, sleep_secs: int = 2) -> str:
-    """Call xdata API with retry logic."""
+def call_llm_api_b(content: str, model: str = "gpt-4.1", max_retries: int = 3, sleep_secs: int = 2) -> str:
+    """Call LLM API B with retry logic."""
     params = {
         "messages": [{"role": "user", "content": content}],
         "temperature": 0,
@@ -66,8 +66,8 @@ def llm_call_xdata(content: str, model: str = "gpt-4.1", max_retries: int = 3, s
     return ""
 
 
-def venus_call_llm(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    """Call Venus API with retry logic."""
+def call_llm_api(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
+    """Call LLM API with retry logic."""
     payload = {
         "model": MODEL,
         "messages": [{"role": "user", "content": prompt}],
@@ -300,7 +300,7 @@ def normalize_extraction_result(result: Dict) -> Dict:
 # ──────────────────── Main Extraction Function ────────────────────
 def extract_dynamic_preferences(
     profile: str,
-    backend: str = "venus",
+    backend: str = "api_a",
     model: str = "gpt-4.1"
 ) -> Dict:
     """
@@ -308,8 +308,8 @@ def extract_dynamic_preferences(
     
     Args:
         profile: NL user profile text
-        backend: "venus" or "xdata"
-        model: model name (for xdata)
+        backend: "api_a" or "api_b"
+        model: model name (for api_b)
     
     Returns:
         Dict containing:
@@ -319,10 +319,10 @@ def extract_dynamic_preferences(
     """
     prompt = build_extraction_prompt(profile)
     
-    if backend == "xdata":
-        raw_output = llm_call_xdata(prompt, model=model)
+    if backend == "api_b":
+        raw_output = call_llm_api_b(prompt, model=model)
     else:
-        raw_output = venus_call_llm(prompt)
+        raw_output = call_llm_api(prompt)
     
     if not raw_output:
         return {
@@ -341,16 +341,16 @@ def extract_dynamic_preferences(
 def extract_temporal_behavior_pair(
     original_profile,
     counterfactual_profile,
-    backend: str = "venus",
+    backend: str = "api_a",
     model: str = "gpt-4.1"
 ) -> Dict:
     """Extract temporal behavior summaries from original/counterfactual profiles in one paired prompt."""
     prompt = build_pairwise_extraction_prompt(original_profile, counterfactual_profile)
 
-    if backend == "xdata":
-        raw_output = llm_call_xdata(prompt, model=model)
+    if backend == "api_b":
+        raw_output = call_llm_api_b(prompt, model=model)
     else:
-        raw_output = venus_call_llm(prompt)
+        raw_output = call_llm_api(prompt)
 
     if not raw_output:
         empty = {
@@ -378,7 +378,7 @@ def process_profile_pairs(
     original_profiles_path: str,
     counterfactual_profiles_path: str,
     output_path: str,
-    backend: str = "venus",
+    backend: str = "api_a",
     model: str = "gpt-4.1",
     max_users: Optional[int] = None
 ):
@@ -389,7 +389,7 @@ def process_profile_pairs(
         original_profiles_path: Path to original profiles JSON
         counterfactual_profiles_path: Path to counterfactual profiles JSON
         output_path: Path to save extracted claims
-        backend: "venus" or "xdata"
+        backend: "api_a" or "api_b"
         model: model name
         max_users: Maximum number of users to process
     """
@@ -483,10 +483,10 @@ if __name__ == "__main__":
                         help="Path to counterfactual profiles JSON")
     parser.add_argument("--output", type=str, required=True,
                         help="Path to save extracted claims")
-    parser.add_argument("--backend", type=str, default="venus", choices=["venus", "xdata"],
+    parser.add_argument("--backend", type=str, default="api_a", choices=["api_a", "api_b"],
                         help="LLM backend")
     parser.add_argument("--model", type=str, default="gpt-4.1",
-                        help="Model name (for xdata backend)")
+                        help="Model name (for API-B backend)")
     parser.add_argument("--max_users", type=int, default=None,
                         help="Maximum number of users to process")
     
@@ -507,5 +507,4 @@ if __name__ == "__main__":
 #   --original ../user_profiles/amazon_profiles_original.json \
 #   --counterfactual ../user_profiles/amazon_profiles_counterfactual.json \
 #   --output extracted_claims.json \
-#   --backend venus \
 #   --max_users 100

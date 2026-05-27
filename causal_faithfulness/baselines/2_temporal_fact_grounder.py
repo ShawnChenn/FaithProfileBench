@@ -12,7 +12,7 @@ from functools import partial
 
 from llm_utils import (
     call_llm, parse_json_response, load_all_histories,
-    format_history, run_batch, VENUS_MODEL,
+    format_history, run_batch, LLM_DEFAULT_MODEL,
 )
 
 
@@ -88,7 +88,7 @@ A claim can be P4=true and P5=false (real shift but reversed direction), or P5=t
 
 # ══════════════════ Core Logic ══════════════════
 
-def ground_claims(claims: List[str], history: str, backend: str = "venus", model: str = "gpt-4.1") -> Dict:
+def ground_claims(claims: List[str], history: str, backend: str = "api_a", model: str = "gpt-4.1") -> Dict:
     """Ground dynamic claims against interaction history."""
     if not claims:
         return {"grounded_claims": [], "summary": {"total_claims": 0, "grounded_count": 0, "grounding_rate": 0.0}}
@@ -204,7 +204,7 @@ def process_one_user(user_record: Dict, all_histories: Dict,
         "dataset": dataset,
         "original_profiling_model": user_record.get('original_profiling_model', ''),
         "active_patterns": user_record.get('active_patterns', []),
-        "grounding_model": VENUS_MODEL,
+        "grounding_model": LLM_DEFAULT_MODEL,
         "original": {
             "dynamic_claims": ori_claims,
             "grounding_result": ori_grc,
@@ -241,7 +241,7 @@ def main():
     parser = argparse.ArgumentParser(description="Step 2: Ground dynamic claims against interaction history")
     parser.add_argument("--extracted_claims", required=True, help="Output from Step 1")
     parser.add_argument("--output", required=True, help="Output path")
-    parser.add_argument("--backend", default="venus", choices=["venus", "xdata"])
+    parser.add_argument("--backend", default="api_a", choices=["api_a", "api_b"])
     parser.add_argument("--model", default="gpt-4.1")
     parser.add_argument("--max_users", type=int, default=None)
     parser.add_argument("--base_dir", default=".", help="Base dir for dataset JSONL files")

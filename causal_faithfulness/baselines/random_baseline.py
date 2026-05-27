@@ -15,7 +15,7 @@ Evaluates:
 Usage:
   python random_baseline.py \
       --judged_file ../data_curation/merged_all_judged.json \
-      --backend venus \
+      --backend api_a \
       --model kimi-k2-instruct-0905-local
 """
 
@@ -64,19 +64,19 @@ DIM_SHORT = {
 }
 
 # ──────────────────── LLM Configuration ────────────────────
-TOKEN = os.environ.get("VENUS_TOKEN", "")
-URL = "https://YOUR_VENUS_API_URL/chat/completions"
+TOKEN = os.environ.get("LLM_API_TOKEN", "")
+URL = "https://YOUR_LLM_API_URL/chat/completions"
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
 }
 MODEL = "kimi-k2-instruct-0905-local"
 
-APP = "xdata"
-SECRET = os.environ.get("XDATA_SECRET", "")
-API_URL = 'https://YOUR_XDATA_API_URL/pub_api.access?api=chatgpt.completions_api&app={}'.format(APP)
+APP = os.environ.get("LLM_API_APP", "default")
+SECRET = os.environ.get("LLM_API_SECRET", "")
+API_URL = 'https://YOUR_LLM_API_URL/pub_api.access?api=chatgpt.completions_api&app={}'.format(APP)
 
-LLM_BACKEND = "venus"
+LLM_BACKEND = "api_a"
 
 
 # ──────────────────── API Call (from 4-llm_as_a_judge.py) ────────────────────
@@ -106,7 +106,7 @@ def llm_call(content, model="gpt-4.1", max_retries=3, sleep_secs=2):
     return ""
 
 
-def venus_call_llm(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
+def call_llm_api(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
     payload = {"model": MODEL, "messages": [{"role": "user", "content": prompt}]}
     for attempt in range(1, max_retries + 1):
         try:
@@ -122,10 +122,10 @@ def venus_call_llm(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> 
 
 
 def call_llm(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    if LLM_BACKEND == "xdata":
+    if LLM_BACKEND == "api_b":
         return llm_call(prompt)
     else:
-        return venus_call_llm(prompt, max_retries=max_retries, sleep_secs=sleep_secs)
+        return call_llm_api(prompt, max_retries=max_retries, sleep_secs=sleep_secs)
 
 
 # ──────────────────── Interaction History Loading ────────────────────
@@ -475,7 +475,7 @@ def main():
                         help="D1-D5 score threshold: all >= threshold -> faithful (default: 5.0)")
     parser.add_argument("--model", type=str, default=MODEL,
                         help="LLM model name")
-    parser.add_argument("--backend", type=str, default="venus", choices=["venus", "xdata"],
+    parser.add_argument("--backend", type=str, default="api_a", choices=["api_a", "api_b"],
                         help="LLM backend")
     args = parser.parse_args()
 

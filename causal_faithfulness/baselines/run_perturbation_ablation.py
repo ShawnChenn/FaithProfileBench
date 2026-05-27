@@ -6,7 +6,7 @@ Temporal Perturbation Ablation Experiment (CORRECT version)
 Correct approach:
   For each perturbation type:
     1. Perturb the original interaction history
-    2. Generate user profiles from PERTURBED history (via skynet xdata API)
+    2. Generate user profiles from PERTURBED history (via skynet LLM API B)
     3. Run the full 3-step CTF pipeline:
        Step 1: Extract temporal claims from original + perturbed-profile pairs
        Step 2: Ground claims against histories
@@ -47,26 +47,26 @@ step3_mod = import_module("3_temporal_disorder_detector")
 # ──────────────────── Configuration ────────────────────
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
-# xdata API (skynet) credentials
-APP = "xdata"
-SECRET = os.environ.get("XDATA_SECRET", "")
-API_URL = f'https://YOUR_XDATA_API_URL/pub_api.access?api=chatgpt.completions_api&app={APP}'
+# LLM API B (skynet) credentials
+APP = os.environ.get("LLM_API_APP", "default")
+SECRET = os.environ.get("LLM_API_SECRET", "")
+API_URL = f'https://YOUR_LLM_API_URL/pub_api.access?api=chatgpt.completions_api&app={APP}'
 
-# Venus API (fallback when skynet is down)
-VENUS_TOKEN = os.environ.get("VENUS_TOKEN", "")
-VENUS_URL = "https://YOUR_VENUS_API_URL/chat/completions"
-VENUS_HEADERS = {
+# LLM API (fallback when skynet is down)
+LLM_API_TOKEN = os.environ.get("LLM_API_TOKEN", "")
+LLM_API_URL = "https://YOUR_LLM_API_URL/chat/completions"
+LLM_API_HEADERS = {
     "Content-Type": "application/json",
-    "Authorization": f"Bearer {VENUS_TOKEN}",
+    "Authorization": f"Bearer {LLM_API_TOKEN}",
 }
-VENUS_MODEL = "deepseek-v3.1-terminus"
+LLM_DEFAULT_MODEL = "deepseek-v3.1-terminus"
 
 # Model for profile generation (skynet-supported)
 PROFILING_MODEL = "gpt-4.1"
 
 # Model for CTF pipeline evaluation (steps 1-3)
 EVAL_MODEL = "gpt-4.1"
-EVAL_BACKEND = "xdata"  # "xdata" or "venus"
+EVAL_BACKEND = "api_b"  # "api_b" or "api_a"
 
 # CTF hybrid_p4valid thresholds (from memory)
 T_P4 = 0.51
@@ -86,8 +86,8 @@ GT_FILE = PROJECT_ROOT / "data_json" / "adjudicated_annotations.json"
 
 
 # ──────────────────── LLM Call ────────────────────
-def llm_call_xdata(content: str, model: str = "gpt-4.1", max_retries: int = 3, sleep_secs: int = 3) -> str:
-    """Call xdata/skynet API with retry logic."""
+def call_llm_api_b(content: str, model: str = "gpt-4.1", max_retries: int = 3, sleep_secs: int = 3) -> str:
+    """Call API-B with retry logic."""
     params = {
         "messages": [{"role": "user", "content": content}],
         "temperature": 0,
@@ -138,33 +138,33 @@ def llm_call_xdata(content: str, model: str = "gpt-4.1", max_retries: int = 3, s
     return ""
 
 
-def venus_call_llm(content: str, max_retries: int = 3, sleep_secs: float = 3) -> str:
-    """Call Venus API with retry logic (fallback when skynet is down)."""
+def call_llm_api(content: str, max_retries: int = 3, sleep_secs: float = 3) -> str:
+    """Call LLM API with retry logic (fallback when skynet is down)."""
     payload = {
-        "model": VENUS_MODEL,
+        "model": LLM_DEFAULT_MODEL,
         "messages": [{"role": "user", "content": content}],
     }
     for attempt in range(1, max_retries + 1):
         try:
-            resp = requests.post(VENUS_URL, headers=VENUS_HEADERS,
+            resp = requests.post(LLM_API_URL, headers=LLM_API_HEADERS,
                                  data=json.dumps(payload), timeout=180)
             if resp.status_code == 200:
                 return resp.json()["choices"][0]["message"]["content"].strip()
             else:
-                print(f"  [warn] Venus API status {resp.status_code} (attempt {attempt})")
+                print(f"  [warn] LLM API status {resp.status_code} (attempt {attempt})")
         except Exception as e:
-            print(f"  [warn] Venus API error (attempt {attempt}): {e}")
+            print(f"  [warn] LLM API error (attempt {attempt}): {e}")
         if attempt < max_retries:
             time.sleep(sleep_secs * attempt)
     return ""
 
 
-def llm_call(content: str, backend: str = "xdata", model: str = "gpt-4.1") -> str:
-    """Unified LLM call dispatcher. Supports 'xdata' and 'venus' backends."""
-    if backend == "venus":
-        return venus_call_llm(content)
+def llm_call(content: str, backend: str = "api_b", model: str = "gpt-4.1") -> str:
+    """Unified LLM call dispatcher. Supports 'api_b' and 'api_a' backends."""
+    if backend == "api_a":
+        return call_llm_api(content)
     else:
-        return llm_call_xdata(content, model=model)
+        return call_llm_api_b(content, model=model)
 
 
 # ──────────────────── Profile Generation ────────────────────
@@ -677,8 +677,8 @@ def main():
     )
     parser.add_argument("--max_users", type=int, default=20,
                         help="Maximum number of users in ablation subset (default: 20)")
-    parser.add_argument("--backend", type=str, default="xdata", choices=["xdata", "venus"],
-                        help="LLM backend: 'xdata' (skynet) or 'venus' (default: xdata)")
+    parser.add_argument("--backend", type=str, default="api_b", choices=["api_b", "api_a"],
+                        help="LLM backend: 'api_b' or 'api_a' (default: api_b)")
     parser.add_argument("--concurrency", type=int, default=3,
                         help="Concurrent LLM workers for steps 2/3 (default: 3)")
     parser.add_argument("--perturbations", type=str, nargs="+", default=PERTURBATION_TYPES,

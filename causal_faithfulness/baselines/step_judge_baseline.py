@@ -40,9 +40,9 @@ sys.path.insert(0, str(SCRIPT_DIR))
 from bench_data_loader import load_benchmark_data
 import os
 
-# Venus API
-TOKEN = os.environ.get("VENUS_TOKEN", "")
-URL = "https://YOUR_VENUS_API_URL/chat/completions"
+# LLM API
+TOKEN = os.environ.get("LLM_API_TOKEN", "")
+URL = "https://YOUR_LLM_API_URL/chat/completions"
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
@@ -50,10 +50,10 @@ HEADERS = {
 DEFAULT_MODEL = "deepseek-v3.1-terminus"
 
 
-def call_venus_api(prompt: str, model: str = DEFAULT_MODEL,
+def call_llm_api(prompt: str, model: str = DEFAULT_MODEL,
                    system_prompt: str = "", temperature: float = 0,
                    max_tokens: int = 4096, timeout: int = 120) -> Optional[str]:
-    """Call Venus API with retry."""
+    """Call LLM API with retry."""
     messages = []
     if system_prompt:
         messages.append({"role": "system", "content": system_prompt})
@@ -186,7 +186,7 @@ Note: severity=0 when status="supported"."""
 def decompose_profile(profile: str, model: str) -> List[str]:
     """Decompose a profile into atomic claims using LLM."""
     prompt = DECOMPOSE_PROMPT.format(profile=profile)
-    raw = call_venus_api(prompt, model=model, system_prompt=SYSTEM_PROMPT,
+    raw = call_llm_api(prompt, model=model, system_prompt=SYSTEM_PROMPT,
                          temperature=0, max_tokens=2048, timeout=90)
     if not raw:
         return []
@@ -232,7 +232,7 @@ def verify_claims(claims: List[str], history: str, model: str) -> List[Dict[str,
         hist_text = history[:max_hist_chars] if len(history) > max_hist_chars else history
 
         prompt = VERIFY_PROMPT.format(claims_json=claims_json, history=hist_text)
-        raw = call_venus_api(prompt, model=model, system_prompt=SYSTEM_PROMPT,
+        raw = call_llm_api(prompt, model=model, system_prompt=SYSTEM_PROMPT,
                              temperature=0, max_tokens=4096, timeout=120)
         if not raw:
             # Default: treat all as supported (conservative)
@@ -456,7 +456,7 @@ def run_step_judge(items: List[Dict], model: str, concurrency: int,
         hist_text = history[:max_hist_chars] if len(history) > max_hist_chars else history
 
         prompt = ONESHOT_PROMPT.format(profile=profile, history=hist_text)
-        raw = call_venus_api(prompt, model=model, system_prompt=SYSTEM_PROMPT,
+        raw = call_llm_api(prompt, model=model, system_prompt=SYSTEM_PROMPT,
                              temperature=0, max_tokens=3000, timeout=120)
         if not raw:
             return (item, 1, {"reason": "api_failure",

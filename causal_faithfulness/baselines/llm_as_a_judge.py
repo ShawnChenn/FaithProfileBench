@@ -10,8 +10,8 @@ from collections import defaultdict
 import requests
 
 # ──────────────────── Configuration ────────────────────
-TOKEN = os.environ.get("VENUS_TOKEN", "")
-URL = "https://YOUR_VENUS_API_URL/chat/completions"
+TOKEN = os.environ.get("LLM_API_TOKEN", "")
+URL = "https://YOUR_LLM_API_URL/chat/completions"
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
@@ -59,7 +59,7 @@ DATASET_CONFIGS = {
 HISTORY_FILE = DATASET_CONFIGS["amazon"]["history"]
 MODEL_DEFAULT = MODEL
 
-# xdata API credentials
+# LLM API B credentials
 
 # ──────────────────── API Call ────────────────────
 
@@ -74,12 +74,12 @@ MODEL_DEFAULT = MODEL
 # gpt-4.1-nano 
 # o4-mini 
 # deepseek-r1-ls-z2
-APP = "xdata"
-SECRET = os.environ.get("XDATA_SECRET", "")
-API_URL = 'https://YOUR_XDATA_API_URL/pub_api.access?api=chatgpt.completions_api&app={}'.format(APP)
+APP = os.environ.get("LLM_API_APP", "default")
+SECRET = os.environ.get("LLM_API_SECRET", "")
+API_URL = 'https://YOUR_LLM_API_URL/pub_api.access?api=chatgpt.completions_api&app={}'.format(APP)
 
 def llm_call(content, model="gpt-4.1", max_retries=3, sleep_secs=2):
-    """Call xdata API with retry logic."""
+    """Call LLM API B with retry logic."""
     params = {
         "messages": [{"role": "user", "content": content}],
         "temperature": 0,
@@ -113,7 +113,7 @@ def llm_call(content, model="gpt-4.1", max_retries=3, sleep_secs=2):
     
     return ""
 
-def venus_call_llm(prompt: str, max_retries: int = 1, sleep_secs: float = 2) -> str:
+def call_llm_api(prompt: str, max_retries: int = 1, sleep_secs: float = 2) -> str:
     payload = {
         "model": MODEL,
         "messages": [{"role": "user", "content": prompt}],
@@ -133,15 +133,15 @@ def venus_call_llm(prompt: str, max_retries: int = 1, sleep_secs: float = 2) -> 
     return ""
 
 
-# LLM backend switch: "venus" or "xdata"
-LLM_BACKEND = "venus"
+# LLM backend switch: "api_a" or "api_b"
+LLM_BACKEND = "api_a"
 
 def call_llm(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    """Dispatch to xdata or venus based on LLM_BACKEND."""
-    if LLM_BACKEND == "xdata":
+    """Dispatch to API-B or API-A based on LLM_BACKEND."""
+    if LLM_BACKEND == "api_b":
         return llm_call(prompt)
     else:
-        return venus_call_llm(prompt, max_retries=max_retries, sleep_secs=sleep_secs)
+        return call_llm_api(prompt, max_retries=max_retries, sleep_secs=sleep_secs)
 
 
 # ──────────────────── Data Loading ────────────────────
@@ -327,8 +327,8 @@ def main():
     parser.add_argument("--model", type=str, default=MODEL)
     parser.add_argument("--max_users", type=int, default=100,
                         help="Max number of users to evaluate (default: 100)")
-    parser.add_argument("--backend", type=str, default="venus", choices=["venus", "xdata"],
-                        help="LLM backend: 'venus' or 'xdata'")
+    parser.add_argument("--backend", type=str, default="api_a", choices=["api_a", "api_b"],
+                        help="LLM backend: 'api_a' or 'api_b'")
     args = parser.parse_args()
 
     MODEL = args.model
@@ -516,9 +516,4 @@ if __name__ == "__main__":
     main()
 
 
-# python llm_as_a_judge.py --max_users 50 --backend venus
-# python llm_as_a_judge.py --max_users 100 --backend xdata
-# python llm_as_a_judge.py --model qwen3.5-35b-a3b --max_users 50 --backend venus
-# python llm_as_a_judge.py --dataset tripadvisor --max_users 100 --backend venus
-# python llm_as_a_judge.py --dataset yelp --model qwen3.5-35b-a3b --max_users 100 --backend venus
 

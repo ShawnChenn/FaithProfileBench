@@ -44,9 +44,9 @@ PROJECT_ROOT = SCRIPT_DIR.parent.parent
 DEFAULT_INPUT = PROJECT_ROOT / "user_profiles" / "ctf_original_profiles_merged.json"
 DEFAULT_OUTPUT = PROJECT_ROOT / "benchmark_results" / "ctf_stepjudge_preds.json"
 
-# Venus API
-TOKEN = os.environ.get("VENUS_TOKEN", "")
-URL = "https://YOUR_VENUS_API_URL/chat/completions"
+# LLM API
+TOKEN = os.environ.get("LLM_API_TOKEN", "")
+URL = "https://YOUR_LLM_API_URL/chat/completions"
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
@@ -58,10 +58,10 @@ DEFAULT_MODEL = "deepseek-v3.1-terminus"
 # API Call
 # ══════════════════════════════════════════════════════════════
 
-def call_venus_api(prompt: str, model: str = DEFAULT_MODEL,
+def call_llm_api(prompt: str, model: str = DEFAULT_MODEL,
                    system_prompt: str = "", temperature: float = 0,
                    max_tokens: int = 4096, timeout: int = 180) -> Optional[str]:
-    """Call Venus API with retry."""
+    """Call LLM API with retry."""
     messages = []
     if system_prompt:
         messages.append({"role": "system", "content": system_prompt})
@@ -346,7 +346,7 @@ def run_evaluation(items: List[Dict], model: str, concurrency: int,
             history = history[:max_hist_chars] + "\n... [truncated for context window]"
 
         prompt = TEMPORAL_VERIFY_PROMPT.format(profile=profile, history=history)
-        raw = call_venus_api(prompt, model=model, system_prompt=SYSTEM_PROMPT,
+        raw = call_llm_api(prompt, model=model, system_prompt=SYSTEM_PROMPT,
                              temperature=0, max_tokens=4096, timeout=180)
 
         parsed = parse_verification_result(raw)
