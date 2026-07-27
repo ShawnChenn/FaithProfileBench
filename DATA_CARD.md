@@ -25,6 +25,28 @@ The repository records provider, model identifier, access date, prompt,
 temperature, maximum output length, and seed where supported. Proprietary API
 outputs may not be exactly reproducible after provider-side model updates.
 
+## Models
+
+The following profiling models were used to generate the released NL user profiles. Access dates should be filled from the corresponding API logs or model-download records.
+
+| Provider | Model identifier | Access date |
+|---|---|---|
+| OpenAI | `gpt-4o` | `[2026-05-05]` |
+| OpenAI | `gpt-4.1` | `[2026-05-05]` |
+| Moonshot AI | `Kimi-K2-Instruct-0905` | `[2026-05-05]` |
+| Tencent HY | `HY-3-Preview` | `[2026-05-25]` |
+| Anthropic | `Claude-Sonnet-4.5` | `[2026-05-05]` |
+| DeepSeek | `DeepSeek-V4-Flash` | `[2026-05-25]` |
+| Google | `Gemini-3-Flash` | `[2026-05-05]` |
+
+| Deployment | Provider | Model identifier | Access date |
+|---|---|---|---|
+| Local inference | Alibaba Cloud Qwen | `Qwen3-8B` | `[2026-05-05]` |
+| Local inference | Google | `Gemma-3-27B-Instruct` | `[2026-05-05]` |
+| Local inference | Mistral AI | `Mistral-7B-Instruct-v0.3` | `[2026-05-01]` |
+
+For each model, the repository also records the prompt template, temperature, maximum output length, and random seed where supported. Exact regeneration of proprietary-model outputs may not be possible after provider-side model updates or model retirement.
+
 ## Intended Use
 Evaluation of faithfulness in NL user profiles for recommendation.
 
