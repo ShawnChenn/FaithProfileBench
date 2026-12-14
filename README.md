@@ -13,7 +13,9 @@
 
 ---
 
-> *A user praised two quiet hotels. Does that mean they have grown to prefer quieter places?*
+> “The user **shifted entirely to dining in Philadelphia**.”
+>
+> *Then why did they keep giving South Jersey restaurants high ratings?*
 
 **FaithProfile-Bench** evaluates whether a user's interaction history supports the claims in an LLM-generated profile. The benchmark covers **three review datasets**, **ten profiling models**, and **five types of faithfulness errors**. We also provide **Counterfactual-based Temporal Faithfulness (CTF)**, a method for testing whether claims about changing preferences depend on the order of events.
 
@@ -23,7 +25,7 @@
 
 ## What is FaithProfile-Bench?
 
-A profile can accurately summarize individual reviews and still draw an unsupported conclusion. In the hotel example, the reviews support “the user praised two quiet hotels.” The phrase “has grown to prefer” adds a claim about change over time. To evaluate it, we need evidence of the user's earlier preferences.
+In the opening example, **shifted** implies a change over time, and **entirely** rules out continued dining elsewhere. Yet high ratings for South Jersey restaurants appear throughout the user's review history. FaithProfile-Bench classifies this error as **unsupported temporal evolution (P5)**.
 
 ### Error patterns
 
@@ -33,7 +35,7 @@ A profile can accurately summarize individual reviews and still draw an unsuppor
 | P2 | Behavioral overgeneralization | One positive review of a resort becomes “always chooses resorts.” |
 | P3 | Unsupported attribution | The profile says the user booked a hotel for its location, although the review gives no reason. |
 | P4 | Temporal event distortion | The profile places a city stay before a beach trip when the history shows the reverse. |
-| P5 | Unsupported temporal evolution | The profile infers a growing preference for quiet hotels from two positive reviews alone. |
+| P5 | Unsupported temporal evolution | The profile claims the user switched to dining exclusively in Philadelphia, yet they continued to rate South Jersey restaurants highly. |
 
 ## Benchmark Statistics
 
