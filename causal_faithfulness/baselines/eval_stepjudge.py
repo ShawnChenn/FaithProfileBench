@@ -39,7 +39,7 @@ from sklearn.metrics import (
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent.parent
 DEFAULT_PRED_PATH = PROJECT_ROOT / "benchmark_results" / "stepjudge_preds.json"
-GT_FILE = PROJECT_ROOT / "data_json" / "adjudicated_annotations.json"
+from bench_data_loader import GT_FILE, read_rows, SHORT_P
 DATASETS = ["TripAdvisor", "Amazon Movies&TV", "Yelp2019"]
 PATTERNS = ["P1", "P2", "P3", "P4", "P5"]
 PATTERN_NAMES = {
@@ -51,48 +51,8 @@ PATTERN_NAMES = {
 }
 
 
-def load_gt_patterns() -> Dict[str, Dict[str, bool]]:
-    """Load GT pattern labels from adjudicated_annotations.json.
-    
-    Returns: {(user_id, profiling_model): {P1: bool, P2: bool, ..., P5: bool}}
-    Also returns a fallback {user_id: {P1: bool, ...}} using OR across models.
-    """
-    if not GT_FILE.exists():
-        print(f"[ERROR] GT file not found: {GT_FILE}")
-        sys.exit(1)
-
-    with GT_FILE.open("r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    gt_patterns = {}        # (user_id, model) -> patterns
-    gt_patterns_uid = {}    # user_id -> patterns (OR across all models)
-    
-    for r in data.get("results", []):
-        uid = r.get("user_id")
-        model = r.get("profiling_model", "")
-        ann = r.get("adjudicated_annotation", {})
-        patterns = ann.get("patterns", {})
-
-        entry = {
-            "P1": patterns.get("pattern_1_unsupported_content_hallucination", False),
-            "P2": patterns.get("pattern_2_behavioral_overgeneralization", False),
-            "P3": patterns.get("pattern_3_unsupported_attribution", False),
-            "P4": patterns.get("pattern_4_temporal_event_distortion", False),
-            "P5": patterns.get("pattern_5_unsupported_temporal_evolution", False),
-        }
-        
-        gt_patterns[(uid, model)] = entry
-        
-        # OR merge for uid-only fallback
-        if uid not in gt_patterns_uid:
-            gt_patterns_uid[uid] = dict(entry)
-        else:
-            for p in PATTERNS:
-                if entry[p]:
-                    gt_patterns_uid[uid][p] = True
-
-    return gt_patterns, gt_patterns_uid
-    return gt_patterns
+def load_gt_patterns():
+    return {r["source_index"]: {p: bool(r[p]) for p in SHORT_P} for r in read_rows(GT_FILE)}
 
 
 def load_predictions(pred_path: Path) -> List[Dict[str, Any]]:
@@ -179,21 +139,21 @@ def recompute_pred_label(claim_stats: Dict, threshold: float = 0.1,
     return 0  # unfaithful
 
 
-def evaluate(predictions: List[Dict], gt_patterns: Dict, gt_patterns_uid: Dict,
+def evaluate(predictions: List[Dict], gt_patterns: Dict,
              threshold: float = None, allow_contradicted: bool = False,
              count_weak_as_error: bool = False) -> None:
     """Evaluate predictions and print results.
     
     Args:
-        gt_patterns: {(user_id, model): {P1: bool, ...}} - precise match
-        gt_patterns_uid: {user_id: {P1: bool, ...}} - OR fallback
         threshold: If set, recompute pred_label from claim_stats using this threshold.
                    If None, use the pred_label stored in the file.
         count_weak_as_error: If True, weakly_supported counts toward error_ratio.
     """
     if not predictions:
-        print("[WARN] No predictions to evaluate.")
-        return
+        raise ValueError("No predictions to evaluate")
+    ids = {int(r["source_index"]) for r in predictions}
+    if len(ids) != len(predictions) or not ids.issubset(gt_patterns):
+        raise ValueError("Duplicate or unknown source_index in predictions")
 
     # ════════════════════════════════════════
     # 0. Optionally recompute pred_labels with new threshold
@@ -294,10 +254,7 @@ def evaluate(predictions: List[Dict], gt_patterns: Dict, gt_patterns_uid: Dict,
         gt_p = []
         pred_p = []
         for r in has_patterns:
-            uid = r["user_id"]
-            model = r.get("profiling_model", "")
-            # Try precise (uid, model) match first, fall back to uid-only
-            gt_entry = gt_patterns.get((uid, model)) or gt_patterns_uid.get(uid, {})
+            gt_entry = gt_patterns[int(r["source_index"])]
             gt_pat = gt_entry.get(p, False)
             pred_pat = r.get("pattern_labels", {}).get(p, False)
             gt_p.append(int(gt_pat))
@@ -346,9 +303,7 @@ def evaluate(predictions: List[Dict], gt_patterns: Dict, gt_patterns_uid: Dict,
             gt_p = []
             pred_p = []
             for r in ds_items:
-                uid = r["user_id"]
-                model = r.get("profiling_model", "")
-                gt_entry = gt_patterns.get((uid, model)) or gt_patterns_uid.get(uid, {})
+                gt_entry = gt_patterns[int(r["source_index"])]
                 gt_pat = gt_entry.get(p, False)
                 pred_pat = r.get("pattern_labels", {}).get(p, False)
                 gt_p.append(int(gt_pat))
@@ -390,9 +345,7 @@ def evaluate(predictions: List[Dict], gt_patterns: Dict, gt_patterns_uid: Dict,
             gt_p = []
             pred_p = []
             for r in ds_items:
-                uid = r["user_id"]
-                model = r.get("profiling_model", "")
-                gt_entry = gt_patterns.get((uid, model)) or gt_patterns_uid.get(uid, {})
+                gt_entry = gt_patterns[int(r["source_index"])]
                 gt_pat = gt_entry.get(p, False)
                 pred_pat = r.get("pattern_labels", {}).get(p, False)
                 gt_p.append(int(gt_pat))
@@ -429,7 +382,7 @@ def evaluate(predictions: List[Dict], gt_patterns: Dict, gt_patterns_uid: Dict,
     print(f"\n{'═'*70}\n")
 
 
-def watch_mode(pred_path: Path, gt_patterns: Dict, gt_patterns_uid: Dict,
+def watch_mode(pred_path: Path, gt_patterns: Dict,
                interval: int = 30,
                threshold: float = None, allow_contradicted: bool = False,
                count_weak_as_error: bool = False):
@@ -443,7 +396,7 @@ def watch_mode(pred_path: Path, gt_patterns: Dict, gt_patterns_uid: Dict,
             if current_n > last_n:
                 print(f"\n{'─'*70}")
                 print(f"  [watch] New items: {last_n} → {current_n} (+{current_n - last_n})")
-                evaluate(predictions, gt_patterns, gt_patterns_uid,
+                evaluate(predictions, gt_patterns,
                          threshold=threshold,
                          allow_contradicted=allow_contradicted,
                          count_weak_as_error=count_weak_as_error)
@@ -482,8 +435,8 @@ def main():
     pred_path = Path(args.predictions) if args.predictions else DEFAULT_PRED_PATH
 
     print(f"Loading GT patterns from {GT_FILE.name}...")
-    gt_patterns, gt_patterns_uid = load_gt_patterns()
-    print(f"  GT patterns loaded for {len(gt_patterns)} profiles ({len(gt_patterns_uid)} unique user_ids)")
+    gt_patterns = load_gt_patterns()
+    print(f"  GT patterns loaded for {len(gt_patterns)} profiles")
 
     if args.threshold is not None:
         print(f"  [custom threshold] error_ratio ≤ {args.threshold:.2f} → faithful")
@@ -493,13 +446,13 @@ def main():
             print(f"  [count_weak] weakly_supported also counts as error")
 
     if args.watch:
-        watch_mode(pred_path, gt_patterns, gt_patterns_uid,
+        watch_mode(pred_path, gt_patterns,
                    interval=args.interval,
                    threshold=args.threshold, allow_contradicted=args.allow_contradicted,
                    count_weak_as_error=args.count_weak)
     else:
         predictions = load_predictions(pred_path)
-        evaluate(predictions, gt_patterns, gt_patterns_uid,
+        evaluate(predictions, gt_patterns,
                  threshold=args.threshold,
                  allow_contradicted=args.allow_contradicted,
                  count_weak_as_error=args.count_weak)

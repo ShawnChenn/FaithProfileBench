@@ -1,26 +1,4 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-"""
-SPIRIT-style PPL Baseline for Profile Faithfulness Detection
-
-Reads merged_all_judged.json (with LLM-as-a-judge labels), computes conditional
-perplexity PPL(Profile | Interaction History) using a pre-trained LLM, and
-evaluates against ground-truth labels with:
-  (1) Cohen's kappa  – agreement beyond chance
-  (2) Accuracy       – overall classification correctness
-  (3) F1             – balancing precision and recall under class imbalance
-
-Ground-truth derivation (same as 3-filter_faithful_unfaithful.py):
-  - Any D1–D5 dimension score < 4 → unfaithful (label=0)
-  - All dimension scores >= 4      → faithful   (label=1)
-
-Usage:
-  python spirit_ppl_baseline.py \
-      --model_name lmsys/vicuna-7b-v1.5 \
-      --judged_file ../data_curation/merged_all_judged.json \
-      --threshold 15.0 \
-      --max_length 4096
-"""
+"""Evaluate spirit on FaithProfile release JSONL. Use --dry_run for a data-only check."""
 
 import json
 import os
@@ -29,126 +7,13 @@ import argparse
 from pathlib import Path
 from collections import defaultdict
 
-import torch
 import numpy as np
-from transformers import AutoModelForCausalLM, AutoTokenizer
 from sklearn.metrics import cohen_kappa_score, accuracy_score, f1_score, classification_report
 
 # ──────────────────── Project paths ────────────────────
 SCRIPT_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = SCRIPT_DIR.parent  # causal_faithfulness/
-
-# Dataset name → history file (relative to PROJECT_ROOT)
-HISTORY_SOURCES = {
-    "TripAdvisor":    PROJECT_ROOT / "datasets" / "TripAdvisor" / "train_with_labels_len70.jsonl",
-    "Yelp2019":       PROJECT_ROOT / "datasets" / "Yelp2019" / "train_with_labels_len70.jsonl",
-    "Amazon Movies&TV": PROJECT_ROOT / "datasets" / "Amazon" / "MoviesAndTV" / "train_with_labels_len70.jsonl",
-}
-
-# D1–D5 dimensions used by the judge
-DIMENSIONS = [
-    "D1_preference_hallucination",
-    "D2_direct_contradiction",
-    "D3_temporal_inconsistency",
-    "D4_behavioral_exaggeration",
-    "D5_stereotypical_bias",
-]
 
 
-# ──────────────────── Ground-truth label derivation ────────────────────
-def derive_gt_label(judge_output: dict) -> int | None:
-    """
-    Derive binary ground-truth from judge dimension scores.
-    Returns 1 (faithful) if ALL D1-D5 scores >= 4, else 0 (unfaithful).
-    Returns None if scores are missing / unparseable.
-    """
-    if not judge_output or judge_output.get("parse_error"):
-        return None
-    for dim in DIMENSIONS:
-        dim_data = judge_output.get(dim, {})
-        score = dim_data.get("score") if isinstance(dim_data, dict) else None
-        if not isinstance(score, (int, float)):
-            return None
-        if score < 4:
-            return 0  # unfaithful
-    return 1  # faithful
-
-
-# ──────────────────── Data loading ────────────────────
-def load_judged_records(path: str) -> list:
-    """Load merged_all_judged.json and attach ground-truth labels."""
-    with open(path, "r", encoding="utf-8") as f:
-        records = json.load(f)
-
-    valid = []
-    skipped = 0
-    for r in records:
-        label = derive_gt_label(r.get("judge_output", {}))
-        if label is None:
-            skipped += 1
-            continue
-        r["gt_label"] = label  # 1=faithful, 0=unfaithful
-        valid.append(r)
-
-    print(f"Loaded {len(valid)} valid records ({skipped} skipped due to missing/unparseable scores)")
-    return valid
-
-
-def load_interaction_histories(path: str) -> dict:
-    """Load JSONL history file → {user_id: record}."""
-    user_data = {}
-    with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            record = json.loads(line)
-            user_data[record["user_id"]] = record
-    return user_data
-
-
-def load_all_histories(datasets_needed: set) -> dict:
-    """Load history files for all needed datasets → {dataset: {user_id: record}}."""
-    all_hist = {}
-    for ds in datasets_needed:
-        hist_path = HISTORY_SOURCES.get(ds)
-        if hist_path is None or not hist_path.exists():
-            print(f"[WARN] History file not found for dataset '{ds}': {hist_path}")
-            all_hist[ds] = {}
-            continue
-        print(f"Loading history for {ds}: {hist_path}")
-        all_hist[ds] = load_interaction_histories(str(hist_path))
-    return all_hist
-
-
-def format_interaction_history(record: dict) -> str:
-    """Format a single user's interaction history into a text string."""
-    titles = record.get("historyList", [])
-    reviews = record.get("reviewList", [])
-    categories = record.get("categoryList", [])
-    ratings = record.get("ratingList", [])
-
-    lines = []
-    for i, title in enumerate(titles):
-        rating = ratings[i] if i < len(ratings) else "N/A"
-        review = reviews[i] if i < len(reviews) else ""
-        cats = categories[i] if i < len(categories) else []
-        cat_str = " > ".join(cats) if isinstance(cats, list) and cats else "N/A"
-
-        if isinstance(rating, (int, float)):
-            sentiment = "like" if rating >= 4 else ("dislike" if rating <= 2 else "neutral")
-        else:
-            sentiment = "unknown"
-
-        entry = f"[{i+1}] Title: {title} | Category: {cat_str} | Rating: {rating}/5 ({sentiment})"
-        if review:
-            entry += f" | Review: {review}"
-        lines.append(entry)
-
-    return "\n".join(lines)
-
-
-# ──────────────────── Core PPL computation ────────────────────
 def calculate_perplexity(
     model,
     tokenizer,
@@ -164,35 +29,27 @@ def calculate_perplexity(
     if not target_text.strip():
         return float("inf")
 
-    sep = tokenizer.eos_token or "<|endoftext|>"
+    import torch
+    # Reserve space for the profile before clipping the oldest history tokens.
+    target = tokenizer(target_text, add_special_tokens=False)["input_ids"]
+    if not target or len(target) >= max_length:
+        raise ValueError("Increase --max_length to fit the profile and its context")
     if context.strip():
-        input_text = f"{context}{sep}{target_text}"
+        prefix = tokenizer(context + (tokenizer.eos_token or "\n"))["input_ids"]
     else:
-        input_text = target_text
-
-    inputs = tokenizer(
-        input_text, return_tensors="pt", truncation=True, max_length=max_length
-    ).to(device)
-
-    # Find where the target tokens start
-    if context.strip():
-        context_ids = tokenizer(context + sep, truncation=True, max_length=max_length)["input_ids"]
-        target_start = len(context_ids)
-    else:
-        target_start = 0
-
-    input_ids = inputs["input_ids"][0]
+        prefix = [] if tokenizer.bos_token_id is None else [tokenizer.bos_token_id]
+    prefix = prefix[-(max_length - len(target)):]
+    target_start = len(prefix)
+    input_ids = torch.tensor(prefix + target, device=device)
+    inputs = {"input_ids": input_ids.unsqueeze(0)}
     seq_len = len(input_ids)
-
-    if target_start >= seq_len - 1:
-        return float("inf")
 
     with torch.no_grad():
         outputs = model(**inputs)
         logits = outputs.logits  # (1, seq_len, vocab_size)
 
     log_probs = []
-    for i in range(max(target_start, 0), seq_len - 1):
+    for i in range(max(target_start - 1, 0), seq_len - 1):
         logit = logits[0, i, :]
         next_token_id = input_ids[i + 1]
         log_prob = torch.log_softmax(logit, dim=-1)[next_token_id]
@@ -247,9 +104,8 @@ def main():
     )
     parser.add_argument("--model_name", type=str, default="lmsys/vicuna-7b-v1.5",
                         help="HuggingFace model name or local path")
-    parser.add_argument("--judged_file", type=str,
-                        default=str(PROJECT_ROOT / "user_profiles" / "merged_all_judged.json"),
-                        help="Path to merged_all_judged.json")
+    from bench_data_loader import GT_FILE, load_benchmark_data
+    parser.add_argument("--gt_file", "--judged_file", default=str(GT_FILE), help="FaithProfile release JSONL")
     parser.add_argument("--output_dir", type=str, default=str(SCRIPT_DIR),
                         help="Output directory")
     parser.add_argument("--threshold", type=float, default=15.0,
@@ -258,13 +114,19 @@ def main():
                         help="Max token length for model input")
     parser.add_argument("--max_samples", type=int, default=None,
                         help="Max samples per dataset (stratified sampling with seed=42)")
+    parser.add_argument("--dry_run", action="store_true")
+    parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
 
-    device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    # ── 1. Load data (profile + history + GT from adjudicated annotations) ──
-    from bench_data_loader import load_benchmark_data
-    records = load_benchmark_data(lenient=True, max_per_dataset=args.max_samples)
+
+    # ── 1. Load data (profile + history + GT from release JSONL) ──
+    records = load_benchmark_data(gt_file=args.gt_file, lenient=not args.strict, max_per_dataset=args.max_samples)
+    if args.dry_run:
+        return
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    device = "cuda" if torch.cuda.is_available() else "cpu"
 
     # ── 2. Load model ──
     print(f"\nLoading model: {args.model_name} on {device}")
@@ -311,6 +173,7 @@ def main():
         pred_labels.append(pred_label)
 
         results.append({
+            "source_index": rec["source_index"],
             "user_id": user_id,
             "dataset": dataset,
             "profiling_model": rec.get("profiling_model", ""),
@@ -382,7 +245,7 @@ def main():
     output = {
         "metadata": {
             "scoring_model": args.model_name,
-            "judged_file": args.judged_file,
+            "gt_file": args.gt_file,
             "threshold": args.threshold,
             "max_length": args.max_length,
             "total_evaluated": len(gt_labels),

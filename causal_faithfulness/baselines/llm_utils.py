@@ -20,7 +20,7 @@ import os
 # ══════════════════ API Configuration ══════════════════
 
 TOKEN = os.environ.get("LLM_API_TOKEN", "")
-LLM_API_URL = "https://YOUR_LLM_API_URL/chat/completions"
+LLM_API_URL = os.getenv("LLM_API_URL", "")
 LLM_API_HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
@@ -39,11 +39,13 @@ def call_llm(prompt: str, backend: str = "api_a", model: str = "gpt-4.1",
     """Unified LLM call — routes to API-A or API-B based on backend."""
     if backend == "api_b":
         return _call_api_b(prompt, model, max_retries, sleep_secs)
-    return _call_api_a(prompt, max_retries, sleep_secs)
+    if not (LLM_API_URL and TOKEN):
+        raise ValueError("Set LLM_API_URL and LLM_API_TOKEN")
+    return _call_api_a(prompt, model, max_retries, sleep_secs)
 
 
-def _call_api_a(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    payload = {"model": LLM_DEFAULT_MODEL, "messages": [{"role": "user", "content": prompt}]}
+def _call_api_a(prompt: str, model, max_retries: int = 3, sleep_secs: float = 2) -> str:
+    payload = {"model": model, "messages": [{"role": "user", "content": prompt}]}
     for attempt in range(1, max_retries + 1):
         try:
             resp = requests.post(LLM_API_URL, headers=LLM_API_HEADERS,

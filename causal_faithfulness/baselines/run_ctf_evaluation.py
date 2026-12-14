@@ -8,14 +8,8 @@ This script runs the complete 3-step evaluation framework:
 2. Temporal Fact Grounder  
 3. Temporal Disorder Detector
 
-Usage:
-    python run_ctf_evaluation.py \
-        --original_profiles ../user_profiles/amazon_profiles_original.json \
-        --counterfactual_profiles ../user_profiles/amazon_profiles_counterfactual.json \
-        --history ../datasets/Amazon/MoviesAndTV/train_with_labels_len70.jsonl \
-        --output_dir ./ctf_results \
-        --backend api_a \
-        --max_users 100
+Usage from the repository root:
+    python causal_faithfulness/baselines/run_ctf_evaluation.py --counterfactual_profiles counterfactual_profiles.jsonl --output_dir benchmark_results/ctf_output
 """
 
 import argparse
@@ -96,10 +90,16 @@ def run_ctf_pipeline(
             max_users=max_users
         )
         
-        print(f"\n✓ Step 1 complete. Results saved to: {extracted_claims_path}")
+        print(f"\nStep 1 complete. Results saved to: {extracted_claims_path}")
     else:
-        print(f"\n⊙ Skipping Step 1. Using existing: {extracted_claims_path}")
+        print(f"\nSkipping Step 1. Using existing: {extracted_claims_path}")
     
+    shared = ["--backend", backend, "--model", model, "--concurrency", str(concurrency)]
+    if max_users:
+        shared.extend(["--max_users", str(max_users)])
+    if resume:
+        shared.append("--resume")
+
     # Step 2: Temporal Fact Grounder
     if start_from_step <= 2:
         print("\n" + "="*70)
@@ -107,20 +107,10 @@ def run_ctf_pipeline(
         print("="*70)
         print("Grounding claims against interaction history...")
         
-        step2.process_extracted_claims(
-            extracted_claims_path=extracted_claims_path,
-            history_path=history,
-            output_path=grounded_claims_path,
-            backend=backend,
-            model=model,
-            max_users=max_users,
-            concurrency=concurrency,
-            resume=resume,
-        )
-        
-        print(f"\n✓ Step 2 complete. Results saved to: {grounded_claims_path}")
+        step2.main(["--extracted_claims", extracted_claims_path, "--output", grounded_claims_path, "--history", str(history), *shared])
+        print(f"\nStep 2 complete. Results saved to: {grounded_claims_path}")
     else:
-        print(f"\n⊙ Skipping Step 2. Using existing: {grounded_claims_path}")
+        print(f"\nSkipping Step 2. Using existing: {grounded_claims_path}")
     
     # Step 3: Temporal Disorder Detector
     if start_from_step <= 3:
@@ -129,19 +119,10 @@ def run_ctf_pipeline(
         print("="*70)
         print("Computing temporal sensitivity and CTF scores...")
         
-        step3.process_grounded_claims(
-            grounded_claims_path=grounded_claims_path,
-            output_path=final_results_path,
-            backend=backend,
-            model=model,
-            max_users=max_users,
-            concurrency=concurrency,
-            resume=resume,
-        )
-        
-        print(f"\n✓ Step 3 complete. Results saved to: {final_results_path}")
+        step3.main(["--grounded_claims", grounded_claims_path, "--output", final_results_path, *shared])
+        print(f"\nStep 3 complete. Results saved to: {final_results_path}")
     else:
-        print(f"\n⊙ Skipping Step 3. Using existing: {final_results_path}")
+        print(f"\nSkipping Step 3. Using existing: {final_results_path}")
     
     # Print final summary
     print("\n" + "="*70)
@@ -161,8 +142,8 @@ def run_ctf_pipeline(
         n_total = len(results)
         n_covered = sum(
             1 for r in results
-            if r.get('original', {}).get('num_events', 0) > 0
-            and r.get('counterfactual', {}).get('num_events', 0) > 0
+            if r.get('original', {}).get('event_sequence')
+            and r.get('counterfactual', {}).get('event_sequence')
         )
         rho_cov = n_covered / n_total if n_total > 0 else 0.0
         
@@ -200,38 +181,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Counterfactual-based Temporal Faithfulness Evaluation Pipeline",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
-Example usage:
-  python run_ctf_evaluation.py \\
-    --original_profiles ../user_profiles/amazon_profiles_gpt4o_V2.json \\
-    --counterfactual_profiles ../user_profiles/amazon_profiles_gpt4o_V2_counterfactual.json \\
-    --history ../datasets/Amazon/MoviesAndTV/train_with_labels_len70.jsonl \\
-    --output_dir ./ctf_results_gpt4o \\
-    --backend api_a \\
-    --max_users 100
-
-Resume from a specific step:
-  python run_ctf_evaluation.py \\
-    --original_profiles ... \\
-    --counterfactual_profiles ... \\
-    --history ... \\
-    --output_dir ./ctf_results_gpt4o \\
-    --start_from_step 2
-        """
+        epilog="Pass a JSONL file of source_index and profile pairs generated from reversed histories."
     )
-    
-    parser.add_argument("--original_profiles", type=str, required=True,
+
+    parser.add_argument("--original_profiles", type=str, default="data/faithprofile_1060.jsonl",
                         help="Path to original profiles JSON")
     parser.add_argument("--counterfactual_profiles", type=str, required=True,
                         help="Path to counterfactual profiles JSON (with reversed history)")
-    parser.add_argument("--history", type=str, required=True,
+    parser.add_argument("--history", type=str, default=None,
                         help="Path to interaction history JSONL")
     parser.add_argument("--output_dir", type=str, required=True,
                         help="Directory to save all output files")
     parser.add_argument("--backend", type=str, default="api_a", choices=["api_a", "api_b"],
                         help="LLM backend (default: api_a)")
     parser.add_argument("--model", type=str, default="gpt-4.1",
-                        help="Model name for API-B backend (default: gpt-4.1)")
+                        help="Model name for the selected backend (default: gpt-4.1)")
     parser.add_argument("--max_users", type=int, default=None,
                         help="Maximum number of users to process (default: all)")
     parser.add_argument("--start_from_step", type=int, default=1, choices=[1, 2, 3],
@@ -246,7 +210,7 @@ Resume from a specific step:
     run_ctf_pipeline(
         original_profiles=args.original_profiles,
         counterfactual_profiles=args.counterfactual_profiles,
-        history=args.history,
+        history=args.history or args.original_profiles,
         output_dir=args.output_dir,
         backend=args.backend,
         model=args.model,

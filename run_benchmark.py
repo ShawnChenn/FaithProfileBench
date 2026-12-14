@@ -3,17 +3,14 @@
 """
 FaithProfile-Bench: Unified Benchmark Runner
 
-All baselines read from a single GT file (adjudicated_annotations.json) which contains:
-  - binary_label: faithful / unfaithful
-  - patterns: P1-P5 boolean labels
-  - faithfulness_level: 4-point ordinal
-  - faithfulness_score: continuous 0-1
+The unified runner reads data/faithprofile_1060.jsonl and joins by source_index.
+Use --lenient to derive the binary target from graded_level.
 
 Baselines:
   1. Random         — 50/50 coin flip (lower bound)
   2. Majority       — always predict unfaithful
   3. PPL            — perplexity-based (requires GPU, run separately)
-  4. LLM-Evaluator  — direct LLM prompting (Venus API)
+  4. LLM-Evaluator  — direct LLM prompting (chat completions API)
   5. MiniCheck      — sentence-level NLI (requires GPU, run separately)
   6. AlignScore     — document-level NLI (requires GPU, run separately)
 
@@ -32,10 +29,8 @@ Usage:
 
 import argparse
 import json
-import re
 import sys
-import time
-from collections import Counter, defaultdict
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from threading import Lock
@@ -47,13 +42,13 @@ from sklearn.metrics import (
 )
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "api"))
+sys.path.insert(0, str(ROOT / "causal_faithfulness" / "baselines"))
 
 # ══════════════════════════════════════════════════════════════
 # Configuration
 # ══════════════════════════════════════════════════════════════
 
-GT_FILE = "data_json/adjudicated_annotations.json"  # relative path
+from bench_data_loader import GT_FILE, load_benchmark_data
 RESULTS_DIR = ROOT / "benchmark_results"
 DATASETS = ["TripAdvisor", "Amazon Movies&TV", "Yelp2019"]
 DEFAULT_MODEL = "deepseek-v3.1-terminus"
@@ -64,19 +59,9 @@ DEFAULT_MODEL = "deepseek-v3.1-terminus"
 # (same seed=42, same stratified sampling as GPU baselines)
 # ══════════════════════════════════════════════════════════════
 
-def load_items(lenient: bool = False, max_items: int = None) -> List[Dict[str, Any]]:
-    """
-    Load benchmark items via bench_data_loader (single source of truth).
-    Uses seed=42 for reproducible stratified sampling across all baselines.
-    """
-    sys.path.insert(0, str(ROOT / "causal_faithfulness" / "baselines"))
-    from bench_data_loader import load_benchmark_data
-    return load_benchmark_data(lenient=lenient, max_per_dataset=max_items, seed=42)
+def load_items(lenient=False, max_items=None, gt_file=GT_FILE):
+    return load_benchmark_data(lenient=lenient, total_samples=max_items, gt_file=gt_file)
 
-
-# ══════════════════════════════════════════════════════════════
-# Metrics: Cohen's κ, Balanced Accuracy, Macro F1
-# ══════════════════════════════════════════════════════════════
 
 def compute_metrics(gt: List[int], pred: List[int]) -> Dict[str, Any]:
     """
@@ -120,7 +105,7 @@ def compute_metrics(gt: List[int], pred: List[int]) -> Dict[str, Any]:
 def compute_per_dataset(items: List[Dict], preds: List[int]) -> Dict[str, Dict]:
     """Compute metrics per dataset + overall."""
     by_ds = defaultdict(lambda: {"gt": [], "pred": []})
-    for item, pred in zip(items, preds):
+    for item, pred in zip(items, preds, strict=True):
         by_ds[item["dataset"]]["gt"].append(item["gt_label"])
         by_ds[item["dataset"]]["pred"].append(pred)
 
@@ -157,8 +142,9 @@ def run_llm_evaluator(
     max_items: int = None,
     concurrency: int = 2,
 ) -> Tuple[List[Dict], List[int]]:
-    """LLM-as-Evaluator via Venus API. Items must have profile + history."""
-    from venus_apicall import call_venus_api
+    """LLM-as-Evaluator via chat completions API. Items must have profile + history."""
+    from step_judge_baseline import call_llm_api, require_api
+    require_api()
 
     SYSTEM = (
         "You are an expert annotator for user-profile faithfulness evaluation. "
@@ -171,34 +157,8 @@ def run_llm_evaluator(
     # Filter items with profile+history
     eval_items = [x for x in items if x.get("profile") and x.get("history")]
 
-    # Stratified sampling: ensure both faithful and unfaithful are included per dataset
-    if max_items:
-        sampled = []
-        np.random.seed(42)
-        for ds in DATASETS:
-            ds_items = [x for x in eval_items if x["dataset"] == ds]
-            ds_faithful = [x for x in ds_items if x["gt_label"] == 1]
-            ds_unfaithful = [x for x in ds_items if x["gt_label"] == 0]
-
-            k = min(max_items, len(ds_items))
-
-            if ds_faithful and ds_unfaithful:
-                # Include ALL faithful samples (minority class), fill rest with unfaithful
-                n_faithful = min(len(ds_faithful), max(1, k // 4))  # at least 25% or all available
-                n_unfaithful = k - n_faithful
-                n_faithful = min(n_faithful, len(ds_faithful))
-                n_unfaithful = min(n_unfaithful, len(ds_unfaithful))
-
-                f_idx = np.random.choice(len(ds_faithful), size=n_faithful, replace=False)
-                u_idx = np.random.choice(len(ds_unfaithful), size=n_unfaithful, replace=False)
-                sampled.extend(ds_faithful[i] for i in f_idx)
-                sampled.extend(ds_unfaithful[i] for i in u_idx)
-            else:
-                # Only one class available
-                indices = np.random.choice(len(ds_items), size=k, replace=False)
-                sampled.extend(ds_items[i] for i in indices)
-
-        eval_items = sampled
+    if max_items is not None:
+        eval_items = eval_items[:max_items]
 
     print(f"  Evaluating {len(eval_items)} items with {model}, concurrency={concurrency}")
     for ds in DATASETS:
@@ -233,7 +193,7 @@ A profile is **faithful** only if NONE of the above patterns are present — eve
 Based on the five patterns above, is this profile faithful or unfaithful?
 Reply with ONLY one word: faithful or unfaithful."""
 
-        raw = call_venus_api(
+        raw = call_llm_api(
             prompt, model=model, system_prompt=SYSTEM,
             temperature=0, max_tokens=64, timeout=120,
         )
@@ -263,6 +223,8 @@ Reply with ONLY one word: faithful or unfaithful."""
                 print(f"    [{i}/{len(eval_items)}] done={len(predictions)} errors={errors}")
 
     print(f"  Done: {len(predictions)} predictions, {errors} errors")
+    if errors:
+        raise RuntimeError(f"{errors} LLM judgments failed")
     return evaluated, predictions
 
 
@@ -302,48 +264,57 @@ def print_table(all_results: Dict[str, Dict[str, Dict]]) -> None:
 # Main
 # ══════════════════════════════════════════════════════════════
 
+def save_predictions(path, items, preds):
+    rows = [{"source_index": x["source_index"], "pred_label": int(y)}
+            for x, y in zip(items, preds)]
+    path.write_text(json.dumps(rows, indent=2), encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description="FaithProfile-Bench: Unified Benchmark")
     parser.add_argument("--gt_file", type=str, default=GT_FILE,
-                        help="Path to GT JSON file (relative to project root)")
+                        help="Path to the release profile JSONL")
     parser.add_argument("--method", type=str, default="all",
                         choices=["random", "majority", "llm", "stepjudge", "all", "eval"],
                         help="Method to run ('eval' = evaluate existing predictions)")
     parser.add_argument("--model", type=str, default=DEFAULT_MODEL,
-                        help="LLM model for Venus API")
-    parser.add_argument("--max_items", type=int, default=None)
+                        help="LLM model for chat completions API")
+    parser.add_argument("--max_items", type=int, default=None, help="Total profiles across all datasets")
     parser.add_argument("--concurrency", type=int, default=2)
     parser.add_argument("--output_dir", type=str, default=str(RESULTS_DIR))
     parser.add_argument("--eval_predictions", type=str, nargs="+", default=None,
                         help="Evaluate prediction JSON files. Format: name:path "
                              "e.g. 'PPL:results/ppl_preds.json MiniCheck:results/mc_preds.json'. "
-                             "Each JSON should be a list of {user_id, dataset, pred_label}.")
+                             "Each JSON should be a list of {source_index, pred_label}.")
     parser.add_argument("--lenient", action="store_true",
-                        help="Lenient mode: treat 'mostly_faithful' as faithful "
-                             "(gives ~22%% faithful vs 78%% unfaithful for balanced evaluation)")
+                        help="Count mostly_faithful and fully_faithful as faithful")
+    parser.add_argument("--dry_run", action="store_true", help="Validate inputs without inference")
     args = parser.parse_args()
 
     output_dir = Path(args.output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
 
     # Load data (single source of truth via bench_data_loader, seed=42)
     mode_str = "LENIENT (mostly_faithful=faithful)" if args.lenient else "STRICT (only fully_faithful=faithful)"
     print(f"Loading data [{mode_str}]")
-    items = load_items(lenient=args.lenient, max_items=args.max_items)
+    items = load_items(lenient=args.lenient, max_items=args.max_items, gt_file=args.gt_file)
 
-    # Build GT lookup: (user_id, dataset) -> gt_label
-    gt_lookup = {(x["user_id"], x["dataset"]): x["gt_label"] for x in items}
+    gt_lookup = {x["source_index"]: x for x in items}
+    if args.dry_run:
+        return
 
+    output_dir.mkdir(parents=True, exist_ok=True)
     all_results = {}
 
     if args.method in ("random", "all"):
         print("\n>> Random Classifier...")
         preds = run_random(items)
+        save_predictions(output_dir / "random_preds.json", items, preds)
         all_results["Random"] = compute_per_dataset(items, preds)
 
     if args.method in ("majority", "all"):
         print("\n>> Majority Class...")
         preds = run_majority(items)
+        save_predictions(output_dir / "majority_preds.json", items, preds)
         all_results["Majority"] = compute_per_dataset(items, preds)
 
     if args.method in ("llm", "all"):
@@ -354,11 +325,11 @@ def main():
             concurrency=args.concurrency,
         )
         if eval_items:
+            save_predictions(output_dir / "llm_preds.json", eval_items, preds)
             all_results["LLM-Evaluator"] = compute_per_dataset(eval_items, preds)
 
     if args.method in ("stepjudge", "all"):
         print(f"\n>> Step-Judge ({args.model})...")
-        sys.path.insert(0, str(ROOT / "causal_faithfulness" / "baselines"))
         from step_judge_baseline import run_step_judge
         sj_output = output_dir / "stepjudge_preds.json"
         eval_items, preds = run_step_judge(
@@ -372,7 +343,7 @@ def main():
     if args.eval_predictions or args.method == "eval":
         pred_files = args.eval_predictions or []
         for spec in pred_files:
-            if ":" in spec:
+            if ":" in spec and not Path(spec).is_absolute():
                 name, path = spec.split(":", 1)
             else:
                 name = Path(spec).stem
@@ -380,16 +351,15 @@ def main():
 
             pred_path = ROOT / path if not Path(path).is_absolute() else Path(path)
             if not pred_path.exists():
-                print(f"  [WARN] Not found: {pred_path}")
-                continue
+                raise FileNotFoundError(pred_path)
 
             print(f"\n>> Evaluating: {name} ({path})")
             with pred_path.open("r", encoding="utf-8") as f:
                 pred_data = json.load(f)
 
             # Support multiple formats:
-            # Format 1: list of {user_id, dataset, pred_label}
-            # Format 2: {results: [{user_id, dataset, pred_label}]}
+            # Format 1: list of {source_index, pred_label}
+            # Format 2: {results: [{source_index, pred_label}]}
             if isinstance(pred_data, dict):
                 pred_list = pred_data.get("results", pred_data.get("predictions", []))
             else:
@@ -398,33 +368,30 @@ def main():
             # Match predictions to GT
             matched_items = []
             matched_preds = []
+            seen = set()
             for p in pred_list:
-                uid = p.get("user_id")
-                ds = p.get("dataset")
-                pred = p.get("pred_label")
-                if pred is None:
-                    # Try alternative field names
-                    pred_str = p.get("prediction", "").lower()
-                    if "unfaithful" in pred_str:
-                        pred = 0
-                    elif "faithful" in pred_str:
-                        pred = 1
-                    else:
-                        continue
-
-                gt = gt_lookup.get((uid, ds))
-                if gt is None:
+                idx = int(p["source_index"])
+                if idx in seen:
+                    raise ValueError(f"Duplicate prediction for source_index={idx}")
+                seen.add(idx)
+                if idx not in gt_lookup:
                     continue
-
-                matched_items.append({"user_id": uid, "dataset": ds, "gt_label": gt})
+                pred = p.get("pred_label", p.get("prediction"))
+                if pred in ("faithful", "unfaithful"):
+                    pred = int(pred == "faithful")
+                if pred not in (0, 1, "0", "1"):
+                    raise ValueError(f"Invalid prediction for source_index={idx}")
+                matched_items.append(gt_lookup[idx])
                 matched_preds.append(int(pred))
 
             if matched_items:
                 all_results[name] = compute_per_dataset(matched_items, matched_preds)
                 print(f"  Matched {len(matched_items)} predictions")
             else:
-                print(f"  [WARN] No matched predictions for {name}")
+                raise ValueError(f"No matched predictions for {name}")
 
+    if not all_results:
+        raise ValueError("No predictions to evaluate")
     # Print & save
     if all_results:
         print_table(all_results)

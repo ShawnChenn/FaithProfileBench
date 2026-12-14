@@ -1,55 +1,75 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-"""
-Shared data loader for all FaithProfile-Bench baselines.
-
-Loads from adjudicated_annotations.json + annotated source files.
-Supports lenient mode (mostly_faithful = faithful) and stratified sampling.
-
-Usage:
-    from bench_data_loader import load_benchmark_data
-    records = load_benchmark_data(lenient=True, max_per_dataset=100)
-"""
-
+"""Load FaithProfile release rows without collapsing profiles from the same user."""
+import argparse
+import re
+import csv
 import json
-import numpy as np
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Dict, List
+import numpy as np
 
-# Auto-detect project root
-_THIS = Path(__file__).resolve().parent
-if _THIS.name == "baselines":
-    PROJECT_ROOT = _THIS.parent.parent
-elif _THIS.name == "causal_faithfulness":
-    PROJECT_ROOT = _THIS.parent
-else:
-    PROJECT_ROOT = _THIS
-
-DATA_DIR = PROJECT_ROOT / "data_json"
-GT_FILE = DATA_DIR / "adjudicated_annotations.json"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+GT_FILE = DATA_DIR / "faithprofile_1060.jsonl"
 SHORT_P = ["P1", "P2", "P3", "P4", "P5"]
 
 
-def _pattern_balanced_sample(items: List[Dict], total: int, seed: int = 42) -> List[Dict]:
-    """
-    Pattern-balanced sampling: ensures all 5 patterns (especially rare P3/P4/P5)
-    are well represented in the sample.
+def read_rows(path):
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing {path}. Download the release files into data/ (see README).")
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rows = csv.DictReader(f) if path.suffix == ".csv" else (json.loads(line) for line in f if line.strip())
+        seen = set()
+        for row in rows:
+            key = str(row["source_index"])
+            if not key.isdigit() or int(key) in seen:
+                raise ValueError(f"{path}: invalid or duplicate source_index {key}")
+            row["source_index"] = int(key)
+            seen.add(int(key))
+            yield row
+        if not seen:
+            raise ValueError(f"Empty dataset: {path}")
 
-    Strategy:
-    1. Mandatory: include ALL items with P4=True (rarest)
-    2. Include all P3=True items (also rare)
-    3. Include a proportional sample of P5=True items
-    4. Fill remaining budget with items stratified by pattern diversity,
-       prioritizing items with more diverse patterns
-    """
+
+def split_history(text):
+    """Keep continuation lines with their review, including embedded blank lines."""
+    parts = re.split(r"(?m)^\[(\d+)\] (?=(?:Hotel|Business|Title):)", text)
+    events = [part.rstrip("\r\n") for part in parts[2::2]]
+    if not events or parts[0].strip() or list(map(int, parts[1::2])) != list(range(1, len(events) + 1)):
+        raise ValueError("Expected consecutive numbered entries in interaction_history_text")
+    return events
+
+
+def render_history(events):
+    return "\n".join(f"[{n}] {event}" for n, event in enumerate(events, 1))
+
+
+def check_release(path=GT_FILE):
+    path = Path(path)
+    labels = {r["source_index"]: r for r in read_rows(path.with_name("final_labels.csv"))}
+    evidence = {r["source_index"]: {p["pattern"]: p["label"] for p in r["patterns"]}
+                for r in read_rows(path.with_name("evidence.jsonl"))}
+    for row in read_rows(path):
+        split_history(row["interaction_history_text"])
+        i = row["source_index"]
+        label = labels.pop(i, {})
+        patterns = evidence.pop(i, {})
+        if (row["binary_label"] != label.get("binary_label") or
+                any(str(row[p]) != label.get(p) or row[p] != patterns.get(p) for p in SHORT_P)):
+            raise ValueError(f"Inconsistent or missing labels at source_index={i}")
+    if labels or evidence:
+        raise ValueError("Extra source_index in labels or evidence")
+
+
+def _pattern_balanced_sample(items: List[Dict], total: int, seed: int = 42) -> List[Dict]:
+    """Prioritize P4, P3 and P5 profiles before filling the requested budget."""
     rng = np.random.RandomState(seed)
     selected = []
-    selected_keys = set()  # (user_id, profiling_model) to avoid duplicates
+    selected_keys = set()
 
     def item_key(x):
-        return (x["user_id"], x["profiling_model"])
+        return x["source_index"]
 
-    # Tier 1: ALL P4=True (rarest, only ~9 total)
+    # Tier 1: P4 positives
     p4_items = [x for x in items if x.get("gt_patterns", {}).get("P4")]
     for x in p4_items:
         k = item_key(x)
@@ -132,194 +152,48 @@ def _pattern_balanced_sample(items: List[Dict], total: int, seed: int = 42) -> L
 
 
 
-def load_benchmark_data(
-    lenient: bool = True,
-    max_per_dataset: int = None,
-    seed: int = 42,
-    datasets: List[str] = None,
-    total_samples: int = None,
-    pattern_balanced: bool = False,
-    profiling_models: List[str] = None,
-) -> List[Dict[str, Any]]:
-    """
-    Load benchmark items with profile text, history, and GT label.
-
-    Args:
-        lenient: If True, 'mostly_faithful' counts as faithful (score >= 0.8).
-                 Gives ~22% faithful / 78% unfaithful.
-                 If False, only 'fully_faithful' is faithful (3/1060).
-        max_per_dataset: If set, stratified sample N items per dataset,
-                         ensuring both faithful and unfaithful are represented.
-        seed: Random seed for reproducible sampling.
-        datasets: If set, only load these datasets (e.g. ["TripAdvisor", "Yelp2019"]).
-        total_samples: If set, sample exactly N items total across filtered datasets
-                       (overrides max_per_dataset).
-        pattern_balanced: If True, prioritize sampling to cover all 5 patterns,
-                          especially rare ones (P3, P4, P5).
-        profiling_models: If set, only include profiles generated by these models.
-
-    Returns list of dicts with:
-        user_id, dataset, profiling_model, profile, history,
-        gt_label (0/1), gt_binary ("faithful"/"unfaithful"), faithfulness_level
-    """
-    if not GT_FILE.exists():
-        raise FileNotFoundError(f"GT file not found: {GT_FILE}")
-
-    # Step 1: Load GT from adjudicated_annotations.json
-    with GT_FILE.open("r", encoding="utf-8") as f:
-        gt_data = json.load(f)
-
-    gt_info = {}  # (user_id, dataset, model) -> {gt_label, level}
-    for r in gt_data.get("results", []):
-        ann = r.get("adjudicated_annotation", {})
-        level = ann.get("faithfulness_level", "partially_faithful")
-
-        if lenient:
-            gt_label = 1 if level in ("fully_faithful", "mostly_faithful") else 0
-        else:
-            binary = ann.get("binary_label", "unfaithful").lower().strip()
-            gt_label = 1 if binary == "faithful" else 0
-
-        key = (r.get("user_id"), r.get("dataset"), r.get("profiling_model"))
-        gt_info[key] = {"gt_label": gt_label, "level": level}
-
-    # Step 2: Load profile + history text from annotated source files
-    text_data = {}  # (user_id, dataset) -> {profile, history}
-
-    gold_path = DATA_DIR / "annotated_gold_standard" / "annotated_gold_standard.json"
-    if gold_path.exists():
-        with gold_path.open("r", encoding="utf-8") as f:
-            gold = json.load(f)
-        for item in gold.get("results", []):
-            profile = item.get("profile") or item.get("generated_profile") or ""
-            history = item.get("interaction_history_text") or ""
-            if profile and history:
-                text_data[(item.get("user_id"), item.get("dataset"))] = {
-                    "profile": profile, "history": history
-                }
-
-    new_dir = DATA_DIR / "annotated_new_profiles"
-    if new_dir.exists():
-        for fpath in sorted(new_dir.glob("annotated_new_profiles_*.json")):
-            with fpath.open("r", encoding="utf-8") as f:
-                new_data = json.load(f)
-            for item in new_data.get("results", []):
-                profile = item.get("generated_profile") or item.get("profile") or ""
-                history = item.get("interaction_history_text") or ""
-                if profile and history:
-                    text_data[(item.get("user_id"), item.get("dataset"))] = {
-                        "profile": profile, "history": history
-                    }
-
-    # Build pattern lookup: (uid, model) -> {P1: bool, ...} using OR merge
-    PATTERN_KEYS_LONG = [
-        "pattern_1_unsupported_content_hallucination",
-        "pattern_2_behavioral_overgeneralization",
-        "pattern_3_unsupported_attribution",
-        "pattern_4_temporal_event_distortion",
-        "pattern_5_unsupported_temporal_evolution",
-    ]
-    SHORT_P = ["P1", "P2", "P3", "P4", "P5"]
-    gt_patterns = {}  # (uid, model) -> {P1: bool, ...}
-    for r in gt_data.get("results", []):
-        ann = r.get("adjudicated_annotation", {})
-        pats = ann.get("patterns", {})
-        entry = {}
-        for pk, sp in zip(PATTERN_KEYS_LONG, SHORT_P):
-            val = pats.get(pk, False)
-            if isinstance(val, dict):
-                val = val.get("label", False)
-                if isinstance(val, str):
-                    val = val.lower() == "true"
-            entry[sp] = bool(val)
-        key = (r.get("user_id"), r.get("profiling_model"))
-        if key in gt_patterns:
-            # OR merge: True wins
-            for sp in SHORT_P:
-                if entry[sp]:
-                    gt_patterns[key][sp] = True
-        else:
-            gt_patterns[key] = entry
-
-    # Step 3: Join
-    active_datasets = datasets if datasets else DATASETS
+def load_benchmark_data(lenient=True, max_per_dataset=None, seed=42, datasets=None,
+                        total_samples=None, pattern_balanced=False, profiling_models=None,
+                        gt_file=GT_FILE):
     items = []
-    for (uid, ds, model), info in gt_info.items():
-        if ds not in active_datasets:
+    for row in read_rows(gt_file):
+        if datasets and row["dataset"] not in datasets:
             continue
-        if profiling_models and model not in profiling_models:
+        if profiling_models and row["profiling_model"] not in profiling_models:
             continue
-        text_key = (uid, ds)
-        if text_key not in text_data:
-            continue
-        items.append({
-            "user_id": uid,
-            "dataset": ds,
-            "profiling_model": model,
-            "profile": text_data[text_key]["profile"],
-            "history": text_data[text_key]["history"],
-            "gt_label": info["gt_label"],
-            "gt_binary": "faithful" if info["gt_label"] == 1 else "unfaithful",
-            "faithfulness_level": info["level"],
-            "gt_patterns": gt_patterns.get((uid, model), {}),
-        })
+        if (not row["profile"].strip() or not row["interaction_history_text"].strip()
+                or row["binary_label"] not in ("faithful", "unfaithful")
+                or any(row[p] not in (0, 1) for p in SHORT_P)):
+            raise ValueError(f"Invalid profile, history or label at source_index={row['source_index']}")
+        level = row["graded_level"]
+        faithful = level in ("fully_faithful", "mostly_faithful") if lenient else row["binary_label"] == "faithful"
+        items.append(dict(row, history=row["interaction_history_text"], gt_label=int(faithful),
+                          gt_binary="faithful" if faithful else "unfaithful", faithfulness_level=level,
+                          gt_patterns={p: bool(row[p]) for p in SHORT_P}))
+    if not items:
+        raise ValueError("No profiles matched the dataset/model filters")
+    active_datasets = sorted({x["dataset"] for x in items})
+    rng = np.random.RandomState(seed)
 
-    # Step 4: Sampling
-    np.random.seed(seed)
-    if total_samples:
-        # ── Pattern-balanced total sampling ──
-        if pattern_balanced:
-            items = _pattern_balanced_sample(items, total_samples, seed)
-        else:
-            # Simple stratified: proportional across datasets
-            k = min(total_samples, len(items))
-            f_items = [x for x in items if x["gt_label"] == 1]
-            uf_items = [x for x in items if x["gt_label"] == 0]
-            n_f = min(len(f_items), max(1, k // 4))
-            n_uf = min(k - n_f, len(uf_items))
-            f_idx = np.random.choice(len(f_items), size=n_f, replace=False)
-            uf_idx = np.random.choice(len(uf_items), size=n_uf, replace=False)
-            items = [f_items[i] for i in f_idx] + [uf_items[i] for i in uf_idx]
-    elif max_per_dataset:
-        sampled = []
-        for ds in active_datasets:
-            ds_items = [x for x in items if x["dataset"] == ds]
-            ds_faithful = [x for x in ds_items if x["gt_label"] == 1]
-            ds_unfaithful = [x for x in ds_items if x["gt_label"] == 0]
+    def sample(rows, limit):
+        if limit <= 0:
+            raise ValueError("Sample size must be positive")
+        if len(rows) <= limit:
+            return rows
+        pos = [r for r in rows if r["gt_label"]]
+        neg = [r for r in rows if not r["gt_label"]]
+        n = min(len(pos), max(1, limit // 4, limit - len(neg)))
+        return [pos[i] for i in rng.choice(len(pos), n, replace=False)] + [
+            neg[i] for i in rng.choice(len(neg), limit - n, replace=False)]
 
-            k = min(max_per_dataset, len(ds_items))
-
-            if ds_faithful and ds_unfaithful:
-                n_faithful = min(len(ds_faithful), max(1, k // 4))
-                n_unfaithful = min(k - n_faithful, len(ds_unfaithful))
-
-                # Priority: rare patterns (P4, P3, P5)
-                rare_uid_model = set()
-                for x in ds_unfaithful:
-                    gp = x.get("gt_patterns", {})
-                    if gp.get("P3") or gp.get("P4") or gp.get("P5"):
-                        rare_uid_model.add((x["user_id"], x["profiling_model"]))
-
-                rare_uf = [x for x in ds_unfaithful
-                           if (x["user_id"], x["profiling_model"]) in rare_uid_model]
-                other_uf = [x for x in ds_unfaithful
-                            if (x["user_id"], x["profiling_model"]) not in rare_uid_model]
-
-                n_rare = min(len(rare_uf), n_unfaithful)
-                selected_uf = rare_uf[:n_rare]
-
-                n_remaining = n_unfaithful - n_rare
-                if n_remaining > 0 and other_uf:
-                    u_idx = np.random.choice(len(other_uf), size=min(n_remaining, len(other_uf)), replace=False)
-                    selected_uf.extend(other_uf[i] for i in u_idx)
-
-                f_idx = np.random.choice(len(ds_faithful), size=n_faithful, replace=False)
-                sampled.extend(ds_faithful[i] for i in f_idx)
-                sampled.extend(selected_uf)
-            else:
-                indices = np.random.choice(len(ds_items), size=k, replace=False)
-                sampled.extend(ds_items[i] for i in indices)
-        items = sampled
+    if total_samples is not None:
+        if total_samples <= 0:
+            raise ValueError("total_samples must be positive")
+        items = (_pattern_balanced_sample(items, total_samples, seed) if pattern_balanced
+                 else sample(items, total_samples))
+    elif max_per_dataset is not None:
+        items = [x for ds in active_datasets
+                 for x in sample([r for r in items if r["dataset"] == ds], max_per_dataset)]
 
     # Print stats
     mode = "LENIENT" if lenient else "STRICT"
@@ -343,13 +217,22 @@ def load_benchmark_data(
 
 
 if __name__ == "__main__":
-    import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--lenient", action="store_true", default=True)
-    parser.add_argument("--strict", action="store_true")
-    parser.add_argument("--max_per_dataset", type=int, default=None)
+    parser.add_argument("--gt_file", type=Path, default=GT_FILE)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--lenient", action="store_true")
+    parser.add_argument("--max_per_dataset", type=int)
+    parser.add_argument("--export_reversed", type=Path)
     args = parser.parse_args()
-
-    lenient = not args.strict
-    records = load_benchmark_data(lenient=lenient, max_per_dataset=args.max_per_dataset)
-    print(f"\nSample: {records[0]['user_id'][:16]}... label={records[0]['gt_binary']}")
+    if args.export_reversed:
+        with args.export_reversed.open("x", encoding="utf-8") as out:
+            for row in read_rows(args.gt_file):
+                events = split_history(row["interaction_history_text"])
+                prompt_input = dict(source_index=row["source_index"], dataset=row["dataset"],
+                                    profiling_model=row["profiling_model"],
+                                    interaction_history_text=render_history(reversed(events)))
+                print(json.dumps(prompt_input, ensure_ascii=False), file=out)
+    if args.check:
+        check_release(args.gt_file)
+        print("Labels and evidence match the profiles by source_index.")
+    load_benchmark_data(args.lenient, args.max_per_dataset, gt_file=args.gt_file)

@@ -62,7 +62,7 @@ GitHub includes [data/final_labels.csv](data/final_labels.csv). To work with the
 | `final_labels.csv` | Profile ID, final labels, scores, and score source (`score_source`) | Compute summary statistics, filter profiles, and calculate evaluation metrics. |
 | `evidence.jsonl` | Labels for each of P1–P5, claims flagged as errors, and supporting quotes from the interaction history | Trace each judgment to its evidence and compare annotation rounds. |
 
-**Join all three files on `source_index`.** Each file contains one row per profile and the same 1,060 unique profile IDs. Use `history_id` to group profiles based on the same interaction history. Multiple profiles can share one history.
+**Join all three files on `source_index`.** Each file contains one row per profile and the same 1,021 unique profile IDs after exact deduplication of profile and history pairs. The JSONL filename retains the original count for compatibility. Use `history_id` to group profiles based on the same interaction history. Multiple profiles can share one history.
 
 ### GitHub Sample
 
@@ -73,25 +73,22 @@ The repository includes two sample JSON files. Each has a `metadata` object and 
 | [adjudicated_annotations.json](data_json/adjudicated_annotations.json) | Final profile labels, scores, and pattern flags under `adjudicated_annotation` |
 | [evidence_annotations.json](data_json/evidence_annotations.json) | Claim checks and explanations under `annotation.claim_checks` and `annotation.summary` |
 
-Use `dataset`, `user_id`, and `profiling_model` together to identify a profile. The full release is planned for paper acceptance. Original reviews and item metadata remain subject to each provider's terms.
+Use `dataset`, `user_id`, and `profiling_model` together to identify a profile. Original reviews and item metadata remain subject to each provider's terms.
 
 ### Quick Start
 
-From the repository root, inspect the sample with Python's standard library. This requires no API credentials.
+After [installation](#installation), run these commands from the repository root. The first command checks all three release files. Random and Majority only need `data/faithprofile_1060.jsonl`. None of these commands calls a model.
 
 ```bash
-python - <<'PY'
-import json
-from collections import Counter
-from pathlib import Path
-
-data = json.loads(Path("data_json/adjudicated_annotations.json").read_text(encoding="utf-8"))
-labels = Counter(row["adjudicated_annotation"]["binary_label"] for row in data["results"])
-print(dict(sorted(labels.items())))
-PY
+python causal_faithfulness/baselines/bench_data_loader.py --check
+python run_benchmark.py --method random
+python run_benchmark.py --method majority
+python run_benchmark.py --method eval --eval_predictions benchmark_results/random_preds.json
 ```
 
-Expected output is `{'faithful': 9, 'unfaithful': 21}`.
+The deduplicated release contains **1,021 profiles** across TripAdvisor (436), Yelp2019 (404), and Amazon Movies & TV (181). Strict evaluation uses `binary_label` and counts 21 faithful profiles. With `--lenient`, the runner counts both `fully_faithful` and `mostly_faithful` as faithful (275 profiles).
+
+Use `--max_items 10` for ten profiles in total, `--gt_file path/to/profiles.jsonl` for another release-format input, or `--dry_run` to check loading without inference. The runner saves metrics to `benchmark_results/benchmark_results.json` and predictions to separate method files. Use a different `--output_dir` per run to keep previous metrics. For external predictions, supply a JSON array of objects with `source_index` and `pred_label` (1 for faithful, 0 for unfaithful).
 
 ## Counterfactual-based Temporal Faithfulness
 
@@ -107,6 +104,8 @@ The final score combines validity and sensitivity through **S<sub>CTF</sub> = S<
 
 ## Installation
 
+Use Python 3.10 or later. The shell examples use Bash.
+
 ```bash
 git clone https://github.com/ShawnChenn/FaithProfileBench.git
 cd FaithProfileBench
@@ -117,89 +116,90 @@ python -m pip install requests numpy scikit-learn
 
 ### API configuration
 
-For `api_a`, replace the placeholder chat completions URL in both [1_dynamic_preference_extractor.py](causal_faithfulness/baselines/1_dynamic_preference_extractor.py) and [llm_utils.py](causal_faithfulness/baselines/llm_utils.py). Set the token in your shell.
+For API-based evaluation, set a full chat completions endpoint and a token. Only use an endpoint authorized to receive the profile and review text. Choose an available model with `--model`.
 
 ```bash
+export LLM_API_URL="https://your-provider.example/v1/chat/completions"
 export LLM_API_TOKEN="your-token"
 ```
 
 ## How to Run
 
-### Prepare the inputs
+### Prepare CTF inputs
 
-The CTF pipeline requires profile text and interaction histories in addition to the sample annotations.
+Step 1 reads the original profiles directly from `data/faithprofile_1060.jsonl`. Step 2 reads the numbered entries in `interaction_history_text`. To prepare reversed histories for profile generation, run the following once with a new output path.
 
-- **Original profiles** — Save a JSON array as `original_profiles.json`. Each record should include `user_id`, `original_profiling_model`, `dataset`, and `profile`.
-- **Counterfactual profiles** — Generate profiles from chronologically reversed histories and save them as `counterfactual_profiles.json`. Step 1 matches records by `user_id` and `original_profiling_model`. Run one dataset at a time.
-- **Histories** — Place the original JSONL files under the paths in [DATASET_PATHS](causal_faithfulness/baselines/llm_utils.py). For TripAdvisor, use `datasets/TripAdvisor/train_with_labels_len70.jsonl`. Keep `historyList`, `reviewList`, `categoryList`, and `ratingList` aligned for each `user_id`.
+```bash
+python causal_faithfulness/baselines/bench_data_loader.py --export_reversed reversed_histories.jsonl
+```
+
+Generate a new profile for each reversed history using the corresponding profiling model and original profiling prompt. Save the results as `counterfactual_profiles.jsonl`, with one object per line containing the original `source_index` and the newly generated `profile`. The release does not include these counterfactual profiles. You can supply a subset to evaluate only those IDs.
 
 ### Run the three stages
 
-Run these Bash commands from the repository root. The current wrapper calls functions missing from stages 2 and 3, so use the individual scripts.
+The wrapper runs extraction, grounding, and scoring. For a small test, add `--max_users 5`. Use a new output directory for each input or model change.
 
 ```bash
 B=causal_faithfulness/baselines
 OUT=benchmark_results/ctf_output
-mkdir -p "$OUT"
-
-python "$B/1_dynamic_preference_extractor.py" \
-  --original original_profiles.json \
-  --counterfactual counterfactual_profiles.json \
-  --output "$OUT/step1_extracted_claims.json" --backend api_a
-
-python "$B/2_temporal_fact_grounder.py" \
-  --extracted_claims "$OUT/step1_extracted_claims.json" \
-  --output "$OUT/step2_grounded_claims.json" \
-  --base_dir . --backend api_a --concurrency 5 --resume
-
-python "$B/3_temporal_disorder_detector.py" \
-  --grounded_claims "$OUT/step2_grounded_claims.json" \
-  --output "$OUT/step3_ctf_scores.json" \
-  --backend api_a --concurrency 5 --resume
+python "$B/run_ctf_evaluation.py" --counterfactual_profiles counterfactual_profiles.jsonl --output_dir "$OUT" --backend api_a --concurrency 5
 ```
+
+To resume grounding or scoring after extraction, add `--start_from_step 2 --resume` to the same command.
 
 ### Evaluate P4 and P5
 
-Use `--gt_from_ctf` only when the original profiles carry gold labels in `active_patterns`. Missing labels default to an empty list. The first command uses fixed thresholds. Use the sweep on validation data to select thresholds.
+The evaluator matches Step 3 results to release labels by `source_index`. The optional `--gt_from_ctf` flag reads the P4/P5 flags carried through from Step 1. Use the sweep only on validation data.
 
 ```bash
 python "$B/eval_ctf_patterns.py" \
-  --ctf_results "$OUT/step3_ctf_scores.json" --gt_from_ctf \
+  --ctf_results "$OUT/step3_ctf_scores.json" \
   --ablation hybrid_p4valid --threshold_p4 0.51 --threshold_p5 0.67
 
 python "$B/eval_ctf_patterns.py" \
-  --ctf_results "$OUT/step3_ctf_scores.json" --gt_from_ctf \
+  --ctf_results "$OUT/step3_ctf_scores.json" \
   --ablation hybrid_p4valid --sweep
 ```
 
 ### Baselines
 
-[run_benchmark.py](run_benchmark.py) uses [bench_data_loader.py](causal_faithfulness/baselines/bench_data_loader.py) to join labels with source profiles and histories. Prepare those files before running the benchmark. See the [baseline scripts](causal_faithfulness/baselines/) for model-specific dependencies and checkpoints.
+All commands below use the release JSONL. Add `--dry_run` to test the data path without API calls, checkpoints, or GPU inference. The standalone StepJudge, PPL, MiniCheck and AlignScore scripts default to lenient labels. The examples use `--strict` for consistency with the unified runner.
+
+PPL requires PyTorch, Transformers and Accelerate. MiniCheck and AlignScore require their respective packages and model weights. The standalone LLM judge evaluates up to 100 profiles by default. Use `--max_users 1021` for the full release.
 
 ```bash
-# Random baseline
-python run_benchmark.py --method random
+# Small API evaluations
+python run_benchmark.py --method llm --max_items 10
+python run_benchmark.py --method stepjudge --max_items 10
 
 # LLM-as-a-Judge baseline
 python causal_faithfulness/baselines/llm_as_a_judge.py
 
 # StepJudge baseline
-python causal_faithfulness/baselines/step_judge_baseline.py \
+python causal_faithfulness/baselines/step_judge_baseline.py --strict \
   --total_samples 200 --datasets TripAdvisor Yelp2019 \
   --pattern_balanced --concurrency 5
 
 # PPL baseline
-python causal_faithfulness/baselines/spirit_ppl_baseline.py \
+python causal_faithfulness/baselines/spirit_ppl_baseline.py --strict \
   --model_name lmsys/vicuna-7b-v1.5 --threshold 15.0
 
 # MiniCheck baseline
-python causal_faithfulness/baselines/minicheck_baseline.py \
+python causal_faithfulness/baselines/minicheck_baseline.py --strict \
   --model_name flan-t5-large --threshold 0.06
 
 # AlignScore baseline
-python causal_faithfulness/baselines/alignscore_baseline.py \
+python causal_faithfulness/baselines/alignscore_baseline.py --strict \
   --ckpt_path ./AlignScore-large.ckpt --threshold 0.5
 ```
+
+### Offline tests
+
+```bash
+python -m unittest -v test_release
+```
+
+The tests use simulated model responses and verify the local release when the JSONL files are present.
 
 ## Project Structure
 

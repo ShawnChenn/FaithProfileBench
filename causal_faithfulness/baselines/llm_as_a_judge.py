@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
+import os
 import hashlib
 import argparse
 import json
@@ -11,7 +12,7 @@ import requests
 
 # ──────────────────── Configuration ────────────────────
 TOKEN = os.environ.get("LLM_API_TOKEN", "")
-URL = "https://YOUR_LLM_API_URL/chat/completions"
+URL = os.getenv("LLM_API_URL", "")
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
@@ -315,7 +316,7 @@ def main():
     global MODEL, LLM_BACKEND
 
     parser = argparse.ArgumentParser(description="LLM-as-a-Judge Faithfulness Evaluation")
-    parser.add_argument("--dataset", type=str, default="amazon",
+    parser.add_argument("--dataset", type=str, default=None,
                         choices=["amazon", "tripadvisor", "yelp"],
                         help="Dataset to evaluate: amazon, tripadvisor, or yelp")
     parser.add_argument("--profiles", type=str, nargs='+', default=None,
@@ -329,11 +330,40 @@ def main():
                         help="Max number of users to evaluate (default: 100)")
     parser.add_argument("--backend", type=str, default="api_a", choices=["api_a", "api_b"],
                         help="LLM backend: 'api_a' or 'api_b'")
+    parser.add_argument("--dry_run", action="store_true")
     args = parser.parse_args()
 
     MODEL = args.model
     LLM_BACKEND = args.backend
 
+    if not args.profiles and not args.history:
+        from bench_data_loader import load_benchmark_data
+        names = {"amazon": "Amazon Movies&TV", "tripadvisor": "TripAdvisor", "yelp": "Yelp2019"}
+        rows = load_benchmark_data(lenient=False, total_samples=args.max_users,
+                                   datasets=[names[args.dataset]] if args.dataset else None)
+        if args.dry_run:
+            return
+        if args.backend == "api_a" and not (URL and TOKEN):
+            parser.error("Set LLM_API_URL and LLM_API_TOKEN")
+        results = []
+        for row in rows:
+            raw = call_llm(build_faithfulness_prompt(row["profile"], row["history"]))
+            parsed = parse_judge_output(raw)
+            flags = {k[:2]: v["score"] <= 3 for k, v in parsed.items()
+                     if k.startswith(("P1_", "P2_", "P3_", "P4_", "P5_"))}
+            if len(flags) != 5:
+                raise ValueError(f"Incomplete judgment for source_index={row['source_index']}")
+            results.append(dict(source_index=row["source_index"], user_id=row["user_id"],
+                                dataset=row["dataset"], profiling_model=row["profiling_model"],
+                                pred_label=int(not any(flags.values())), pattern_labels=flags,
+                                judge_output=parsed))
+        output = Path(args.output_dir) / "judge_predictions.json"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"Saved {len(results)} predictions to {output}")
+        return
+
+    args.dataset = args.dataset or "amazon"
     # Resolve dataset config
     ds_config = DATASET_CONFIGS[args.dataset]
     profile_files = args.profiles if args.profiles else ds_config["profiles"]

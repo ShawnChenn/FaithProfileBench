@@ -80,15 +80,10 @@ def semantic_align(cf_seq: List[str], target_seq: List[str],
 
     raw = call_llm(build_alignment_prompt(cf_seq, target_seq), backend, model)
     if not raw:
-        return {"aligned_pairs": [], "alignment_score": 0,
-                "P_align": 0.0, "R_align": 0.0, "sensitivity_score": 0.0,
-                "max_possible_score": len(target_seq), "error": "Empty LLM response"}
-
+        raise ValueError("Empty model response")
     result = parse_json_response(raw)
     if result.get("parse_error"):
-        result.setdefault("aligned_pairs", [])
-        result["alignment_score"] = 0
-
+        raise ValueError("Unparseable model response")
     result["raw_output"] = raw
     m = result.get("alignment_score", 0)
 
@@ -193,6 +188,7 @@ def process_one_user(user_record: Dict, backend: str, model: str,
 
     return {
         "user_id": user_record['user_id'],
+        **({"source_index": user_record["source_index"]} if "source_index" in user_record else {}),
         "original_profiling_model": user_record.get('original_profiling_model', ''),
         "dataset": user_record.get('dataset', ''),
         "active_patterns": user_record.get('active_patterns', []),
@@ -227,7 +223,7 @@ def process_one_user(user_record: Dict, backend: str, model: str,
 
 # ══════════════════ CLI ══════════════════
 
-def main():
+def main(argv=None):
     import argparse
     parser = argparse.ArgumentParser(description="Step 3: Temporal sensitivity evaluation + CTF scoring")
     parser.add_argument("--grounded_claims", required=True, help="Output from Step 2")
@@ -241,31 +237,34 @@ def main():
                         help="V3: use full grounded_sequence for alignment (default)")
     parser.add_argument("--event-sequence-only", action="store_false", dest="use_full_grounded",
                         help="Legacy V2: use event_sequence only")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     with open(args.grounded_claims, 'r', encoding='utf-8') as f:
         data = json.load(f)
     if args.max_users:
         data = data[:args.max_users]
 
-    # Resume
-    results, done_keys = [], set()
-    if args.resume and Path(args.output).exists():
-        try:
-            with open(args.output, 'r', encoding='utf-8') as f:
-                results = json.load(f)
-            done_keys = {(r['user_id'], r.get('original_profiling_model', '')) for r in results}
-            print(f"[resume] {len(results)} existing results")
-        except Exception:
-            results, done_keys = [], set()
+    def key(row):
+        return row.get("source_index", (row["user_id"], row.get("original_profiling_model", "")))
 
-    todo = [r for r in data if (r.get('user_id', ''), r.get('original_profiling_model', '')) not in done_keys]
+    if not data or len(set(map(key, data))) != len(data):
+        raise ValueError("Empty or duplicate stage inputs")
+    results = []
+    if args.resume and Path(args.output).exists():
+        results = json.loads(Path(args.output).read_text(encoding="utf-8"))
+    done_keys = set(map(key, results))
+    if len(done_keys) != len(results) or not done_keys.issubset(set(map(key, data))):
+        raise ValueError("Incompatible resume file")
+    todo = [r for r in data if key(r) not in done_keys]
     print(f"Step3: total={len(data)} | done={len(done_keys)} | todo={len(todo)} | concurrency={args.concurrency}")
 
     worker = partial(process_one_user, backend=args.backend, model=args.model,
                      use_full_grounded=args.use_full_grounded)
     results = run_batch(todo, worker, concurrency=args.concurrency,
                         output_path=args.output, existing_results=results)
+
+    if len(results) != len(data):
+        raise RuntimeError(f"Processed {len(results)} of {len(data)} inputs")
 
     # Summary
     scored = [r for r in results if not r['ctf_scores'].get('abstain')]

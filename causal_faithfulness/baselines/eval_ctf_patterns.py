@@ -42,7 +42,7 @@ from sklearn.metrics import (
 # ── Paths ──
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent.parent
-GT_FILE = PROJECT_ROOT / "data_json" / "adjudicated_annotations.json"
+from bench_data_loader import GT_FILE, read_rows
 
 PATTERN_MAP = {
     "P4": "pattern_4_temporal_event_distortion",
@@ -51,31 +51,22 @@ PATTERN_MAP = {
 
 
 # ──────────────────── Data Loading ────────────────────
-def load_gt_patterns() -> Dict[Tuple[str, str], Dict[str, bool]]:
-    """Load GT P4/P5 labels from adjudicated_annotations.json."""
-    with GT_FILE.open("r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    gt = {}
-    for r in data.get("results", []):
-        uid = r["user_id"]
-        model = r.get("profiling_model", "")
-        patterns = r.get("adjudicated_annotation", {}).get("patterns", {})
-        gt[(uid, model)] = {
-            "P4": patterns.get("pattern_4_temporal_event_distortion", False),
-            "P5": patterns.get("pattern_5_unsupported_temporal_evolution", False),
-        }
-    return gt
+def profile_key(row):
+    if "source_index" in row:
+        return int(row["source_index"])
+    return row["user_id"], row.get("profiling_model", row.get("original_profiling_model", ""))
 
 
-def load_gt_from_ctf_results(ctf_results: List[Dict]) -> Dict[Tuple[str, str], Dict[str, bool]]:
+def load_gt_patterns():
+    return {r["source_index"]: {p: bool(r[p]) for p in ("P4", "P5")} for r in read_rows(GT_FILE)}
+
+
+def load_gt_from_ctf_results(ctf_results: List[Dict]) -> Dict[object, Dict[str, bool]]:
     """Load GT P4/P5 labels from CTF results' active_patterns field."""
     gt = {}
     for r in ctf_results:
-        uid = r.get("user_id", "")
-        model = r.get("profiling_model", r.get("original_profiling_model", ""))
-        active = r.get("active_patterns", [])
-        gt[(uid, model)] = {
+        active = r["active_patterns"]
+        gt[profile_key(r)] = {
             "P4": "P4" in active,
             "P5": "P5" in active,
         }
@@ -92,18 +83,16 @@ def load_ctf_results(path: Path) -> List[Dict]:
     return data.get("results", data.get("data", []))
 
 
-def load_stepjudge_predictions(path: Path) -> Dict[Tuple[str, str], Dict]:
+def load_stepjudge_predictions(path: Path) -> Dict[object, Dict]:
     """Load StepJudge predictions for comparison."""
     with path.open("r", encoding="utf-8") as f:
         data = json.load(f)
     preds = {}
     for r in data.get("results", []):
-        uid = r["user_id"]
-        model = r.get("profiling_model", "")
         # Support both P4_pred/P5_pred and pattern_labels.P4/P5 formats
         p4 = r.get("P4_pred", r.get("pattern_labels", {}).get("P4", False))
         p5 = r.get("P5_pred", r.get("pattern_labels", {}).get("P5", False))
-        preds[(uid, model)] = {"P4": p4, "P5": p5}
+        preds[profile_key(r)] = {"P4": p4, "P5": p5}
     return preds
 
 
@@ -113,7 +102,7 @@ def ctf_to_pattern_predictions(
     threshold_p4: float = 0.5,
     threshold_p5: float = 0.5,
     ablation: str = None,
-) -> Dict[Tuple[str, str], Dict[str, bool]]:
+) -> Dict[object, Dict[str, bool]]:
     """
     Convert CTF scores to binary P4/P5 predictions.
 
@@ -140,13 +129,10 @@ def ctf_to_pattern_predictions(
     """
     preds = {}
     for r in ctf_results:
-        uid = r.get("user_id", "")
-        # profile_id may be stored as model or original_profiling_model in different places
-        model = r.get("profiling_model", r.get("original_profiling_model", r.get("model", "")))
         scores = r.get("ctf_scores", {})
 
         if scores.get("abstain", False):
-            preds[(uid, model)] = {"P4": False, "P5": False}
+            preds[profile_key(r)] = {"P4": False, "P5": False}
             continue
 
         s_valid = scores.get("S_valid", 1.0)
@@ -183,7 +169,7 @@ def ctf_to_pattern_predictions(
             else:
                 pred_p5 = (1.0 - s_sens) > threshold_p5
 
-        preds[(uid, model)] = {"P4": bool(pred_p4), "P5": bool(pred_p5)}
+        preds[profile_key(r)] = {"P4": bool(pred_p4), "P5": bool(pred_p5)}
 
     return preds
 
@@ -233,7 +219,7 @@ def sweep_thresholds(
     n_points: int = 50,
 ) -> Tuple[float, Dict]:
     """Sweep threshold to find optimal F1 for a pattern."""
-    best_f1 = 0
+    best_f1 = -1
     best_threshold = 0.5
     best_metrics = {}
 
@@ -288,7 +274,7 @@ def main():
     parser.add_argument("--sweep", action="store_true",
                         help="Sweep thresholds to find optimal F1")
     parser.add_argument("--gt_from_ctf", action="store_true",
-                        help="Use active_patterns from CTF results as GT (instead of adjudicated_annotations.json)")
+                        help="Use active_patterns from CTF results as GT (instead of faithprofile_1060.jsonl)")
     args = parser.parse_args()
 
     # Load CTF results first (needed if --gt_from_ctf)
@@ -297,13 +283,19 @@ def main():
     ctf_results = load_ctf_results(ctf_path)
     print(f"  Loaded {len(ctf_results)} CTF results")
 
+    keys = set(map(profile_key, ctf_results))
+    if not keys or len(keys) != len(ctf_results):
+        raise ValueError("Empty CTF file or duplicate profile IDs")
     # Load GT
     if args.gt_from_ctf:
         print("Loading GT from CTF results (active_patterns)...")
         gt = load_gt_from_ctf_results(ctf_results)
     else:
-        print("Loading GT from adjudicated_annotations.json...")
+        print("Loading GT from faithprofile_1060.jsonl...")
         gt = load_gt_patterns()
+        if not keys.issubset(gt):
+            raise ValueError("Missing source_index in release. For legacy pairs use --gt_from_ctf.")
+        gt = {k: gt[k] for k in keys}
     n_p4 = sum(1 for v in gt.values() if v["P4"])
     n_p5 = sum(1 for v in gt.values() if v["P5"])
     print(f"  GT: {len(gt)} profiles, P4={n_p4}, P5={n_p5}")

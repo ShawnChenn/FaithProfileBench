@@ -94,11 +94,10 @@ def ground_claims(claims: List[str], history: str, backend: str = "api_a", model
         return {"grounded_claims": [], "summary": {"total_claims": 0, "grounded_count": 0, "grounding_rate": 0.0}}
     raw = call_llm(build_grounding_prompt(claims, history), backend, model)
     if not raw:
-        return {"grounded_claims": [], "summary": {"total_claims": len(claims), "grounded_count": 0, "grounding_rate": 0.0}, "error": "Empty LLM response"}
+        raise ValueError("Empty model response")
     result = parse_json_response(raw)
     if result.get("parse_error"):
-        result.setdefault("grounded_claims", [])
-        result.setdefault("summary", {"total_claims": len(claims), "grounded_count": 0, "grounding_rate": 0.0})
+        raise ValueError("Unparseable model response")
     result["raw_output"] = raw
     return result
 
@@ -155,14 +154,20 @@ def process_one_user(user_record: Dict, all_histories: Dict,
     user_id = user_record['user_id']
     dataset = user_record.get('dataset', '')
 
-    # Get history
-    if dataset not in all_histories or user_id not in all_histories.get(dataset, {}):
-        return None
-
-    raw_record = all_histories[dataset][user_id]
-    ori_history = format_history(raw_record)
-    cf_record = _apply_perturbation(raw_record, perturbation, user_id)
-    cf_history = format_history(cf_record)
+    if "source_index" in user_record:
+        from bench_data_loader import render_history, split_history
+        row = all_histories[user_record["source_index"]]
+        if (row["user_id"], row["dataset"], row["profiling_model"]) != (
+                user_id, dataset, user_record["original_profiling_model"]):
+            raise ValueError("Stage 1 profile does not match release row")
+        ori_history = row["interaction_history_text"]
+        events = split_history(ori_history)
+        cf = _apply_perturbation({"historyList": events}, perturbation, user_id)
+        cf_history = render_history(cf["historyList"])
+    else:
+        raw_record = all_histories[dataset][user_id]
+        ori_history = format_history(raw_record)
+        cf_history = format_history(_apply_perturbation(raw_record, perturbation, user_id))
 
     ori_claims = user_record['original'].get('dynamic_claims', [])
     cf_claims = user_record['counterfactual'].get('dynamic_claims', [])
@@ -202,9 +207,10 @@ def process_one_user(user_record: Dict, all_histories: Dict,
     return {
         "user_id": user_id,
         "dataset": dataset,
+        **({"source_index": user_record["source_index"]} if "source_index" in user_record else {}),
         "original_profiling_model": user_record.get('original_profiling_model', ''),
         "active_patterns": user_record.get('active_patterns', []),
-        "grounding_model": LLM_DEFAULT_MODEL,
+        "grounding_model": model,
         "original": {
             "dynamic_claims": ori_claims,
             "grounding_result": ori_grc,
@@ -236,7 +242,7 @@ def process_one_user(user_record: Dict, all_histories: Dict,
 
 # ══════════════════ CLI ══════════════════
 
-def main():
+def main(argv=None):
     import argparse
     parser = argparse.ArgumentParser(description="Step 2: Ground dynamic claims against interaction history")
     parser.add_argument("--extracted_claims", required=True, help="Output from Step 1")
@@ -249,36 +255,45 @@ def main():
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--perturbation", default="reverse",
                         choices=["reverse", "none", "shuffle", "recency", "local_swap"])
-    args = parser.parse_args()
+    parser.add_argument("--history", type=Path, help="Release JSONL with interaction_history_text")
+    args = parser.parse_args(argv)
 
     with open(args.extracted_claims, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
-    all_histories = load_all_histories(args.base_dir)
+    if data and "source_index" in data[0]:
+        from bench_data_loader import read_rows
+        path = args.history or Path(args.base_dir) / "data" / "faithprofile_1060.jsonl"
+        all_histories = {r["source_index"]: r for r in read_rows(path)}
+    else:
+        all_histories = load_all_histories(args.base_dir)
     if not all_histories:
         raise RuntimeError("No dataset histories loaded!")
 
     if args.max_users:
         data = data[:args.max_users]
 
-    # Resume
-    results, done_keys = [], set()
-    if args.resume and Path(args.output).exists():
-        try:
-            with open(args.output, 'r', encoding='utf-8') as f:
-                results = json.load(f)
-            done_keys = {(r['user_id'], r.get('original_profiling_model', '')) for r in results}
-            print(f"[resume] {len(results)} existing results")
-        except Exception:
-            results, done_keys = [], set()
+    def key(row):
+        return row.get("source_index", (row["user_id"], row.get("original_profiling_model", "")))
 
-    todo = [r for r in data if (r.get('user_id', ''), r.get('original_profiling_model', '')) not in done_keys]
+    if not data or len(set(map(key, data))) != len(data):
+        raise ValueError("Empty or duplicate stage inputs")
+    results = []
+    if args.resume and Path(args.output).exists():
+        results = json.loads(Path(args.output).read_text(encoding="utf-8"))
+    done_keys = set(map(key, results))
+    if len(done_keys) != len(results) or not done_keys.issubset(set(map(key, data))):
+        raise ValueError("Incompatible resume file")
+    todo = [r for r in data if key(r) not in done_keys]
     print(f"Step2: total={len(data)} | done={len(done_keys)} | todo={len(todo)} | concurrency={args.concurrency}")
 
     worker = partial(process_one_user, all_histories=all_histories,
                      backend=args.backend, model=args.model, perturbation=args.perturbation)
     results = run_batch(todo, worker, concurrency=args.concurrency,
                         output_path=args.output, existing_results=results)
+
+    if len(results) != len(data):
+        raise RuntimeError(f"Processed {len(results)} of {len(data)} inputs")
 
     # Summary
     if results:

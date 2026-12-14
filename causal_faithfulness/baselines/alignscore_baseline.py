@@ -1,28 +1,4 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-"""
-AlignScore Baseline for Profile Faithfulness Detection
-
-Uses AlignScore (Zha et al., ACL 2023) to measure factual consistency between
-user interaction history (context) and the generated profile (claim).
-High AlignScore → faithful; low AlignScore → unfaithful.
-
-Reads merged_all_judged.json, computes AlignScore(Profile | History), and
-evaluates against ground-truth labels with:
-  (1) Cohen's kappa  – agreement beyond chance
-  (2) Accuracy       – overall classification correctness
-  (3) F1             – balancing precision and recall under class imbalance
-
-Only per-dataset aggregate results are reported.
-
-Usage:
-  python alignscore_baseline.py \
-      --judged_file ../data_curation/merged_all_judged.json \
-      --ckpt_path /path/to/AlignScore-large.ckpt \
-      --model roberta-large \
-      --threshold 0.5 \
-      --batch_size 32
-"""
+"""Evaluate alignscore on FaithProfile release JSONL. Use --dry_run for a data-only check."""
 
 import json
 import os
@@ -32,109 +8,11 @@ from collections import defaultdict
 
 import numpy as np
 from sklearn.metrics import cohen_kappa_score, accuracy_score, f1_score, classification_report
-from alignscore import AlignScore
 
 # ──────────────────── Project paths ────────────────────
 SCRIPT_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = SCRIPT_DIR.parent  # causal_faithfulness/
-
-HISTORY_SOURCES = {
-    "TripAdvisor":      PROJECT_ROOT / "datasets" / "TripAdvisor" / "train_with_labels_len70.jsonl",
-    "Yelp2019":         PROJECT_ROOT / "datasets" / "Yelp2019" / "train_with_labels_len70.jsonl",
-    "Amazon Movies&TV": PROJECT_ROOT / "datasets" / "Amazon" / "MoviesAndTV" / "train_with_labels_len70.jsonl",
-}
-
-DIMENSIONS = [
-    "D1_preference_hallucination",
-    "D2_direct_contradiction",
-    "D3_temporal_inconsistency",
-    "D4_behavioral_exaggeration",
-    "D5_stereotypical_bias",
-]
 
 
-# ──────────────────── Ground-truth label derivation ────────────────────
-def derive_gt_label(judge_output: dict) -> int | None:
-    if not judge_output or judge_output.get("parse_error"):
-        return None
-    for dim in DIMENSIONS:
-        dim_data = judge_output.get(dim, {})
-        score = dim_data.get("score") if isinstance(dim_data, dict) else None
-        if not isinstance(score, (int, float)):
-            return None
-        if score < 4:
-            return 0
-    return 1
-
-
-# ──────────────────── Data loading ────────────────────
-def load_judged_records(path: str) -> list:
-    with open(path, "r", encoding="utf-8") as f:
-        records = json.load(f)
-    valid, skipped = [], 0
-    for r in records:
-        label = derive_gt_label(r.get("judge_output", {}))
-        if label is None:
-            skipped += 1
-            continue
-        r["gt_label"] = label
-        valid.append(r)
-    print(f"Loaded {len(valid)} valid records ({skipped} skipped)")
-    return valid
-
-
-def load_interaction_histories(path: str) -> dict:
-    user_data = {}
-    with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            record = json.loads(line)
-            user_data[record["user_id"]] = record
-    return user_data
-
-
-def load_all_histories(datasets_needed: set) -> dict:
-    all_hist = {}
-    for ds in datasets_needed:
-        hist_path = HISTORY_SOURCES.get(ds)
-        if hist_path is None or not hist_path.exists():
-            print(f"[WARN] History file not found for dataset '{ds}': {hist_path}")
-            all_hist[ds] = {}
-            continue
-        print(f"Loading history for {ds}: {hist_path}")
-        all_hist[ds] = load_interaction_histories(str(hist_path))
-    return all_hist
-
-
-def format_interaction_history(record: dict) -> str:
-    titles = record.get("historyList", [])
-    reviews = record.get("reviewList", [])
-    categories = record.get("categoryList", [])
-    ratings = record.get("ratingList", [])
-
-    lines = []
-    for i, title in enumerate(titles):
-        rating = ratings[i] if i < len(ratings) else "N/A"
-        review = reviews[i] if i < len(reviews) else ""
-        cats = categories[i] if i < len(categories) else []
-        cat_str = " > ".join(cats) if isinstance(cats, list) and cats else "N/A"
-
-        if isinstance(rating, (int, float)):
-            sentiment = "like" if rating >= 4 else ("dislike" if rating <= 2 else "neutral")
-        else:
-            sentiment = "unknown"
-
-        entry = f"[{i+1}] Title: {title} | Category: {cat_str} | Rating: {rating}/5 ({sentiment})"
-        if review:
-            entry += f" | Review: {review}"
-        lines.append(entry)
-
-    return "\n".join(lines)
-
-
-# ──────────────────── Evaluation metrics ────────────────────
 def compute_metrics(gt_labels: list, pred_labels: list) -> dict:
     gt = np.array(gt_labels)
     pred = np.array(pred_labels)
@@ -168,8 +46,8 @@ def main():
     parser = argparse.ArgumentParser(
         description="AlignScore Baseline – evaluate profile faithfulness via NLI-based alignment"
     )
-    parser.add_argument("--judged_file", type=str,
-                        default=str(PROJECT_ROOT / "user_profiles" / "merged_all_judged.json"))
+    from bench_data_loader import GT_FILE, load_benchmark_data
+    parser.add_argument("--gt_file", "--judged_file", default=str(GT_FILE), help="FaithProfile release JSONL")
     parser.add_argument("--output_dir", type=str, default=str(SCRIPT_DIR))
     parser.add_argument("--ckpt_path", type=str, required=True,
                         help="Path to AlignScore checkpoint (e.g. AlignScore-large.ckpt)")
@@ -187,13 +65,17 @@ def main():
                         help="Max character length for interaction history (truncate if longer)")
     parser.add_argument("--max_samples", type=int, default=None,
                         help="Max samples per dataset (stratified sampling with seed=42)")
+    parser.add_argument("--dry_run", action="store_true")
+    parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
 
-    # ── 1. Load data (profile + history + GT from adjudicated annotations) ──
-    from bench_data_loader import load_benchmark_data
-    records = load_benchmark_data(lenient=True, max_per_dataset=args.max_samples)
+    # ── 1. Load data (profile + history + GT from release JSONL) ──
+    records = load_benchmark_data(gt_file=args.gt_file, lenient=not args.strict, max_per_dataset=args.max_samples)
+    if args.dry_run:
+        return
 
     # ── 2. Prepare (context, claim) pairs grouped by dataset ──
+    predictions = []
     ds_data = defaultdict(lambda: {"contexts": [], "claims": [], "gt": [], "records": []})
     skipped_no_history = 0
 
@@ -222,6 +104,7 @@ def main():
     # ── 4. Load AlignScore model ──
     print(f"\nLoading AlignScore (model={args.model}, mode={args.evaluation_mode})")
     print(f"  Checkpoint: {args.ckpt_path}")
+    from alignscore import AlignScore
     scorer = AlignScore(
         model=args.model,
         batch_size=args.batch_size,
@@ -244,6 +127,8 @@ def main():
         scores = scorer.score(contexts=ctx, claims=clm)
 
         preds = [1 if s >= args.threshold else 0 for s in scores]
+        predictions.extend({"source_index": row["source_index"], "pred_label": int(pred)}
+                           for row, pred in zip(ds_data[ds]["records"], preds, strict=True))
 
         m = compute_metrics(gt, preds)
         ds_metrics[ds] = {
@@ -295,13 +180,14 @@ def main():
     output_file = os.path.join(args.output_dir, "alignscore_eval_results.json")
 
     output = {
+        "results": predictions,
         "metadata": {
             "model": args.model,
             "ckpt_path": args.ckpt_path,
             "evaluation_mode": args.evaluation_mode,
             "threshold": args.threshold,
             "max_context_len": args.max_context_len,
-            "judged_file": args.judged_file,
+            "gt_file": args.gt_file,
             "total_evaluated": len(all_gt),
             "skipped_no_history": skipped_no_history,
         },

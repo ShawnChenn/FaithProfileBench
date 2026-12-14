@@ -42,12 +42,17 @@ import os
 
 # LLM API
 TOKEN = os.environ.get("LLM_API_TOKEN", "")
-URL = "https://YOUR_LLM_API_URL/chat/completions"
+URL = os.getenv("LLM_API_URL", "")
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {TOKEN}",
 }
 DEFAULT_MODEL = "deepseek-v3.1-terminus"
+
+
+def require_api():
+    if not URL or not TOKEN:
+        raise ValueError("Set LLM_API_URL (full chat completions URL) and LLM_API_TOKEN")
 
 
 def call_llm_api(prompt: str, model: str = DEFAULT_MODEL,
@@ -392,11 +397,12 @@ def aggregate_verdicts(verdicts: List[Dict[str, str]], lenient: bool = True) -> 
 OUTPUT_PATH = Path(SCRIPT_DIR).parent.parent / "benchmark_results" / "stepjudge_preds.json"
 
 
-def _save_results(evaluated, predictions, details_list, output_path, model, lenient):
+def _save_results(evaluated, predictions, details_list, output_path, model, lenient, previous=None):
     """Save current results to disk (called after each item for resumability)."""
-    pred_output = []
+    pred_output = list(previous or [])
     for item, pred, det in zip(evaluated, predictions, details_list):
         entry = {
+            "source_index": item["source_index"],
             "user_id": item["user_id"],
             "dataset": item["dataset"],
             "profiling_model": item.get("profiling_model", ""),
@@ -421,13 +427,13 @@ def _save_results(evaluated, predictions, details_list, output_path, model, leni
             "model": model,
             "method": "step_judge",
             "lenient_aggregation": lenient,
-            "n_completed": len(evaluated),
+            "n_completed": len(pred_output),
         }, "results": pred_output}, f, ensure_ascii=False, indent=2)
 
 
 def run_step_judge(items: List[Dict], model: str, concurrency: int,
                    lenient: bool = True, output_path: Path = None,
-                   oneshot: bool = True) -> Tuple[List[Dict], List[int]]:
+                   oneshot: bool = True, previous=None) -> Tuple[List[Dict], List[int]]:
     """Run Step-Judge on all items with concurrency. Saves after each item.
     
     Args:
@@ -437,6 +443,7 @@ def run_step_judge(items: List[Dict], model: str, concurrency: int,
     if output_path is None:
         output_path = OUTPUT_PATH
 
+    require_api()
     evaluated = []
     predictions = []
     details_list = []
@@ -459,10 +466,7 @@ def run_step_judge(items: List[Dict], model: str, concurrency: int,
         raw = call_llm_api(prompt, model=model, system_prompt=SYSTEM_PROMPT,
                              temperature=0, max_tokens=3000, timeout=120)
         if not raw:
-            return (item, 1, {"reason": "api_failure",
-                              "pattern_labels": {f"P{i}": False for i in range(1, 6)},
-                              "total_claims": 0, "supported": 0,
-                              "weakly_supported": 0, "unsupported": 0, "contradicted": 0})
+            raise ValueError("api_failure")
 
         # Parse JSON response
         raw = raw.strip()
@@ -484,10 +488,7 @@ def run_step_judge(items: List[Dict], model: str, concurrency: int,
                     pass
 
         if not verdicts:
-            return (item, 1, {"reason": "parse_failure",
-                              "pattern_labels": {f"P{i}": False for i in range(1, 6)},
-                              "total_claims": 0, "supported": 0,
-                              "weakly_supported": 0, "unsupported": 0, "contradicted": 0})
+            raise ValueError("parse_failure")
 
         pred_label, details = aggregate_verdicts(verdicts, lenient=lenient)
         details["n_claims_extracted"] = len(verdicts)
@@ -534,7 +535,7 @@ def run_step_judge(items: List[Dict], model: str, concurrency: int,
                         details_list.append(details)
                         # Save after each item
                         _save_results(evaluated, predictions, details_list,
-                                      output_path, model, lenient)
+                                      output_path, model, lenient, previous)
                 else:
                     errors += 1
             except Exception as e:
@@ -547,6 +548,8 @@ def run_step_judge(items: List[Dict], model: str, concurrency: int,
                     print(f"    [{i}/{len(items)}] done={len(predictions)} errors={errors}")
 
     print(f"  Done: {len(predictions)} predictions, {errors} errors")
+    if errors:
+        raise RuntimeError(f"{errors} StepJudge inputs failed. Check API responses and resume.")
     print(f"  [saved] {output_path}")
     return evaluated, predictions
 
@@ -577,6 +580,7 @@ def main():
                         help="Use pattern-balanced sampling (prioritize rare patterns)")
     parser.add_argument("--profiling_models", type=str, nargs="+", default=None,
                         help="Filter to specific profiling models (e.g. --profiling_models Claude-Sonnet-4.5 DeepSeek-V4-Flash)")
+    parser.add_argument("--dry_run", action="store_true")
     args = parser.parse_args()
 
     lenient_mode = not args.strict
@@ -593,19 +597,27 @@ def main():
 
     # Load data (same seed=42, same sampling as all other baselines)
     records = load_benchmark_data(
-        lenient=True, max_per_dataset=args.max_samples, seed=42,
+        lenient=lenient_mode, max_per_dataset=args.max_samples, seed=42,
         datasets=args.datasets, total_samples=args.total_samples,
         pattern_balanced=args.pattern_balanced,
         profiling_models=args.profiling_models,
     )
 
+    if args.dry_run:
+        return
+    previous = []
     # Resume: skip already-completed items
     if args.resume and output_path.exists():
         with output_path.open("r", encoding="utf-8") as f:
             existing = json.load(f)
-        done_ids = {r["user_id"] for r in existing.get("results", [])}
+        if existing["metadata"]["model"] != args.model or existing["metadata"]["lenient_aggregation"] != lenient_mode:
+            raise ValueError("Resume requires the same model and labeling mode")
+        previous = existing["results"]
+        done_ids = {int(r["source_index"]) for r in previous}
+        if len(done_ids) != len(previous) or not done_ids.issubset({r["source_index"] for r in records}):
+            raise ValueError("Resume file does not match the selected profiles")
         before = len(records)
-        records = [r for r in records if r["user_id"] not in done_ids]
+        records = [r for r in records if r["source_index"] not in done_ids]
         print(f"  [resume] Skipping {before - len(records)} already done, {len(records)} remaining")
 
     if not records:
@@ -615,7 +627,7 @@ def main():
     # Run Step-Judge (saves after each item)
     evaluated, predictions = run_step_judge(
         records, model=args.model, concurrency=args.concurrency,
-        lenient=lenient_mode, output_path=output_path, oneshot=oneshot_mode,
+        lenient=lenient_mode, output_path=output_path, oneshot=oneshot_mode, previous=previous,
     )
 
     if not evaluated:
@@ -625,7 +637,8 @@ def main():
     # Quick summary
     from sklearn.metrics import cohen_kappa_score, balanced_accuracy_score, f1_score
 
-    gt = [item["gt_label"] for item in evaluated]
+    gt = [item["gt_label"] for item in previous + evaluated]
+    predictions = [item["pred_label"] for item in previous] + predictions
     gt_arr = np.array(gt)
     pred_arr = np.array(predictions)
 
@@ -637,7 +650,7 @@ def main():
     f1 = f1_score(gt_arr, pred_arr, average="macro", labels=[0, 1], zero_division=0)
 
     print(f"\n{'='*60}")
-    print(f"  Step-Judge Results (N={len(evaluated)})")
+    print(f"  Step-Judge Results (N={len(gt)})")
     print(f"{'='*60}")
     print(f"  Cohen's kappa:      {kappa:.4f}")
     print(f"  Balanced Accuracy:  {bal_acc:.4f}")
