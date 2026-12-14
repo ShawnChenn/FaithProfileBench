@@ -5,7 +5,6 @@ dist/
 build/
 .env
 
-# Local dataset files larger than 10 MB
-/data/faithprofile_1021.jsonl
+# Keep the separate evidence file local
 /data/evidence.jsonl
 

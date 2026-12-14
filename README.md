@@ -54,7 +54,7 @@ Visit [chrisCCC/FaithProfile on Hugging Face](https://huggingface.co/datasets/ch
 
 ### Data Files and Join Key
 
-GitHub includes [data/final_labels.csv](data/final_labels.csv). To work with the full dataset locally, place both JSONL files alongside the CSV in `data/`. Git ignores these two files because each exceeds 10 MB.
+GitHub includes [data/faithprofile_1021.jsonl](data/faithprofile_1021.jsonl) and [data/final_labels.csv](data/final_labels.csv). These files are sufficient for the baseline evaluations. For claim-level analysis and the three-file consistency check, place the separately distributed `evidence.jsonl` in `data/`.
 
 | File | Contents per row | When to use it |
 |---|---|---|
@@ -209,7 +209,7 @@ FaithProfileBench/
 ├── causal_faithfulness/
 │   └── baselines/          # CTF stages, evaluation scripts, and baselines
 ├── data/
-│   ├── faithprofile_1021.jsonl  # Local download
+│   ├── faithprofile_1021.jsonl  # 1,021 profiles with histories and labels
 │   ├── final_labels.csv
 │   └── evidence.jsonl           # Local download
 ├── data_json/
