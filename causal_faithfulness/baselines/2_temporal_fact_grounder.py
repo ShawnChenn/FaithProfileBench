@@ -263,7 +263,7 @@ def main(argv=None):
 
     if data and "source_index" in data[0]:
         from bench_data_loader import read_rows
-        path = args.history or Path(args.base_dir) / "data" / "faithprofile_1060.jsonl"
+        path = args.history or Path(args.base_dir) / "data" / "faithprofile_1021.jsonl"
         all_histories = {r["source_index"]: r for r in read_rows(path)}
     else:
         all_histories = load_all_histories(args.base_dir)

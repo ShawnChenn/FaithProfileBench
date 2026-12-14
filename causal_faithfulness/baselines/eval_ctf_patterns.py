@@ -274,7 +274,7 @@ def main():
     parser.add_argument("--sweep", action="store_true",
                         help="Sweep thresholds to find optimal F1")
     parser.add_argument("--gt_from_ctf", action="store_true",
-                        help="Use active_patterns from CTF results as GT (instead of faithprofile_1060.jsonl)")
+                        help="Use active_patterns from CTF results as GT (instead of faithprofile_1021.jsonl)")
     args = parser.parse_args()
 
     # Load CTF results first (needed if --gt_from_ctf)
@@ -291,7 +291,7 @@ def main():
         print("Loading GT from CTF results (active_patterns)...")
         gt = load_gt_from_ctf_results(ctf_results)
     else:
-        print("Loading GT from faithprofile_1060.jsonl...")
+        print("Loading GT from faithprofile_1021.jsonl...")
         gt = load_gt_patterns()
         if not keys.issubset(gt):
             raise ValueError("Missing source_index in release. For legacy pairs use --gt_from_ctf.")

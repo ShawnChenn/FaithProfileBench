@@ -184,7 +184,7 @@ if __name__ == "__main__":
         epilog="Pass a JSONL file of source_index and profile pairs generated from reversed histories."
     )
 
-    parser.add_argument("--original_profiles", type=str, default="data/faithprofile_1060.jsonl",
+    parser.add_argument("--original_profiles", type=str, default="data/faithprofile_1021.jsonl",
                         help="Path to original profiles JSON")
     parser.add_argument("--counterfactual_profiles", type=str, required=True,
                         help="Path to counterfactual profiles JSON (with reversed history)")

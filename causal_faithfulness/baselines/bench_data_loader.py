@@ -8,7 +8,7 @@ from typing import Dict, List
 import numpy as np
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
-GT_FILE = DATA_DIR / "faithprofile_1060.jsonl"
+GT_FILE = DATA_DIR / "faithprofile_1021.jsonl"
 SHORT_P = ["P1", "P2", "P3", "P4", "P5"]
 
 

@@ -3,7 +3,7 @@
 """
 FaithProfile-Bench: Unified Benchmark Runner
 
-The unified runner reads data/faithprofile_1060.jsonl and joins by source_index.
+The unified runner reads data/faithprofile_1021.jsonl and joins by source_index.
 Use --lenient to derive the binary target from graded_level.
 
 Baselines:

@@ -58,11 +58,11 @@ GitHub includes [data/final_labels.csv](data/final_labels.csv). To work with the
 
 | File | Contents per row | When to use it |
 |---|---|---|
-| `faithprofile_1060.jsonl` | User profile, interaction history, final labels, and scores | Load evaluation inputs and reference answers. |
+| `faithprofile_1021.jsonl` | User profile, interaction history, final labels, and scores | Load evaluation inputs and reference answers. |
 | `final_labels.csv` | Profile ID, final labels, scores, and score source (`score_source`) | Compute summary statistics, filter profiles, and calculate evaluation metrics. |
 | `evidence.jsonl` | Labels for each of P1–P5, claims flagged as errors, and supporting quotes from the interaction history | Trace each judgment to its evidence and compare annotation rounds. |
 
-**Join all three files on `source_index`.** Each file contains one row per profile and the same 1,021 unique profile IDs after exact deduplication of profile and history pairs. The JSONL filename retains the original count for compatibility. Use `history_id` to group profiles based on the same interaction history. Multiple profiles can share one history.
+**Join all three files on `source_index`.** Each file contains one row per profile and the same 1,021 unique profile IDs after exact deduplication of profile and history pairs. Use `history_id` to group profiles based on the same interaction history. Multiple profiles can share one history.
 
 ### GitHub Sample
 
@@ -77,14 +77,15 @@ Use `dataset`, `user_id`, and `profiling_model` together to identify a profile. 
 
 ### Quick Start
 
-After [installation](#installation), run these commands from the repository root. The first command checks all three release files. Random and Majority only need `data/faithprofile_1060.jsonl`. None of these commands calls a model.
+After [installation](#installation), run these commands from the repository root. Random and Majority use `data/faithprofile_1021.jsonl`. None of these commands calls a model.
 
 ```bash
-python causal_faithfulness/baselines/bench_data_loader.py --check
 python run_benchmark.py --method random
 python run_benchmark.py --method majority
 python run_benchmark.py --method eval --eval_predictions benchmark_results/random_preds.json
 ```
+
+When all three files are present, run `python causal_faithfulness/baselines/bench_data_loader.py --check` to verify that the labels and evidence match each profile.
 
 The deduplicated release contains **1,021 profiles** across TripAdvisor (436), Yelp2019 (404), and Amazon Movies & TV (181). Strict evaluation uses `binary_label` and counts 21 faithful profiles. With `--lenient`, the runner counts both `fully_faithful` and `mostly_faithful` as faithful (275 profiles).
 
@@ -127,7 +128,7 @@ export LLM_API_TOKEN="your-token"
 
 ### Prepare CTF inputs
 
-Step 1 reads the original profiles directly from `data/faithprofile_1060.jsonl`. Step 2 reads the numbered entries in `interaction_history_text`. To prepare reversed histories for profile generation, run the following once with a new output path.
+Step 1 reads the original profiles directly from `data/faithprofile_1021.jsonl`. Step 2 reads the numbered entries in `interaction_history_text`. To prepare reversed histories for profile generation, run the following once with a new output path.
 
 ```bash
 python causal_faithfulness/baselines/bench_data_loader.py --export_reversed reversed_histories.jsonl
@@ -208,7 +209,7 @@ FaithProfileBench/
 ├── causal_faithfulness/
 │   └── baselines/          # CTF stages, evaluation scripts, and baselines
 ├── data/
-│   ├── faithprofile_1060.jsonl  # Local download
+│   ├── faithprofile_1021.jsonl  # Local download
 │   ├── final_labels.csv
 │   └── evidence.jsonl           # Local download
 ├── data_json/

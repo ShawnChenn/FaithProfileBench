@@ -6,6 +6,6 @@ build/
 .env
 
 # Local dataset files larger than 10 MB
-/data/faithprofile_1060.jsonl
+/data/faithprofile_1021.jsonl
 /data/evidence.jsonl
 
