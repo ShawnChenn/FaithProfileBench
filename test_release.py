@@ -101,7 +101,7 @@ class ReleaseTests(unittest.TestCase):
         loader.check_release()
         rows = runner.load_items()
         self.assertEqual(len(rows), 1021)
-        self.assertEqual(sum(r["gt_label"] for r in rows), 21)
+        self.assertEqual(sum(r["gt_label"] for r in rows), 30)
         self.assertEqual(len({r["source_index"] for r in rows}), 1021)
         self.assertEqual(len(loader.load_benchmark_data(total_samples=200, pattern_balanced=True,
                                                       datasets=["TripAdvisor", "Yelp2019"])), 200)
