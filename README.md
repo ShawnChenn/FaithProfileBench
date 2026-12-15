@@ -21,6 +21,8 @@
 
 ## News
 
+- **December 15, 2026** ? Nine Amazon Movies & TV profiles were edited and relabeled from `mostly_faithful` to `fully_faithful`. Their `score_source` fields are blank. The edits changed the strict binary labels and left the lenient labels unchanged.
+
 - **December 2026** · The [FaithProfile dataset page](https://huggingface.co/datasets/chrisCCC/FaithProfile) is available on Hugging Face. This repository includes sample annotations and evaluation code.
 
 ## What is FaithProfile-Bench?
@@ -87,7 +89,7 @@ python run_benchmark.py --method eval --eval_predictions benchmark_results/rando
 
 When all three files are present, run `python causal_faithfulness/baselines/bench_data_loader.py --check` to verify that the labels and evidence match each profile.
 
-The deduplicated release contains **1,021 profiles** across TripAdvisor (436), Yelp2019 (404), and Amazon Movies & TV (181). Strict evaluation uses `binary_label` and counts 21 faithful profiles. With `--lenient`, the runner counts both `fully_faithful` and `mostly_faithful` as faithful (275 profiles).
+The deduplicated release contains **1,021 profiles** across TripAdvisor (436), Yelp2019 (404), and Amazon Movies & TV (181). Strict evaluation uses `binary_label` and counts 30 faithful profiles. With `--lenient`, the runner counts both `fully_faithful` and `mostly_faithful` as faithful (275 profiles).
 
 Use `--max_items 10` for ten profiles in total, `--gt_file path/to/profiles.jsonl` for another release-format input, or `--dry_run` to check loading without inference. The runner saves metrics to `benchmark_results/benchmark_results.json` and predictions to separate method files. Use a different `--output_dir` per run to keep previous metrics. For external predictions, supply a JSON array of objects with `source_index` and `pred_label` (1 for faithful, 0 for unfaithful).
 
