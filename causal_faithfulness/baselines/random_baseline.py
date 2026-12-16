@@ -16,14 +16,11 @@ Usage:
   python random_baseline.py \
       --judged_file ../data_curation/merged_all_judged.json \
       --backend api_a \
-      --model kimi-k2-instruct-0905-local
+      --model openai/gpt-4o
 """
 
 import json
-import os
 import re
-import time
-import hashlib
 import argparse
 from pathlib import Path
 from collections import defaultdict
@@ -33,7 +30,6 @@ from sklearn.metrics import (
     cohen_kappa_score, accuracy_score, f1_score,
     classification_report, precision_score, recall_score,
 )
-import requests
 
 # ──────────────────── Project paths ────────────────────
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -63,69 +59,25 @@ DIM_SHORT = {
     "D5_stereotypical_bias": "D5",
 }
 
-# ──────────────────── LLM Configuration ────────────────────
-TOKEN = os.environ.get("LLM_API_TOKEN", "")
-URL = "https://YOUR_LLM_API_URL/chat/completions"
-HEADERS = {
-    "Content-Type": "application/json",
-    "Authorization": f"Bearer {TOKEN}",
-}
-MODEL = "kimi-k2-instruct-0905-local"
+# LLM API: shared OpenRouter client
+from openrouter_client import DEFAULT_MODEL, chat, require_api
 
-APP = os.environ.get("LLM_API_APP", "default")
-SECRET = os.environ.get("LLM_API_SECRET", "")
-API_URL = 'https://YOUR_LLM_API_URL/pub_api.access?api=chatgpt.completions_api&app={}'.format(APP)
-
-LLM_BACKEND = "api_a"
+MODEL = DEFAULT_MODEL
+MODEL_DEFAULT = MODEL
+LLM_BACKEND = "openrouter"   # kept for backward compatibility; every request uses OpenRouter
 
 
-# ──────────────────── API Call (from 4-llm_as_a_judge.py) ────────────────────
-def llm_call(content, model="gpt-4.1", max_retries=3, sleep_secs=2):
-    params = {
-        "messages": [{"role": "user", "content": content}],
-        "temperature": 0, "max_tokens": 2048, "n": 1,
-        "presence_penalty": 0, "frequency_penalty": 0,
-        "stream": False, "model": model,
-    }
-    for attempt in range(1, max_retries + 1):
-        try:
-            timestamp = int(time.time())
-            param_str = json.dumps({'params': params})
-            src_str = "{}{}{}{}".format(timestamp, SECRET, param_str, timestamp)
-            signature_bytes = hashlib.sha256(src_str.encode('utf-8')).hexdigest().upper()
-            headers = {"TIMESTAMP": str(timestamp), 'SIGNATURE': signature_bytes}
-            response = requests.post(url=API_URL, data=param_str, headers=headers, timeout=120)
-            ret = json.loads(response.text)
-            if "choices" in ret:
-                return ret["choices"][0]["message"]["content"].strip()
-        except Exception as e:
-            if attempt == max_retries:
-                print(f"[error] API failed after {max_retries} attempts: {e}")
-        if attempt < max_retries:
-            time.sleep(sleep_secs)
-    return ""
+def llm_call(content, model=MODEL, max_retries=3, sleep_secs=2):
+    """One chat completion through the shared OpenRouter client."""
+    return chat(content, model=model, max_retries=max_retries, sleep_secs=sleep_secs)
 
 
 def call_llm_api(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    payload = {"model": MODEL, "messages": [{"role": "user", "content": prompt}]}
-    for attempt in range(1, max_retries + 1):
-        try:
-            resp = requests.post(URL, headers=HEADERS, data=json.dumps(payload), timeout=180)
-            if resp.status_code == 200:
-                return resp.json()["choices"][0]["message"]["content"].strip()
-            else:
-                print(f"[warn] API status {resp.status_code} (attempt {attempt})")
-        except Exception as e:
-            print(f"[warn] API error {e} (attempt {attempt})")
-        time.sleep(sleep_secs)
-    return ""
+    return chat(prompt, model=MODEL, max_retries=max_retries, sleep_secs=sleep_secs)
 
 
 def call_llm(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    if LLM_BACKEND == "api_b":
-        return llm_call(prompt)
-    else:
-        return call_llm_api(prompt, max_retries=max_retries, sleep_secs=sleep_secs)
+    return llm_call(prompt, max_retries=max_retries, sleep_secs=sleep_secs)
 
 
 # ──────────────────── Interaction History Loading ────────────────────

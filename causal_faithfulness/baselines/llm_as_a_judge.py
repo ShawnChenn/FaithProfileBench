@@ -1,148 +1,30 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-import os
-import hashlib
 import argparse
 import json
-import time
 from pathlib import Path
 from collections import defaultdict
-import requests
 
 # ──────────────────── Configuration ────────────────────
-TOKEN = os.environ.get("LLM_API_TOKEN", "")
-URL = os.getenv("LLM_API_URL", "")
-HEADERS = {
-    "Content-Type": "application/json",
-    "Authorization": f"Bearer {TOKEN}",
-}
-#MODEL = "kimi-k2-instruct-0905-local"
-MODEL = "deepseek-v3.1-terminus"
-#MODEL= "glm-5"
-#MODEL = "qwen3.5-35b-a3b"
+from openrouter_client import DEFAULT_MODEL, chat, require_api
 
-DATASET_CONFIGS = {
-    "amazon": {
-        "history": "../datasets/Amazon/MoviesAndTV/train_with_labels_len70.jsonl",
-        "profiles": [
-            "../user_profiles/amazon_profiles_review+history_gpt4o_V2.json",
-            "../user_profiles/amazon_profiles_review+history_gpto4mini_v2.json",
-            "../user_profiles/amazon_profiles_review+history_mistral.json",
-            "../user_profiles/amazon_profiles_review+history_qwen3_8b_v2_cleaned.json",
-            "../user_profiles/amazon_profiles_review+history_gpt4.1_narrative.json",
-        ],
-    },
-    "tripadvisor": {
-        "history": "../datasets/TripAdvisor/train_with_labels_len70.jsonl",
-        "profiles": [
-            "../user_profiles/TripAdvisor_profiles_review+history_4o_semi.json",
-            "../user_profiles/TripAdvisor_profiles_review+history_Mistral7b.json",
-            "../user_profiles/TripAdvisor_profiles_review+history_gemma27b.json",
-            "../user_profiles/TripAdvisor_profiles_review+history_gpt4.1_semi.json",
-            "../user_profiles/TripAdvisor_profiles_review+history_kimik2.json",
-            "../user_profiles/TripAdvisor_profiles_review+history_qwen3_32b_v2_cleaned.json",
-        ],
-    },
-    "yelp": {
-        "history": "../datasets/Yelp2019/train_with_labels_len70.jsonl",
-        "profiles": [
-            "../user_profiles/Yelp_profiles_review+history_4o_semi.json",
-            "../user_profiles/Yelp_profiles_review+history_gemma27b_filtered.json",
-            "../user_profiles/Yelp_profiles_review+history_gpt4.1_semi.json",
-            "../user_profiles/Yelp_profiles_review+history_kimik2_filtered.json",
-            "../user_profiles/Yelp_profiles_review+history_mistra7b.json",
-            "../user_profiles/Yelp_profiles_review+history_qwen3_32b_cleaned.json",
-        ],
-    },
-}
-
-HISTORY_FILE = DATASET_CONFIGS["amazon"]["history"]
+MODEL = DEFAULT_MODEL
 MODEL_DEFAULT = MODEL
-
-# LLM API B credentials
-
-# ──────────────────── API Call ────────────────────
+LLM_BACKEND = "openrouter"   # kept for backward compatibility; every request uses OpenRouter
 
 
-# gpt-3.5-turbo 
-# gpt-4-turbo 
-# gpt-4o
-# gpt-4o-mini
-# GPT-4.1
+def llm_call(content, model=MODEL, max_retries=3, sleep_secs=2):
+    """One chat completion through the shared OpenRouter client."""
+    return chat(content, model=model, max_retries=max_retries, sleep_secs=sleep_secs)
 
-# gpt-4.1 
-# gpt-4.1-nano 
-# o4-mini 
-# deepseek-r1-ls-z2
-APP = os.environ.get("LLM_API_APP", "default")
-SECRET = os.environ.get("LLM_API_SECRET", "")
-API_URL = 'https://YOUR_LLM_API_URL/pub_api.access?api=chatgpt.completions_api&app={}'.format(APP)
-
-def llm_call(content, model="gpt-4.1", max_retries=3, sleep_secs=2):
-    """Call LLM API B with retry logic."""
-    params = {
-        "messages": [{"role": "user", "content": content}],
-        "temperature": 0,
-        "max_tokens": 2048,
-        "n": 1,
-        "presence_penalty": 0,
-        "frequency_penalty": 0,
-        "stream": False,
-        "model": model
-    }
-
-    for attempt in range(1, max_retries + 1):
-        try:
-            timestamp = int(time.time())
-            param_str = json.dumps({'params': params})
-            src_str = "{}{}{}{}".format(timestamp, SECRET, param_str, timestamp)
-            signature_bytes = hashlib.sha256(src_str.encode('utf-8')).hexdigest().upper()
-            headers = {"TIMESTAMP": str(timestamp), 'SIGNATURE': signature_bytes}
-            
-            response = requests.post(url=API_URL, data=param_str, headers=headers, timeout=120)
-            ret = json.loads(response.text)
-            
-            if "choices" in ret:
-                return ret["choices"][0]["message"]["content"].strip()
-        except Exception as e:
-            if attempt == max_retries:
-                print(f"[error] API failed after {max_retries} attempts: {e}")
-        
-        if attempt < max_retries:
-            time.sleep(sleep_secs)
-    
-    return ""
 
 def call_llm_api(prompt: str, max_retries: int = 1, sleep_secs: float = 2) -> str:
-    payload = {
-        "model": MODEL,
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    for attempt in range(1, max_retries + 1):
-        try:
-            resp = requests.post(
-                URL, headers=HEADERS, data=json.dumps(payload), timeout=180
-            )
-            if resp.status_code == 200:
-                return resp.json()["choices"][0]["message"]["content"].strip()
-            else:
-                print(f"[warn] API status {resp.status_code} (attempt {attempt})")
-        except Exception as e:
-            print(f"[warn] API error {e} (attempt {attempt})")
-        time.sleep(sleep_secs)
-    return ""
+    return chat(prompt, model=MODEL, max_retries=max_retries, sleep_secs=sleep_secs)
 
-
-# LLM backend switch: "api_a" or "api_b"
-LLM_BACKEND = "api_a"
 
 def call_llm(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    """Dispatch to API-B or API-A based on LLM_BACKEND."""
-    if LLM_BACKEND == "api_b":
-        return llm_call(prompt)
-    else:
-        return call_llm_api(prompt, max_retries=max_retries, sleep_secs=sleep_secs)
+    return llm_call(prompt, max_retries=max_retries, sleep_secs=sleep_secs)
 
 
 # ──────────────────── Data Loading ────────────────────
@@ -343,8 +225,10 @@ def main():
                                    datasets=[names[args.dataset]] if args.dataset else None)
         if args.dry_run:
             return
-        if args.backend == "api_a" and not (URL and TOKEN):
-            parser.error("Set LLM_API_URL and LLM_API_TOKEN")
+        try:
+            require_api()
+        except ValueError as exc:
+            parser.error(str(exc))
         results = []
         for row in rows:
             raw = call_llm(build_faithfulness_prompt(row["profile"], row["history"]))

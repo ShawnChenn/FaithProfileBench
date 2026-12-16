@@ -33,11 +33,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import numpy as np
-from sklearn.metrics import (
-    precision_recall_fscore_support,
-    precision_recall_curve,
-    average_precision_score,
-)
+from sklearn.metrics import precision_recall_fscore_support
 
 # ── Paths ──
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -97,36 +93,57 @@ def load_stepjudge_predictions(path: Path) -> Dict[object, Dict]:
 
 
 # ──────────────────── CTF → Pattern Prediction ────────────────────
+# Thresholds of the gated rule (the default). Each threshold pair was selected by
+# 5-fold cross-validation on the 241 short-history evaluation profiles and should be
+# re-selected once on a validation set before it is applied to other test data.
+GATED_TAU = {"P4": 0.05, "P5": 0.15}     # r_k > tau_k
+GATED_BETA = {"P4": 0.35, "P5": 0.70}    # counterfactual verdicts count only if 1 - S_sens > beta_k
+
+
+def _gated_predictions(ctf_results, tau, beta):
+    """Default rule: the share of claims labelled k on the original profile, raised to the
+    larger of the two conditions only when the profile is insensitive to reversal."""
+    preds = {}
+    for r in ctf_results:
+        scores = r.get("ctf_scores", {})
+        if scores.get("abstain", False):
+            preds[profile_key(r)] = {"P4": False, "P5": False}
+            continue
+        insensitive = 1.0 - scores.get("S_sens", 1.0)
+        out = {}
+        for k in ("P4", "P5"):
+            rate = "p4_rate" if k == "P4" else "p5_rate"
+            original = r.get("original", {}).get(rate, 0.0)
+            counterfactual = r.get("counterfactual", {}).get(rate, 0.0)
+            aggregated = max(original, counterfactual) if insensitive > beta[k] else original
+            out[k] = bool(aggregated > tau[k])
+        preds[profile_key(r)] = out
+    return preds
+
+
 def ctf_to_pattern_predictions(
     ctf_results: List[Dict],
     threshold_p4: float = 0.5,
     threshold_p5: float = 0.5,
     ablation: str = None,
+    gated_tau: Dict[str, float] = None,
+    gated_beta: Dict[str, float] = None,
 ) -> Dict[object, Dict[str, bool]]:
     """
     Convert CTF scores to binary P4/P5 predictions.
 
-    Detection logic (v2 — uses per-pattern continuous scores p4_score / p5_score
-    emitted by 3_temporal_disorder_detector.py):
-      - P4 (Temporal Event Distortion):
-          pred_P4 = p4_score > threshold_p4
-          (p4_score combines per-claim P4 verdicts and ORI-vs-CF grounding asymmetry.)
-      - P5 (Unsupported Temporal Evolution):
-          pred_P5 = p5_score > threshold_p5
-          (p5_score combines per-claim P5 verdicts, low S_sens, and trend-only profile signal.)
+    Default (ablation=None), the gated rule: r_k^c is the share of condition c's
+    temporal claims labelled k by the grounder; r_k = max(r_k^ori, r_k^cf) when
+    1 - S_sens > beta_k and r_k^ori otherwise; a profile is predicted k when r_k > tau_k.
 
-    Backward-compat fallback: if p4_score / p5_score are absent, derive from
-      pred_P4 = (1 - S_valid) > threshold_p4
-      pred_P5 = (1 - S_sens) > threshold_p5
-
-    Ablation modes:
+    Ablation modes (legacy scores, each compared with threshold_p4 / threshold_p5):
       - "validity_only": Only use S_valid for both patterns (no counterfactual)
       - "sensitivity_only": Only use S_sens for both patterns (no grounding)
-      - "no_counterfactual": S_sens disabled, use only S_valid
-      - "hybrid_p4valid":  P4 uses (1-S_valid) as the strong-precision signal,
-                           P5 uses p5_score (full CTF). Best of both worlds.
-      - None: Full CTF method
+      - "no_counterfactual": S_sens disabled, use only the original grounding rate
+      - "hybrid_p4valid":  P4 uses (1-S_valid), P5 uses the share of claims labelled P5
     """
+    if ablation is None:
+        return _gated_predictions(ctf_results, gated_tau or GATED_TAU, gated_beta or GATED_BETA)
     preds = {}
     for r in ctf_results:
         scores = r.get("ctf_scores", {})
@@ -211,33 +228,6 @@ def evaluate_pattern(
     }
 
 
-def sweep_thresholds(
-    ctf_results: List[Dict],
-    gt: Dict[Tuple, Dict],
-    pattern: str,
-    ablation: str = None,
-    n_points: int = 50,
-) -> Tuple[float, Dict]:
-    """Sweep threshold to find optimal F1 for a pattern."""
-    best_f1 = -1
-    best_threshold = 0.5
-    best_metrics = {}
-
-    for t in np.linspace(0.01, 0.99, n_points):
-        if pattern == "P4":
-            preds = ctf_to_pattern_predictions(ctf_results, threshold_p4=t, threshold_p5=0.5, ablation=ablation)
-        else:
-            preds = ctf_to_pattern_predictions(ctf_results, threshold_p4=0.5, threshold_p5=t, ablation=ablation)
-
-        metrics = evaluate_pattern(gt, preds, pattern)
-        if metrics["f1"] > best_f1:
-            best_f1 = metrics["f1"]
-            best_threshold = t
-            best_metrics = metrics
-
-    return best_threshold, best_metrics
-
-
 def print_comparison_table(results: Dict[str, Dict[str, Dict]]):
     """Print a comparison table across methods."""
     print(f"\n{'='*85}")
@@ -271,8 +261,16 @@ def main():
                         help="Threshold for P4 detection (default: 0.5)")
     parser.add_argument("--threshold_p5", type=float, default=0.5,
                         help="Threshold for P5 detection (default: 0.5)")
+    parser.add_argument("--gated_threshold_p4", type=float, default=GATED_TAU["P4"],
+                        help="Default rule: r_P4 > this value predicts P4")
+    parser.add_argument("--gated_threshold_p5", type=float, default=GATED_TAU["P5"],
+                        help="Default rule: r_P5 > this value predicts P5")
+    parser.add_argument("--gated_beta_p4", type=float, default=GATED_BETA["P4"],
+                        help="Default rule: counterfactual P4 verdicts count only if 1 - S_sens exceeds this value")
+    parser.add_argument("--gated_beta_p5", type=float, default=GATED_BETA["P5"],
+                        help="Default rule: counterfactual P5 verdicts count only if 1 - S_sens exceeds this value")
     parser.add_argument("--sweep", action="store_true",
-                        help="Sweep thresholds to find optimal F1")
+                        help="Sweep the thresholds of the selected rule to find the best F1 (use on validation data only)")
     parser.add_argument("--gt_from_ctf", action="store_true",
                         help="Use active_patterns from CTF results as GT (instead of faithprofile_1021.jsonl)")
     args = parser.parse_args()
@@ -302,29 +300,38 @@ def main():
 
     all_results = {}
 
-    # ─── CTF Full (or with ablation) ───
+    gated_tau = {"P4": args.gated_threshold_p4, "P5": args.gated_threshold_p5}
+    gated_beta = {"P4": args.gated_beta_p4, "P5": args.gated_beta_p5}
+
+    def predict(t4, t5):
+        if args.ablation is None:
+            return ctf_to_pattern_predictions(ctf_results, gated_tau={"P4": t4, "P5": t5}, gated_beta=gated_beta)
+        return ctf_to_pattern_predictions(ctf_results, t4, t5, args.ablation)
+
+    # ─── CTF (default rule, or with a legacy ablation) ───
     if args.sweep:
         print("\n[SWEEP] Finding optimal thresholds...")
-        method_name = f"CTF ({args.ablation or 'full'}) sweep"
+        method_name = f"CTF ({args.ablation or 'default'} rule) sweep"
         all_results[method_name] = {}
         # Use best thresholds for P4 and P5 separately, then compute combined
         best_thresholds = {}
         for pat in ["P4", "P5"]:
-            best_t, best_m = sweep_thresholds(ctf_results, gt, pat, ablation=args.ablation)
+            best_t, best_m = -1.0, None
+            for t in np.linspace(0.01, 0.99, 50):
+                m = evaluate_pattern(gt, predict(t, 0.5) if pat == "P4" else predict(0.5, t), pat)
+                if best_m is None or m["f1"] > best_m["f1"]:
+                    best_t, best_m = t, m
             all_results[method_name][pat] = best_m
             all_results[method_name][f"{pat}_threshold"] = best_t
             best_thresholds[pat] = best_t
             print(f"  {pat}: best_threshold={best_t:.3f}, F1={best_m['f1']:.3f}")
         # Compute P4|P5 Combined using the best thresholds
-        ctf_preds_best = ctf_to_pattern_predictions(
-            ctf_results, best_thresholds["P4"], best_thresholds["P5"], args.ablation
-        )
+        ctf_preds_best = predict(best_thresholds["P4"], best_thresholds["P5"])
         all_results[method_name]["P4|P5"] = evaluate_pattern(gt, ctf_preds_best, "P4|P5")
     else:
-        method_name = f"CTF ({args.ablation or 'full'})"
-        ctf_preds = ctf_to_pattern_predictions(
-            ctf_results, args.threshold_p4, args.threshold_p5, args.ablation
-        )
+        method_name = f"CTF ({args.ablation or 'default'} rule)"
+        ctf_preds = predict(args.gated_threshold_p4 if args.ablation is None else args.threshold_p4,
+                            args.gated_threshold_p5 if args.ablation is None else args.threshold_p5)
         all_results[method_name] = {
             "P4": evaluate_pattern(gt, ctf_preds, "P4"),
             "P5": evaluate_pattern(gt, ctf_preds, "P5"),

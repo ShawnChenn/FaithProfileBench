@@ -26,15 +26,12 @@ import json
 import re
 import sys
 import argparse
-import time
-import requests
 import numpy as np
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from threading import Lock
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import Counter
-import os
 
 # ── Paths ──
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -44,52 +41,17 @@ PROJECT_ROOT = SCRIPT_DIR.parent.parent
 DEFAULT_INPUT = PROJECT_ROOT / "user_profiles" / "ctf_original_profiles_merged.json"
 DEFAULT_OUTPUT = PROJECT_ROOT / "benchmark_results" / "ctf_stepjudge_preds.json"
 
-# LLM API
-TOKEN = os.environ.get("LLM_API_TOKEN", "")
-URL = "https://YOUR_LLM_API_URL/chat/completions"
-HEADERS = {
-    "Content-Type": "application/json",
-    "Authorization": f"Bearer {TOKEN}",
-}
-DEFAULT_MODEL = "deepseek-v3.1-terminus"
+# LLM API: shared OpenRouter client
+from openrouter_client import DEFAULT_MODEL, chat, require_api
 
-
-# ══════════════════════════════════════════════════════════════
-# API Call
-# ══════════════════════════════════════════════════════════════
 
 def call_llm_api(prompt: str, model: str = DEFAULT_MODEL,
                    system_prompt: str = "", temperature: float = 0,
                    max_tokens: int = 4096, timeout: int = 180) -> Optional[str]:
-    """Call LLM API with retry."""
-    messages = []
-    if system_prompt:
-        messages.append({"role": "system", "content": system_prompt})
-    messages.append({"role": "user", "content": prompt})
-
-    payload = {
-        "model": model,
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-    }
-
-    for attempt in range(3):
-        try:
-            resp = requests.post(URL, headers=HEADERS, json=payload, timeout=timeout)
-            if resp.status_code == 429:
-                time.sleep(5 * (attempt + 1))
-                continue
-            resp.raise_for_status()
-            data = resp.json()
-            return data["choices"][0]["message"]["content"]
-        except Exception as e:
-            if attempt < 2:
-                time.sleep(3 * (attempt + 1))
-            else:
-                print(f"    [API error] {e}")
-                return None
-    return None
+    """Call the model through the shared OpenRouter client; None when every attempt fails."""
+    text = chat(prompt, model=model, system_prompt=system_prompt, temperature=temperature,
+                max_tokens=max_tokens, timeout=timeout)
+    return text or None
 
 
 # ══════════════════════════════════════════════════════════════
@@ -333,6 +295,7 @@ def run_evaluation(items: List[Dict], model: str, concurrency: int,
     lock = Lock()
     errors = 0
 
+    require_api()
     print(f"\n  CTF Step-Judge: {len(items)} items, model={model}, concurrency={concurrency}")
     print(f"  Max history chars per call: {max_hist_chars}")
     print("-" * 60)

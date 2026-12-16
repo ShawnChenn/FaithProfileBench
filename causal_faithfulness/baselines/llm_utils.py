@@ -6,83 +6,26 @@ Provides LLM API calls, JSON parsing, dataset loading, and history formatting.
 """
 
 import json
-import hashlib
 import re
-import time
-import requests
 import threading
 from typing import Dict, List, Optional, Tuple
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import os
 
-
-# ══════════════════ API Configuration ══════════════════
-
-TOKEN = os.environ.get("LLM_API_TOKEN", "")
-LLM_API_URL = os.getenv("LLM_API_URL", "")
-LLM_API_HEADERS = {
-    "Content-Type": "application/json",
-    "Authorization": f"Bearer {TOKEN}",
-}
-LLM_DEFAULT_MODEL = "deepseek-v3.1-terminus"
-
-LLM_API_APP = os.environ.get("LLM_API_APP", "default")
-LLM_API_SECRET = os.environ.get("LLM_API_SECRET", "")
-LLM_API_URL_2 = f"https://YOUR_LLM_API_URL/pub_api.access?api=chatgpt.completions_api&app={LLM_API_APP}"
+from openrouter_client import DEFAULT_MODEL, chat
 
 
 # ══════════════════ LLM Calls ══════════════════
+# Every request goes through the shared OpenRouter client (openrouter_client.py).
+LLM_DEFAULT_MODEL = DEFAULT_MODEL
 
-def call_llm(prompt: str, backend: str = "api_a", model: str = "gpt-4.1",
+
+def call_llm(prompt: str, backend: str = "openrouter", model: str = DEFAULT_MODEL,
              max_retries: int = 3, sleep_secs: float = 2) -> str:
-    """Unified LLM call — routes to API-A or API-B based on backend."""
-    if backend == "api_b":
-        return _call_api_b(prompt, model, max_retries, sleep_secs)
-    if not (LLM_API_URL and TOKEN):
-        raise ValueError("Set LLM_API_URL and LLM_API_TOKEN")
-    return _call_api_a(prompt, model, max_retries, sleep_secs)
-
-
-def _call_api_a(prompt: str, model, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    payload = {"model": model, "messages": [{"role": "user", "content": prompt}]}
-    for attempt in range(1, max_retries + 1):
-        try:
-            resp = requests.post(LLM_API_URL, headers=LLM_API_HEADERS,
-                                 data=json.dumps(payload), timeout=180)
-            if resp.status_code == 200:
-                return resp.json()["choices"][0]["message"]["content"].strip()
-            print(f"[warn] API status {resp.status_code} (attempt {attempt})")
-        except Exception as e:
-            print(f"[warn] API error {e} (attempt {attempt})")
-        time.sleep(sleep_secs)
-    return ""
-
-
-def _call_api_b(prompt: str, model: str = "gpt-4.1",
-                max_retries: int = 3, sleep_secs: float = 2) -> str:
-    params = {
-        "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0, "max_tokens": 2048, "n": 1,
-        "presence_penalty": 0, "frequency_penalty": 0,
-        "stream": False, "model": model,
-    }
-    for attempt in range(1, max_retries + 1):
-        try:
-            ts = int(time.time())
-            param_str = json.dumps({"params": params})
-            sig = hashlib.sha256(f"{ts}{LLM_API_SECRET}{param_str}{ts}".encode()).hexdigest().upper()
-            headers = {"TIMESTAMP": str(ts), "SIGNATURE": sig}
-            resp = requests.post(LLM_API_URL_2, data=param_str, headers=headers, timeout=120)
-            ret = json.loads(resp.text)
-            if "choices" in ret:
-                return ret["choices"][0]["message"]["content"].strip()
-        except Exception as e:
-            if attempt == max_retries:
-                print(f"[error] API-B failed after {max_retries} attempts: {e}")
-        if attempt < max_retries:
-            time.sleep(sleep_secs)
-    return ""
+    """One chat completion. ``backend`` is accepted for backward compatibility and ignored."""
+    return chat(prompt, model=model, max_tokens=4096, timeout=180,
+                max_retries=max_retries, sleep_secs=sleep_secs)
 
 
 # ══════════════════ JSON Parsing ══════════════════
