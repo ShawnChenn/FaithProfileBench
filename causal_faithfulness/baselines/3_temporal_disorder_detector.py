@@ -11,6 +11,7 @@ from pathlib import Path
 from functools import partial
 
 from llm_utils import call_llm, parse_json_response, run_batch
+from openrouter_client import DEFAULT_MODEL
 
 
 # ══════════════════ Alignment Prompt ══════════════════
@@ -71,7 +72,7 @@ If no alignment is possible, return alignment_score = 0.
 # ══════════════════ Semantic Alignment ══════════════════
 
 def semantic_align(cf_seq: List[str], target_seq: List[str],
-                   backend: str = "api_a", model: str = "gpt-4.1") -> Dict:
+                   backend: str = "api_a", model: str = DEFAULT_MODEL) -> Dict:
     """Align CF grounded claims with reversed ORI claims → compute S_sens (F1-based)."""
     if not cf_seq or not target_seq:
         return {"aligned_pairs": [], "alignment_score": 0,
@@ -229,7 +230,7 @@ def main(argv=None):
     parser.add_argument("--grounded_claims", required=True, help="Output from Step 2")
     parser.add_argument("--output", required=True, help="Output path")
     parser.add_argument("--backend", default="api_a", choices=["api_a", "api_b"])
-    parser.add_argument("--model", default="gpt-4.1")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--max_users", type=int, default=None)
     parser.add_argument("--concurrency", type=int, default=1)
     parser.add_argument("--resume", action="store_true")

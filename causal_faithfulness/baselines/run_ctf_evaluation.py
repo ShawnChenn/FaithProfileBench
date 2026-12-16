@@ -26,6 +26,7 @@ from importlib import import_module
 step1 = import_module("1_dynamic_preference_extractor")
 step2 = import_module("2_temporal_fact_grounder")
 step3 = import_module("3_temporal_disorder_detector")
+from openrouter_client import DEFAULT_MODEL
 
 
 def run_ctf_pipeline(
@@ -34,7 +35,7 @@ def run_ctf_pipeline(
     history: str,
     output_dir: str,
     backend: str = "api_a",
-    model: str = "gpt-4.1",
+    model: str = DEFAULT_MODEL,
     max_users: int = None,
     start_from_step: int = 1,
     concurrency: int = 1,
@@ -194,7 +195,7 @@ if __name__ == "__main__":
                         help="Directory to save all output files")
     parser.add_argument("--backend", type=str, default="api_a", choices=["api_a", "api_b"],
                         help="LLM backend (default: api_a)")
-    parser.add_argument("--model", type=str, default="gpt-4.1",
+    parser.add_argument("--model", type=str, default=DEFAULT_MODEL,
                         help="Model name for the selected backend (default: gpt-4.1)")
     parser.add_argument("--max_users", type=int, default=None,
                         help="Maximum number of users to process (default: all)")

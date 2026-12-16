@@ -8,3 +8,13 @@ build/
 # Keep the separate evidence file local
 /data/evidence.jsonl
 
+# Local credentials
+.env
+
+# Run outputs and CTF intermediate data (never uploaded)
+benchmark_runs/
+benchmark_results/
+counterfactual_profiles*
+*_cf.jsonl
+*_raw.jsonl
+*.log

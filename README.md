@@ -117,49 +117,56 @@ python -m pip install requests numpy scikit-learn
 
 ### API configuration
 
-For API-based evaluation, set a full chat completions endpoint and a token. Only use an endpoint authorized to receive the profile and review text. Choose an available model with `--model`.
+All LLM-based methods call the [OpenRouter](https://openrouter.ai) chat-completions API, which uses the OpenAI request format with `provider/model` names. Set your key before running anything that calls a model. Only use a key and endpoint that you are allowed to send the profile and review text to.
 
 ```bash
-export LLM_API_URL="https://your-provider.example/v1/chat/completions"
-export LLM_API_TOKEN="your-token"
+export OPENROUTER_API_KEY="xxxx"        # replace xxxx with your OpenRouter key
 ```
+
+The key is read from the environment only. The code refuses the placeholder `xxxx`, so a forgotten key fails before any request is sent. Pass another model with `--model` (for example `openai/gpt-4o-mini`).
 
 ## How to Run
 
 ### Prepare CTF inputs
 
-Step 1 reads the original profiles directly from `data/faithprofile_1021.jsonl`. Step 2 reads the numbered entries in `interaction_history_text`. To prepare reversed histories for profile generation, run the following once with a new output path.
+Step 1 reads the original profiles directly from `data/faithprofile_1021.jsonl`. Step 2 reads the numbered entries in `interaction_history_text`. To generate a counterfactual profile for each reversed history, run the following once with a new output path. Profiles that share an interaction history share one counterfactual profile.
 
 ```bash
-python causal_faithfulness/baselines/bench_data_loader.py --export_reversed reversed_histories.jsonl
+python causal_faithfulness/baselines/generate_counterfactual_profiles.py --output counterfactual_profiles.jsonl
 ```
 
-Generate a new profile for each reversed history using the corresponding profiling model and original profiling prompt. Save the results as `counterfactual_profiles.jsonl`, with one object per line containing the original `source_index` and the newly generated `profile`. The release does not include these counterfactual profiles. You can supply a subset to evaluate only those IDs.
+The script reverses the numbered entries of each history with the same functions that Step 2 uses and asks the model for a new profile. Re-run it with `--resume` to retry profiles that failed, or with `--indices_file ids.json` for a subset of profiles. Keep the output outside the repository: the counterfactual profiles are not part of the release.
 
 ### Run the three stages
 
-The wrapper runs extraction, grounding, and scoring. For a small test, add `--max_users 5`. Use a new output directory for each input or model change.
+The wrapper runs extraction, grounding and the alignment that gives the sensitivity score. For a small test, add `--max_users 5`. Use a new output directory for each input or model change.
 
 ```bash
 B=causal_faithfulness/baselines
 OUT=benchmark_results/ctf_output
-python "$B/run_ctf_evaluation.py" --counterfactual_profiles counterfactual_profiles.jsonl --output_dir "$OUT" --backend api_a --concurrency 5
+python "$B/run_ctf_evaluation.py" --counterfactual_profiles counterfactual_profiles.jsonl --output_dir "$OUT" --concurrency 5
 ```
 
 To resume grounding or scoring after extraction, add `--start_from_step 2 --resume` to the same command.
 
 ### Evaluate P4 and P5
 
-The evaluator matches Step 3 results to release labels by `source_index`. The optional `--gt_from_ctf` flag reads the P4/P5 flags carried through from Step 1. Use the sweep only on validation data.
+The evaluator matches Step 3 results to release labels by `source_index`. The default rule takes, for each pattern, the share of the original profile's temporal claims that the grounder labelled with it, and raises it to the larger of the two conditions only when the profile is insensitive to reversal ($1-S_{\mathrm{sens}}$ above a threshold $\beta_k$). A profile is predicted P4 or P5 when its share exceeds a threshold $\tau_k$.
 
 ```bash
-python "$B/eval_ctf_patterns.py" \
-  --ctf_results "$OUT/step3_ctf_scores.json" \
-  --ablation hybrid_p4valid --threshold_p4 0.51 --threshold_p5 0.67
+python "$B/eval_ctf_patterns.py" --ctf_results "$OUT/step3_ctf_scores.json"
+python "$B/eval_ctf_patterns.py" --ctf_results "$OUT/step3_ctf_scores.json" --sweep
+```
 
-python "$B/eval_ctf_patterns.py" \
-  --ctf_results "$OUT/step3_ctf_scores.json" \
-  --ablation hybrid_p4valid --sweep
+The thresholds `--gated_threshold_p4`, `--gated_threshold_p5`, `--gated_beta_p4` and `--gated_beta_p5` default to the values selected by 5-fold cross-validation on 241 short-history profiles of the release (TripAdvisor and Amazon Movies & TV, 80 of them labelled P4 or P5); re-select them once on a validation set before applying the rule to other test data. `--sweep` searches for the best thresholds and is meant for validation data only. The earlier scoring modes remain available with `--ablation validity_only|sensitivity_only|no_counterfactual|hybrid_p4valid`; the optional `--gt_from_ctf` flag reads the P4/P5 flags carried through from Step 1.
+
+### Temporal judges
+
+`temporal_judges.py` runs the three LLM judges of the P4/P5 comparison on the release profiles: Direct-Judge (one question), CoT-Judge (step-by-step reasoning, then the answer) and the temporal Step-Judge (claims verified against the whole history). Each writes a JSON file that `--evaluate` scores with the F1 of the positive class.
+
+```bash
+python "$B/temporal_judges.py" --methods direct cot step
+python "$B/temporal_judges.py" --evaluate benchmark_results/temporal_judges/direct.json
 ```
 
 ### Baselines
@@ -183,7 +190,7 @@ python causal_faithfulness/baselines/step_judge_baseline.py --strict \
 
 # PPL baseline
 python causal_faithfulness/baselines/spirit_ppl_baseline.py --strict \
-  --model_name lmsys/vicuna-7b-v1.5 --threshold 15.0
+  --model_name gpt2 --threshold 15.0
 
 # MiniCheck baseline
 python causal_faithfulness/baselines/minicheck_baseline.py --strict \
@@ -191,7 +198,7 @@ python causal_faithfulness/baselines/minicheck_baseline.py --strict \
 
 # AlignScore baseline
 python causal_faithfulness/baselines/alignscore_baseline.py --strict \
-  --ckpt_path ./AlignScore-large.ckpt --threshold 0.5
+  --ckpt_path ./AlignScore-base.ckpt --model roberta-base --threshold 0.5
 ```
 
 ### Offline tests
@@ -208,6 +215,9 @@ The tests use simulated model responses and verify the local release when the JS
 FaithProfileBench/
 ├── causal_faithfulness/
 │   └── baselines/          # CTF stages, evaluation scripts, and baselines
+│       ├── openrouter_client.py               # Shared LLM client (OpenRouter)
+│       ├── generate_counterfactual_profiles.py # Counterfactual profiles from reversed histories
+│       └── temporal_judges.py                 # Direct / CoT / Step judges for P4 and P5
 ├── data/
 │   ├── faithprofile_1021.jsonl  # 1,021 profiles with histories and labels
 │   ├── final_labels.csv

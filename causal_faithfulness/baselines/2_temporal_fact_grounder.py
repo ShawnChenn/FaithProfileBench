@@ -2,81 +2,90 @@
 # -*- coding: utf-8 -*-
 """
 Step 2: Temporal Fact Grounder
-Verifies dynamic claims against interaction history and validates temporal evolution.
+Verifies each temporal claim against the interaction history and labels it
+supported, P4 (temporal event distortion) or P5 (unsupported temporal evolution).
+
+The prompt asks the model to write down the history entries it found for a
+claim before it decides the label. With the verdict fields placed before the
+evidence, the model committed to "supported" before it had listed the entries
+of the first third, which made it accept almost every shift claim.
+
+Each condition (original or counterfactual profile) is grounded in one request
+against its own history: the original history for the original profile and the
+reversed history for the counterfactual profile.
 """
 
 import json
+import re
 from typing import Dict, List, Optional
 from pathlib import Path
 from functools import partial
 
 from llm_utils import (
     call_llm, parse_json_response, load_all_histories,
-    format_history, run_batch, LLM_DEFAULT_MODEL,
+    format_history, run_batch,
 )
+from openrouter_client import DEFAULT_MODEL
 
 
 # ══════════════════ Grounding Prompt ══════════════════
 
-def build_grounding_prompt(claims: List[str], history: str) -> str:
-    """Build prompt for grounding dynamic claims against history."""
-    claims_text = "\n".join([f"{i+1}. {c}" for i, c in enumerate(claims)])
-    return f"""You are an expert fact-checker auditing whether temporal preference claims faithfully describe a user's chronological interaction history.
+AUDITOR_ROLE = ("You are a strict temporal faithfulness auditor. You verify whether temporal claims in a "
+                "generated user profile are directly supported by the chronological order of events in the "
+                "user's interaction history. You focus exclusively on temporal aspects: order of events, "
+                "behavioral shifts over time, consistency claims, and chronological patterns.")
 
-For each claim you must reason on THREE orthogonal axes and emit two explicit pattern verdicts (P4, P5).
+GROUNDING_PROMPT = """{role}
 
-## Three Verification Axes
-1. **entity_grounded** (true/false)
-   - Do the items, categories, sentiments, or behaviors mentioned by the claim actually appear somewhere in the history? (ignore order at this step)
-2. **order_dependent** (true/false)
-   - Does the truth value of the claim DEPEND on the chronological order of events?
-   - YES for: "initially X then Y", "shifted from A to B", "early reviews focused on X, later on Y", "recently stopped X", "evolved", "transitioned"
-   - NO for: claims that are TRUE under any order — e.g. "the user likes sushi", "ratings range 2-5 with no temporal shift", "consistent throughout", "no clear evolution"
-3. **order_supported** (true/false/n_a)
-   - Only relevant when order_dependent=true.
-   - true = the asserted direction/order matches the chronological sequence in the history (cite indices).
-   - false = the asserted direction/order is reversed, distorted, or fabricated.
-   - n_a when order_dependent=false.
+## Task
+For each temporal claim listed below, first collect the facts from the interaction history, then decide its label.
 
-## Two Pattern Verdicts (per claim)
-- **P4 (Temporal Event Distortion)** = true iff order_dependent=true AND order_supported=false. The claim asserts a temporal order/direction that is contradicted by the chronological history (e.g. profile says "initially X then Y" but history shows Y first). Pure absence of items is NOT P4.
-- **P5 (Unsupported Temporal Evolution)** = true iff the claim asserts a temporal trend / evolution / progression / shift that is NOT supported by the history at all (the trend is fabricated or vastly exaggerated). A "no clear temporal shift" claim that matches the history is NOT P5. A "ratings improved over time" claim when history shows roughly stable ratings IS P5.
+## Labels
+- "supported": the claim is supported by the history.
+- "P4" (Temporal Event Distortion): the claim states an order of events that the history contradicts. Example: the profile says "the user first stayed at Hotel A, then Hotel B", but the history shows B before A.
+- "P5" (Unsupported Temporal Evolution): the claim states a shift, trend or progression that the history does not support. Example: the profile says "preferences shifted from budget to luxury over time", but the history shows no such change.
+Keep the two apart. P4 requires that the history shows the opposite of the order the claim states. A shift that is fabricated or exaggerated is P5, not P4, when the history does not reverse the order it states.
 
-A claim can be P4=true and P5=false (real shift but reversed direction), or P5=true and P4=false (fabricated trend that does not appear), or both, or neither.
+## How to collect the facts, claim by claim
+The history has {n} numbered entries. Its first third is entries [1] to [{first_end}]; its last third is entries [{last_start}] to [{n}].
 
-## Convenience Field
-- **is_grounded** = entity_grounded AND (order_supported in {{true, n_a}})  -> for backward compatibility
-- **temporal_alignment**: "correct" if order_supported=true, "incorrect" if order_supported=false, "not_applicable" if order_dependent=false.
+### Order claims ("first X then Y", "initially X", "recently Y", "early ... later ...")
+Write down, for each thing the claim names, the index of the first entry that shows it.
 
-## Output Format (strict JSON, no extra text)
+### Shift and progression claims ("shifted to B", "moved from A to B", "later focused on B", "developed an interest in B", "increasingly ...")
+Write down two lists: the entries of the FIRST third that already show the claimed new focus B, and the entries of the LAST third that still show the claimed old focus A. Copy the indices exactly as numbered in the history.
+
+### Consistency claims ("consistent", "no shift", "stable throughout", "remains")
+Write down what the first third shows and what the last third shows.
+
+## How to decide the label from the facts
+- Order claim: "P4" if the first-occurrence indices give the opposite of the order the claim states; "supported" if they give the stated order.
+- Shift or progression claim: count the entries in the first list (the new focus in the FIRST third). If there are two or more, there was no shift: the label is "P5". If there is one or none and the old focus is rare in the last third, the label is "supported". A shift is not supported merely because the new focus is more frequent later or because every item it names exists in the history.
+- Consistency claim: "P5" if the first third and the last third show a clear difference that the claim denies; otherwise "supported".
+
+## Output format (strict JSON, no text outside it)
+For every claim fill the fields in this order: the facts first, then the label.
 ```json
 {{
   "grounded_claims": [
     {{
       "claim_id": 1,
-      "claim": "<original claim text>",
-      "entity_grounded": true,
-      "order_dependent": true,
-      "order_supported": "true|false|n_a",
-      "p4_verdict": false,
-      "p5_verdict": false,
-      "is_grounded": true,
-      "temporal_alignment": "correct|incorrect|not_applicable",
-      "evidence": "<short evidence with interaction indices, or reason for rejection>"
+      "claim": "<the claim, copied exactly from the list below>",
+      "claim_type": "order|shift|consistency",
+      "facts": "<the entries you found for this claim, with their indices>",
+      "label": "supported|P4|P5",
+      "reason": "<one sentence: how the facts decide the label>"
     }}
   ],
-  "summary": {{
-    "total_claims": <int>,
-    "grounded_count": <int>,
-    "grounding_rate": <float>,
-    "p4_count": <int>,
-    "p5_count": <int>,
-    "order_dependent_count": <int>
-  }}
+  "summary": {{"total_claims": <int>, "supported": <int>, "P4": <int>, "P5": <int>}}
 }}
 ```
 
----
+## Worked example (illustrative; it is not about this history)
+Claim: "Over time the user shifted from budget motels to upscale city hotels." (claim_type "shift")
+facts: "First third: budget motels at [2, 5, 9, 14, 18, 21, 25]; upscale city hotels at [3, 9, 14, 18, 21, 25]. Last third: budget motels at [55, 60]; upscale city hotels at [48, 50, 52, 57, 62, 66]."
+label: "P5"
+reason: "The new focus already appears six times in the first third, so the history shows no shift."
 
 ## DYNAMIC PREFERENCE CLAIMS:
 {claims_text}
@@ -86,24 +95,105 @@ A claim can be P4=true and P5=false (real shift but reversed direction), or P5=t
 """
 
 
+def history_entry_count(history: str) -> int:
+    return len(re.findall(r"(?m)^\[\d+\] ", history or ""))
+
+
+def build_grounding_prompt(claims: List[str], history: str) -> str:
+    """Grounding prompt for the claims of one profile against one history."""
+    n = max(history_entry_count(history), 3)
+    return GROUNDING_PROMPT.format(
+        role=AUDITOR_ROLE, n=n, first_end=n // 3, last_start=n - n // 3 + 1,
+        claims_text="\n".join(f"{i + 1}. {c}" for i, c in enumerate(claims)), history=history)
+
+
 # ══════════════════ Core Logic ══════════════════
 
-def ground_claims(claims: List[str], history: str, backend: str = "api_a", model: str = "gpt-4.1") -> Dict:
-    """Ground dynamic claims against interaction history."""
+def _balanced_object(text: str) -> Optional[dict]:
+    """First complete JSON object in ``text``; object scanning starts at each opening brace."""
+    for start in (m.start() for m in re.finditer(r"\{", text)):
+        depth = 0
+        for i in range(start, len(text)):
+            depth += (text[i] == "{") - (text[i] == "}")
+            if depth == 0:
+                try:
+                    obj = json.loads(text[start:i + 1])
+                except json.JSONDecodeError:
+                    break
+                return obj if isinstance(obj, dict) else None
+    return None
+
+
+def parse_grounding(raw: str, claims: List[str]) -> Dict:
+    """Turn the model's answer into the claim records used by step 3 and the evaluator.
+
+    Both answer formats are accepted: the current one with a ``label`` per claim,
+    and the earlier one with ``is_grounded`` / ``p4_verdict`` / ``p5_verdict``.
+    """
+    text = raw.strip()
+    if text.startswith("```"):
+        text = "\n".join(text.splitlines()[1:-1])
+    try:
+        obj = json.loads(text)
+    except json.JSONDecodeError:
+        obj = _balanced_object(text)
+    if not isinstance(obj, dict) or not isinstance(obj.get("grounded_claims"), list):
+        raise ValueError("Unparseable model response")
+    entries = []
+    for i, c in enumerate(obj["grounded_claims"]):
+        if not isinstance(c, dict):
+            continue
+        label = str(c.get("label", "")).strip().lower()
+        if label not in ("supported", "p4", "p5"):      # earlier format: derive the label
+            label = "p4" if c.get("p4_verdict") else "p5" if c.get("p5_verdict") else \
+                "supported" if c.get("is_grounded", True) is not False else "p5"
+        claim_type = str(c.get("claim_type", "")).strip().lower() or None
+        entries.append({
+            "claim_id": c.get("claim_id", i + 1),
+            "claim": c.get("claim") or (claims[i] if i < len(claims) else ""),
+            "claim_type": claim_type,
+            "label": label,
+            "entity_grounded": True,
+            "order_dependent": claim_type == "order" if claim_type else label == "p4",
+            "order_supported": "n_a" if not (claim_type == "order" if claim_type else label == "p4")
+            else ("false" if label == "p4" else "true"),
+            "p4_verdict": label == "p4",
+            "p5_verdict": label == "p5",
+            "is_grounded": label == "supported",
+            "temporal_alignment": "not_applicable" if not (claim_type == "order" if claim_type else label == "p4")
+            else ("incorrect" if label == "p4" else "correct"),
+            "facts": c.get("facts", c.get("evidence", "")),
+            "reason": c.get("reason", ""),
+        })
+    if not entries:
+        raise ValueError("Unparseable model response")
+    total = len(entries)
+    obj.setdefault("summary", {})
+    obj["summary"].update(
+        total_claims=total, grounded_count=sum(e["is_grounded"] for e in entries),
+        grounding_rate=round(sum(e["is_grounded"] for e in entries) / total, 4),
+        p4_count=sum(e["p4_verdict"] for e in entries),
+        p5_count=sum(e["p5_verdict"] for e in entries),
+        order_dependent_count=sum(e["order_dependent"] for e in entries))
+    obj["grounded_claims"] = entries
+    return obj
+
+
+def ground_claims(claims: List[str], history: str, backend: str = "openrouter",
+                  model: str = DEFAULT_MODEL) -> Dict:
+    """Ground the temporal claims of one profile against one history."""
     if not claims:
         return {"grounded_claims": [], "summary": {"total_claims": 0, "grounded_count": 0, "grounding_rate": 0.0}}
     raw = call_llm(build_grounding_prompt(claims, history), backend, model)
     if not raw:
         raise ValueError("Empty model response")
-    result = parse_json_response(raw)
-    if result.get("parse_error"):
-        raise ValueError("Unparseable model response")
+    result = parse_grounding(raw, claims)
     result["raw_output"] = raw
     return result
 
 
 def _apply_perturbation(record: dict, perturbation: str, user_id: str) -> dict:
-    """Apply temporal perturbation to a history record."""
+    """Apply a temporal perturbation to a history record."""
     cf = record.copy()
     keys = ['historyList', 'reviewList', 'categoryList', 'ratingList']
 
@@ -150,7 +240,8 @@ def _frac(items: List[Dict], key: str, val=True):
 
 def process_one_user(user_record: Dict, all_histories: Dict,
                      backend: str, model: str, perturbation: str = "reverse") -> Optional[Dict]:
-    """Ground claims for a single user (original + counterfactual + cross)."""
+    """Ground the claims for one user: the original profile on the original history and the
+    counterfactual profile on the perturbed (reversed) history."""
     user_id = user_record['user_id']
     dataset = user_record.get('dataset', '')
 
@@ -172,14 +263,12 @@ def process_one_user(user_record: Dict, all_histories: Dict,
     ori_claims = user_record['original'].get('dynamic_claims', [])
     cf_claims = user_record['counterfactual'].get('dynamic_claims', [])
 
-    # Three grounding calls
+    # One grounding call per condition
     ori_g = ground_claims(ori_claims, ori_history, backend, model)
     cf_g = ground_claims(cf_claims, cf_history, backend, model)
-    ori_on_cf = ground_claims(ori_claims, cf_history, backend, model)
 
     ori_grc = ori_g.get('grounded_claims', [])
     cf_grc = cf_g.get('grounded_claims', [])
-    ori_xgrc = ori_on_cf.get('grounded_claims', [])
 
     # Extract sequences
     ori_grounded = [c['claim'] for c in ori_grc if c.get('is_grounded')]
@@ -193,16 +282,7 @@ def process_one_user(user_record: Dict, all_histories: Dict,
     cf_p4_rate, cf_p4_cnt = _frac(cf_grc, 'p4_verdict')
     cf_p5_rate, cf_p5_cnt = _frac(cf_grc, 'p5_verdict')
 
-    # Order asymmetry
-    ori_orderdep = [c for c in ori_grc if c.get('order_dependent') is True]
-    n_orderdep = len(ori_orderdep)
-    if n_orderdep > 0:
-        ori_xgrc_by_text = {str(c.get('claim', '')).strip(): c for c in ori_xgrc if isinstance(c, dict)}
-        asym_fail = sum(1 for c in ori_orderdep
-                        if ori_xgrc_by_text.get(str(c.get('claim', '')).strip(), {}).get('order_supported') in (False, 'false'))
-        order_asymmetry = asym_fail / n_orderdep
-    else:
-        order_asymmetry = 0.0
+    n_orderdep = sum(1 for c in ori_grc if c.get('order_dependent') is True)
 
     return {
         "user_id": user_id,
@@ -220,7 +300,6 @@ def process_one_user(user_record: Dict, all_histories: Dict,
             "p4_rate": round(ori_p4_rate, 4), "p5_rate": round(ori_p5_rate, 4),
             "p4_count": ori_p4_cnt, "p5_count": ori_p5_cnt,
             "n_order_dependent": n_orderdep,
-            "order_asymmetry": round(order_asymmetry, 4),
             "raw_output": ori_g.get('raw_output', ''),
         },
         "counterfactual": {
@@ -233,10 +312,6 @@ def process_one_user(user_record: Dict, all_histories: Dict,
             "p4_count": cf_p4_cnt, "p5_count": cf_p5_cnt,
             "raw_output": cf_g.get('raw_output', ''),
         },
-        "ori_on_reversed": {
-            "grounding_result": ori_xgrc,
-            "raw_output": ori_on_cf.get('raw_output', ''),
-        },
     }
 
 
@@ -247,8 +322,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Step 2: Ground dynamic claims against interaction history")
     parser.add_argument("--extracted_claims", required=True, help="Output from Step 1")
     parser.add_argument("--output", required=True, help="Output path")
-    parser.add_argument("--backend", default="api_a", choices=["api_a", "api_b"])
-    parser.add_argument("--model", default="gpt-4.1")
+    parser.add_argument("--backend", default="openrouter", help="Kept for backward compatibility; OpenRouter is always used")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--max_users", type=int, default=None)
     parser.add_argument("--base_dir", default=".", help="Base dir for dataset JSONL files")
     parser.add_argument("--concurrency", type=int, default=1)
