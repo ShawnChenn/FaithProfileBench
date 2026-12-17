@@ -23,6 +23,8 @@
 
 - **December 2026** · The [FaithProfile dataset page](https://huggingface.co/datasets/chrisCCC/FaithProfile) is available on Hugging Face. This repository includes sample annotations and evaluation code.
 
+- **Nov 2026** · FaithProfile-Bench has been accepted to the KDD 2027 Dataset and Benchmark Track.
+
 ## What is FaithProfile-Bench?
 
 In the opening example, **shifted** implies a change over time, and **entirely** rules out continued dining elsewhere. Yet high ratings for South Jersey restaurants appear throughout the user's review history. FaithProfile-Bench classifies this error as **unsupported temporal evolution (P5)**.
