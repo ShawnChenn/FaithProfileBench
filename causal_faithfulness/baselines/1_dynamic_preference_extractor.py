@@ -235,7 +235,7 @@ def normalize_extraction_result(result: Dict) -> Dict:
 # ──────────────────── Main Extraction Function ────────────────────
 def extract_dynamic_preferences(
     profile: str,
-    backend: str = "api_a",
+    backend: str = "openrouter",
     model: str = DEFAULT_MODEL
 ) -> Dict:
     """
@@ -243,8 +243,8 @@ def extract_dynamic_preferences(
     
     Args:
         profile: NL user profile text
-        backend: "api_a" or "api_b"
-        model: model name (for api_b)
+        backend: OpenRouter (api_a and api_b are legacy aliases)
+        model: OpenRouter model identifier
     
     Returns:
         Dict containing:
@@ -276,7 +276,7 @@ def extract_dynamic_preferences(
 def extract_temporal_behavior_pair(
     original_profile,
     counterfactual_profile,
-    backend: str = "api_a",
+    backend: str = "openrouter",
     model: str = DEFAULT_MODEL
 ) -> Dict:
     """Extract temporal behavior summaries from original/counterfactual profiles in one paired prompt."""
@@ -315,7 +315,7 @@ def process_profile_pairs(
     original_profiles_path: str,
     counterfactual_profiles_path: str,
     output_path: str,
-    backend: str = "api_a",
+    backend: str = "openrouter",
     model: str = DEFAULT_MODEL,
     max_users: Optional[int] = None
 ):
@@ -326,7 +326,7 @@ def process_profile_pairs(
         original_profiles_path: Path to original profiles JSON
         counterfactual_profiles_path: Path to counterfactual profiles JSON
         output_path: Path to save extracted claims
-        backend: "api_a" or "api_b"
+        backend: OpenRouter (api_a and api_b are legacy aliases)
         model: model name
         max_users: Maximum number of users to process
     """
@@ -436,10 +436,10 @@ if __name__ == "__main__":
                         help="Path to counterfactual profiles JSON")
     parser.add_argument("--output", type=str, required=True,
                         help="Path to save extracted claims")
-    parser.add_argument("--backend", type=str, default="api_a", choices=["api_a", "api_b"],
+    parser.add_argument("--backend", type=str, default="openrouter", choices=["openrouter", "api_a", "api_b"],
                         help="LLM backend")
     parser.add_argument("--model", type=str, default=DEFAULT_MODEL,
-                        help="Model name (for API-B backend)")
+                        help="OpenRouter model identifier")
     parser.add_argument("--max_users", type=int, default=None,
                         help="Maximum number of users to process")
     

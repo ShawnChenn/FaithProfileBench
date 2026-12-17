@@ -1,5 +1,6 @@
 """Offline release and pipeline regression tests. No API calls or model downloads."""
 import io
+import os
 import json
 import sys
 import tempfile
@@ -122,10 +123,33 @@ class ReleaseTests(unittest.TestCase):
 
         with patch.object(client, "OPENROUTER_API_KEY", "test-key"), patch.object(client.urllib.request, "urlopen", fake_urlopen):
             self.assertEqual(client.chat("Is it faithful?", system_prompt="Judge."), "unfaithful")
-        self.assertEqual(captured["url"], "https://openrouter.ai/api/v1/chat/completions")
+        self.assertEqual(captured["url"], os.getenv("OPENROUTER_API_URL", "https://openrouter.ai/api/v1/chat/completions"))
         self.assertEqual(captured["auth"], "Bearer test-key")
         self.assertEqual(captured["body"]["model"], "openai/gpt-4o")
         self.assertEqual([m["role"] for m in captured["body"]["messages"]], ["system", "user"])
+
+    def test_judge_model_override(self):
+        import llm_as_a_judge as standalone
+        response = json.dumps({f"P{i}_example": {"score": 5} for i in range(1, 6)})
+        args = ["judge", "--model", "test/override", "--output_dir", str(self.root)]
+        with patch.object(sys, "argv", args), patch.object(standalone, "require_api"), \
+             patch.object(standalone, "MODEL", standalone.DEFAULT_MODEL), \
+             patch.object(loader, "load_benchmark_data", return_value=runner.load_items(gt_file=self.path)), \
+             patch.object(standalone, "chat", return_value=response) as chat:
+            standalone.main()
+        self.assertEqual([c.kwargs["model"] for c in chat.call_args_list], ["test/override"] * 2)
+
+    def test_temporal_judge_custom_labels(self):
+        import temporal_judges as judges
+        predictions = self.root / "step.json"
+        predictions.write_text(json.dumps({"results": [
+            {"source_index": 0, "P4": False, "P5": False},
+            {"source_index": 17, "P4": True, "P5": True}]}), encoding="utf-8")
+        args = ["judges", "--evaluate", str(predictions), "--gt_file", str(self.path)]
+        with patch.object(sys, "argv", args), redirect_stdout(io.StringIO()) as output:
+            judges.main()
+        self.assertIn("step.json", output.getvalue())
+        self.assertIn("judged 1.000", " ".join(output.getvalue().split()))
 
     def test_gated_rule(self):
         base = {"ctf_scores": {"S_sens": 0.8, "abstain": False}, "original": {"p4_rate": 0.0, "p5_rate": 0.3},

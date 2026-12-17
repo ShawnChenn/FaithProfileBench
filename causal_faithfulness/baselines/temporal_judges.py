@@ -118,10 +118,10 @@ def judge(method, row, model):
     return {"P4": _as_flag(final["P4"]), "P5": _as_flag(final["P5"])}
 
 
-def evaluate(path):
+def evaluate(path, gt_file=GT_FILE):
     """P4 / P5 / Temporal F1 of the positive class for each judge output file."""
     from sklearn.metrics import f1_score
-    release = {r["source_index"]: r for r in read_rows(GT_FILE)}
+    release = {r["source_index"]: r for r in read_rows(gt_file)}
     rows = json.loads(Path(path).read_text(encoding="utf-8"))["results"]
     print(f"{'Method':<14}{'P4':>7}{'P5':>7}{'Temporal':>10}")
     print(f"{'judged':<14}", end="")
@@ -146,7 +146,8 @@ def main():
     args = parser.parse_args()
     if args.evaluate:
         for path in args.evaluate:
-            evaluate(path)
+            print(Path(path).name)
+            evaluate(path, args.gt_file)
         return
     require_api()
 

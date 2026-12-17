@@ -24,7 +24,7 @@ def call_llm_api(prompt: str, max_retries: int = 1, sleep_secs: float = 2) -> st
 
 
 def call_llm(prompt: str, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    return llm_call(prompt, max_retries=max_retries, sleep_secs=sleep_secs)
+    return llm_call(prompt, model=MODEL, max_retries=max_retries, sleep_secs=sleep_secs)
 
 
 # ──────────────────── Data Loading ────────────────────
@@ -202,16 +202,16 @@ def main():
                         choices=["amazon", "tripadvisor", "yelp"],
                         help="Dataset to evaluate: amazon, tripadvisor, or yelp")
     parser.add_argument("--profiles", type=str, nargs='+', default=None,
-                        help="Override: one or more profile JSON files (default: use dataset config)")
+                        help="Custom profile JSON files (requires --history)")
     parser.add_argument("--history", type=str, default=None,
-                        help="Override: history file path (default: use dataset config)")
+                        help="Custom history JSONL (requires --profiles)")
     parser.add_argument("--output_dir", type=str, default=".",
                         help="Directory for output files (auto-named per profile)")
     parser.add_argument("--model", type=str, default=MODEL)
     parser.add_argument("--max_users", type=int, default=100,
                         help="Max number of users to evaluate (default: 100)")
-    parser.add_argument("--backend", type=str, default="api_a", choices=["api_a", "api_b"],
-                        help="LLM backend: 'api_a' or 'api_b'")
+    parser.add_argument("--backend", type=str, default="openrouter", choices=["openrouter", "api_a", "api_b"],
+                        help="OpenRouter (api_a and api_b are legacy aliases)")
     parser.add_argument("--dry_run", action="store_true")
     args = parser.parse_args()
 
@@ -248,10 +248,10 @@ def main():
         return
 
     args.dataset = args.dataset or "amazon"
-    # Resolve dataset config
-    ds_config = DATASET_CONFIGS[args.dataset]
-    profile_files = args.profiles if args.profiles else ds_config["profiles"]
-    history_file = args.history if args.history else ds_config["history"]
+    if not args.profiles or not args.history:
+        parser.error("For custom input, supply both --profiles and --history")
+    profile_files = args.profiles
+    history_file = args.history
 
     print(f"Using LLM backend: {LLM_BACKEND}, model: {MODEL}")
     print(f"Dataset: {args.dataset}")
@@ -259,6 +259,10 @@ def main():
     print(f"Loading interaction histories from: {history_file}")
     history_data = load_interaction_histories(history_file)
 
+    if args.dry_run:
+        for path in profile_files:
+            load_profiles(path)
+        return
     import os
     os.makedirs(args.output_dir, exist_ok=True)
 

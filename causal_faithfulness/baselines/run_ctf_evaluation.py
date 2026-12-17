@@ -34,7 +34,7 @@ def run_ctf_pipeline(
     counterfactual_profiles: str,
     history: str,
     output_dir: str,
-    backend: str = "api_a",
+    backend: str = "openrouter",
     model: str = DEFAULT_MODEL,
     max_users: int = None,
     start_from_step: int = 1,
@@ -49,7 +49,7 @@ def run_ctf_pipeline(
         counterfactual_profiles: Path to counterfactual profiles JSON
         history: Path to interaction history JSONL
         output_dir: Directory to save all outputs
-        backend: "api_a" or "api_b"
+        backend: OpenRouter (api_a and api_b are legacy aliases)
         model: Model name for the LLM API
         max_users: Maximum number of users to process
         start_from_step: Start from step 1, 2, or 3 (for resuming)
@@ -193,10 +193,10 @@ if __name__ == "__main__":
                         help="Path to interaction history JSONL")
     parser.add_argument("--output_dir", type=str, required=True,
                         help="Directory to save all output files")
-    parser.add_argument("--backend", type=str, default="api_a", choices=["api_a", "api_b"],
-                        help="LLM backend (default: api_a)")
+    parser.add_argument("--backend", type=str, default="openrouter", choices=["openrouter", "api_a", "api_b"],
+                        help="OpenRouter (api_a and api_b are legacy aliases)")
     parser.add_argument("--model", type=str, default=DEFAULT_MODEL,
-                        help="Model name for the selected backend (default: gpt-4.1)")
+                        help=f"OpenRouter model identifier (default: {DEFAULT_MODEL})")
     parser.add_argument("--max_users", type=int, default=None,
                         help="Maximum number of users to process (default: all)")
     parser.add_argument("--start_from_step", type=int, default=1, choices=[1, 2, 3],

@@ -123,50 +123,62 @@ All LLM-based methods call the [OpenRouter](https://openrouter.ai) chat-completi
 export OPENROUTER_API_KEY="xxxx"        # replace xxxx with your OpenRouter key
 ```
 
-The key is read from the environment only. The code refuses the placeholder `xxxx`, so a forgotten key fails before any request is sent. Pass another model with `--model` (for example `openai/gpt-4o-mini`).
+The default model is `openai/gpt-4o`. The key is read from the environment only. The code refuses the placeholder `xxxx`, so a forgotten key fails before any request is sent. Pass another model with `--model` (for example `openai/gpt-4o-mini`).
 
 ## How to Run
 
-### Prepare CTF inputs
+### Test CTF on three profiles
 
-Step 1 reads the original profiles directly from `data/faithprofile_1021.jsonl`. Step 2 reads the numbered entries in `interaction_history_text`. To generate a counterfactual profile for each reversed history, run the following once with a new output path. Profiles that share an interaction history share one counterfactual profile.
-
-```bash
-python causal_faithfulness/baselines/generate_counterfactual_profiles.py --output counterfactual_profiles.jsonl
-```
-
-The script reverses the numbered entries of each history with the same functions that Step 2 uses and asks the model for a new profile. Re-run it with `--resume` to retry profiles that failed, or with `--indices_file ids.json` for a subset of profiles. Keep the output outside the repository: the counterfactual profiles are not part of the release.
-
-### Run the three stages
-
-The wrapper runs extraction, grounding and the alignment that gives the sensitivity score. For a small test, add `--max_users 5`. Use a new output directory for each input or model change.
+Run the following blocks in the same Bash session from the repository root. The example selects one profile per dataset and sends review text to OpenRouter. To check the pipeline offline, run `python -m unittest -v test_release` instead.
 
 ```bash
 B=causal_faithfulness/baselines
-OUT=benchmark_results/ctf_output
-python "$B/run_ctf_evaluation.py" --counterfactual_profiles counterfactual_profiles.jsonl --output_dir "$OUT" --concurrency 5
+OUT=benchmark_results/ctf_sample
+MODEL=openai/gpt-4o
+mkdir -p "$OUT"
+echo '[0, 96, 171]' > "$OUT/ids.json"
+python "$B/generate_counterfactual_profiles.py" --model "$MODEL" \
+  --indices_file "$OUT/ids.json" --output "$OUT/counterfactual_profiles.jsonl"
 ```
 
-To resume grounding or scoring after extraction, add `--start_from_step 2 --resume` to the same command.
+The generator reverses and renumbers each history. Profiles with the same `history_id` share one generated profile. Add `--resume` to retry missing histories. For all 1,021 profiles, change `OUT` to a fresh directory and omit `--indices_file` from both generation and temporal judging. The wrapper's `--max_users` option limits scoring only after generation.
+
+### Run the three stages
+
+The wrapper matches counterfactual profiles to the original release by `source_index`. It runs claim extraction, grounding and temporal alignment on the matched profiles.
+
+```bash
+python "$B/run_ctf_evaluation.py" --model "$MODEL" \
+  --counterfactual_profiles "$OUT/counterfactual_profiles.jsonl" \
+  --output_dir "$OUT" --concurrency 5
+```
+
+To resume grounding and scoring after extraction, add `--start_from_step 2 --resume` to the same command. Use a fresh output directory whenever you change models or inputs.
 
 ### Evaluate P4 and P5
 
-The evaluator matches Step 3 results to release labels by `source_index`. The default rule takes, for each pattern, the share of the original profile's temporal claims that the grounder labelled with it, and raises it to the larger of the two conditions only when the profile is insensitive to reversal ($1-S_{\mathrm{sens}}$ above a threshold $\beta_k$). A profile is predicted P4 or P5 when its share exceeds a threshold $\tau_k$.
-
 ```bash
 python "$B/eval_ctf_patterns.py" --ctf_results "$OUT/step3_ctf_scores.json"
-python "$B/eval_ctf_patterns.py" --ctf_results "$OUT/step3_ctf_scores.json" --sweep
 ```
 
-The thresholds `--gated_threshold_p4`, `--gated_threshold_p5`, `--gated_beta_p4` and `--gated_beta_p5` default to the values selected by 5-fold cross-validation on 241 short-history profiles of the release (TripAdvisor and Amazon Movies & TV, 80 of them labelled P4 or P5); re-select them once on a validation set before applying the rule to other test data. `--sweep` searches for the best thresholds and is meant for validation data only. The earlier scoring modes remain available with `--ablation validity_only|sensitivity_only|no_counterfactual|hybrid_p4valid`; the optional `--gt_from_ctf` flag reads the P4/P5 flags carried through from Step 1.
+The evaluator matches predictions to the release by `source_index`. It starts with the fraction of original claims flagged for each pattern. When `1 - S_sens` exceeds the pattern's gate, it uses the larger fraction across the original and reversed conditions. A fraction above the decision threshold predicts that pattern.
+
+| Pattern | Decision threshold | Reversal gate |
+|---|---|---|
+| P4 | `--gated_threshold_p4 0.05` | `--gated_beta_p4 0.35` |
+| P5 | `--gated_threshold_p5 0.15` | `--gated_beta_p5 0.70` |
+
+The defaults come from five-fold cross-validation on 241 short-history TripAdvisor and Amazon Movies & TV profiles, including 80 with P4 or P5. Use `--sweep` only on validation results to tune decision thresholds with fixed gates. For ablations, pass one of `validity_only`, `sensitivity_only`, `no_counterfactual` or `hybrid_p4valid` to `--ablation`. Use `--gt_from_ctf` to read labels carried through from Step 1.
 
 ### Temporal judges
 
-`temporal_judges.py` runs the three LLM judges of the P4/P5 comparison on the release profiles: Direct-Judge (one question), CoT-Judge (step-by-step reasoning, then the answer) and the temporal Step-Judge (claims verified against the whole history). Each writes a JSON file that `--evaluate` scores with the F1 of the positive class.
+Run Direct-Judge, CoT-Judge and temporal Step-Judge on the same three IDs. The second command scores each prediction file locally and prints positive-class F1 for P4, P5 and their union.
 
 ```bash
-python "$B/temporal_judges.py" --methods direct cot step
-python "$B/temporal_judges.py" --evaluate benchmark_results/temporal_judges/direct.json
+python "$B/temporal_judges.py" --methods direct cot step --model "$MODEL" \
+  --indices_file "$OUT/ids.json" --output_dir "$OUT/judges"
+python "$B/temporal_judges.py" --evaluate \
+  "$OUT/judges/direct.json" "$OUT/judges/cot.json" "$OUT/judges/step.json"
 ```
 
 ### Baselines
@@ -177,11 +189,11 @@ PPL requires PyTorch, Transformers and Accelerate. MiniCheck and AlignScore requ
 
 ```bash
 # Small API evaluations
-python run_benchmark.py --method llm --max_items 10
-python run_benchmark.py --method stepjudge --max_items 10
+python run_benchmark.py --method llm --model openai/gpt-4o --max_items 10
+python run_benchmark.py --method stepjudge --model openai/gpt-4o --max_items 10
 
 # LLM-as-a-Judge baseline
-python causal_faithfulness/baselines/llm_as_a_judge.py
+python causal_faithfulness/baselines/llm_as_a_judge.py --model openai/gpt-4o --max_users 10 --output_dir benchmark_results/judge
 
 # StepJudge baseline
 python causal_faithfulness/baselines/step_judge_baseline.py --strict \
@@ -190,7 +202,7 @@ python causal_faithfulness/baselines/step_judge_baseline.py --strict \
 
 # PPL baseline
 python causal_faithfulness/baselines/spirit_ppl_baseline.py --strict \
-  --model_name gpt2 --threshold 15.0
+  --model_name gpt2 --max_length 1024 --threshold 15.0
 
 # MiniCheck baseline
 python causal_faithfulness/baselines/minicheck_baseline.py --strict \
@@ -207,7 +219,7 @@ python causal_faithfulness/baselines/alignscore_baseline.py --strict \
 python -m unittest -v test_release
 ```
 
-The tests use simulated model responses and verify the local release when the JSONL files are present.
+The tests simulate model responses. The three-file consistency check is skipped when the optional `data/evidence.jsonl` is absent.
 
 ## Project Structure
 
