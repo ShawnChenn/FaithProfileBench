@@ -38,55 +38,18 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from bench_data_loader import load_benchmark_data
-import os
 
-# LLM API
-TOKEN = os.environ.get("LLM_API_TOKEN", "")
-URL = os.getenv("LLM_API_URL", "")
-HEADERS = {
-    "Content-Type": "application/json",
-    "Authorization": f"Bearer {TOKEN}",
-}
-DEFAULT_MODEL = "deepseek-v3.1-terminus"
-
-
-def require_api():
-    if not URL or not TOKEN:
-        raise ValueError("Set LLM_API_URL (full chat completions URL) and LLM_API_TOKEN")
+# LLM API: shared OpenRouter client
+from openrouter_client import DEFAULT_MODEL, chat, require_api
 
 
 def call_llm_api(prompt: str, model: str = DEFAULT_MODEL,
                    system_prompt: str = "", temperature: float = 0,
                    max_tokens: int = 4096, timeout: int = 120) -> Optional[str]:
-    """Call LLM API with retry."""
-    messages = []
-    if system_prompt:
-        messages.append({"role": "system", "content": system_prompt})
-    messages.append({"role": "user", "content": prompt})
-
-    payload = {
-        "model": model,
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-    }
-
-    for attempt in range(3):
-        try:
-            resp = requests.post(URL, headers=HEADERS, json=payload, timeout=timeout)
-            if resp.status_code == 429:
-                time.sleep(5 * (attempt + 1))
-                continue
-            resp.raise_for_status()
-            data = resp.json()
-            return data["choices"][0]["message"]["content"]
-        except Exception as e:
-            if attempt < 2:
-                time.sleep(3 * (attempt + 1))
-            else:
-                print(f"    [API error] {e}")
-                return None
-    return None
+    """Call the model through the shared OpenRouter client; None when every attempt fails."""
+    text = chat(prompt, model=model, system_prompt=system_prompt, temperature=temperature,
+                max_tokens=max_tokens, timeout=timeout)
+    return text or None
 
 
 # ══════════════════════════════════════════════════════════════

@@ -51,7 +51,7 @@ sys.path.insert(0, str(ROOT / "causal_faithfulness" / "baselines"))
 from bench_data_loader import GT_FILE, load_benchmark_data
 RESULTS_DIR = ROOT / "benchmark_results"
 DATASETS = ["TripAdvisor", "Amazon Movies&TV", "Yelp2019"]
-DEFAULT_MODEL = "deepseek-v3.1-terminus"
+from openrouter_client import DEFAULT_MODEL
 
 
 # ══════════════════════════════════════════════════════════════

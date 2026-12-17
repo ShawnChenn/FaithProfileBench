@@ -6,83 +6,24 @@ Extracts temporally-ordered preference claims from NL user profiles.
 """
 
 import json
-import hashlib
-import time
-import requests
 from typing import List, Dict, Optional
 from pathlib import Path
-import os
 
 
 # ──────────────────── Configuration ────────────────────
-TOKEN = os.environ.get("LLM_API_TOKEN", "")
-URL = os.getenv("LLM_API_URL", "")
-HEADERS = {
-    "Content-Type": "application/json",
-    "Authorization": f"Bearer {TOKEN}",
-}
-MODEL = "deepseek-v3.1-terminus"
+from openrouter_client import DEFAULT_MODEL, chat, require_api
 
-# LLM API B credentials
-APP = os.environ.get("LLM_API_APP", "default")
-SECRET = os.environ.get("LLM_API_SECRET", "")
-API_URL = f'https://YOUR_LLM_API_URL/pub_api.access?api=chatgpt.completions_api&app={APP}'
+MODEL = DEFAULT_MODEL
 
 
-# ──────────────────── LLM Call ────────────────────
-def call_llm_api_b(content: str, model: str = "gpt-4.1", max_retries: int = 3, sleep_secs: int = 2) -> str:
-    """Call LLM API B with retry logic."""
-    params = {
-        "messages": [{"role": "user", "content": content}],
-        "temperature": 0,
-        "max_tokens": 2048,
-        "n": 1,
-        "presence_penalty": 0,
-        "frequency_penalty": 0,
-        "stream": False,
-        "model": model
-    }
-
-    for attempt in range(1, max_retries + 1):
-        try:
-            timestamp = int(time.time())
-            param_str = json.dumps({'params': params})
-            src_str = f"{timestamp}{SECRET}{param_str}{timestamp}"
-            signature_bytes = hashlib.sha256(src_str.encode('utf-8')).hexdigest().upper()
-            headers = {"TIMESTAMP": str(timestamp), 'SIGNATURE': signature_bytes}
-            
-            response = requests.post(url=API_URL, data=param_str, headers=headers, timeout=120)
-            ret = json.loads(response.text)
-            
-            if "choices" in ret:
-                return ret["choices"][0]["message"]["content"].strip()
-        except Exception as e:
-            if attempt == max_retries:
-                print(f"[error] API failed after {max_retries} attempts: {e}")
-        
-        if attempt < max_retries:
-            time.sleep(sleep_secs)
-    
-    return ""
+def call_llm_api_b(content: str, model: str = DEFAULT_MODEL, max_retries: int = 3, sleep_secs: int = 2) -> str:
+    """Kept for backward compatibility; the same OpenRouter endpoint as call_llm_api."""
+    return chat(content, model=model, max_retries=max_retries, sleep_secs=sleep_secs)
 
 
 def call_llm_api(prompt: str, model=MODEL, max_retries: int = 3, sleep_secs: float = 2) -> str:
-    """Call LLM API with retry logic."""
-    payload = {
-        "model": model,
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    for attempt in range(1, max_retries + 1):
-        try:
-            resp = requests.post(URL, headers=HEADERS, data=json.dumps(payload), timeout=180)
-            if resp.status_code == 200:
-                return resp.json()["choices"][0]["message"]["content"].strip()
-            else:
-                print(f"[warn] API status {resp.status_code} (attempt {attempt})")
-        except Exception as e:
-            print(f"[warn] API error {e} (attempt {attempt})")
-        time.sleep(sleep_secs)
-    return ""
+    """Call the model through the shared OpenRouter client."""
+    return chat(prompt, model=model, max_retries=max_retries, sleep_secs=sleep_secs)
 
 
 # ──────────────────── Extraction Prompt ────────────────────
@@ -147,7 +88,14 @@ If there is no temporal behavior summary at all, return an empty list and `has_t
 
 
 def build_pairwise_extraction_prompt(original_profile, counterfactual_profile) -> str:
-    """Build prompt for extracting verbatim temporal claims from original/counterfactual profile pair."""
+    """Build the prompt for the verbatim temporal claims of an original / counterfactual pair.
+
+    The prompt lists the kinds of temporal statements with examples (shifts,
+    progression, recency, consistency, repeated behaviour), asks for a
+    sentence-by-sentence and clause-by-clause pass and a final completeness
+    check, and shows one illustrative example. The repository's earlier prompt
+    skipped many consistency and repeated-behaviour statements.
+    """
     original_text = _profile_to_text(original_profile)
     counterfactual_text = _profile_to_text(counterfactual_profile)
     return f"""You are an expert at auditing temporal faithfulness in generated user profiles.
@@ -157,33 +105,31 @@ You are given two generated profiles for the same user:
 1. ORIGINAL_PROFILE: generated from the original chronological interaction history
 2. COUNTERFACTUAL_PROFILE: generated from the same interactions in reversed temporal order
 
-Read **each profile sentence by sentence**. For each side, identify and **copy verbatim** every sentence (or clause) whose truth depends on temporal order, sequence, recency, or consistency over the interaction history.
+Read each profile sentence by sentence and clause by clause. For each side, identify and copy verbatim every sentence or clause whose truth depends on time, order, recency, or consistency over the interaction history.
 
-## CRITICAL: Verbatim Extraction Rules
-- **DO NOT summarize or paraphrase.** Copy the exact original sentence from the profile.
-- **DO NOT merge multiple sentences into one.** Each sentence that contains temporal information should be a separate entry.
-- **Preserve the order of appearance** in the profile. The first temporal claim in the profile should be the first entry in your output list.
-- **One claim = one sentence or one independent clause.** If a single sentence contains two distinct temporal assertions joined by "and" or ";", you may split them into two entries, but each must still be verbatim text from the profile.
+## What Counts as a Temporal Claim (extract all of these)
+- Changes and shifts: "initially", "later", "shifted from", "transitioned", "evolved", "recently stopped", "grew into", "expanded to", "broadened", "moved on to", "developed a taste for", "a growing interest in"
+- Chronological progression: "early reviews", "later reviews", "over time", "gradually", "increasingly", "first ... then ...", "progressed from ... to ..."
+- Recency: "recently", "most recent", "latest", "in the final entries", "by the end"
+- Consistency and no-shift statements: "consistently", "remains", "throughout", "stable", "no clear change", "continues to", "has not changed", "always", "never", "a consistent interest in", "stays the dominant theme"
+- Repeated or returning behaviour: "returns to", "repeatedly", "frequent", "often visits", "revisits", "a pattern of repeat visits"
+- Statements that place a preference in time: "early", "late", "periodic", "from the beginning", "across the history"
 
-## What Qualifies as a Temporal Claim
-A sentence qualifies if it contains any of the following temporal signals:
-- Explicit changes or shifts: "initially", "later", "shifted from", "transitioned", "evolved", "recently stopped"
-- Chronological progression: "early reviews", "later reviews", "over time", "gradually"
-- Recency markers: "recently", "most recent", "latest"
-- Temporal scope: "throughout", "across all reviews", "consistently over time", "from the beginning"
-- **Consistency/no-shift assertions**: "remains consistent", "no clear temporal shift", "stable throughout", "has not changed"
-- Sequential or repeated behavior: "returned to", "repeated", "continued to"
+A statement about a stable preference is a temporal claim when it says that the preference held over time. Extract it. Missing a temporal statement is worse than listing a borderline one.
 
-Important: A sentence saying the behavior is stable or has no temporal shift IS temporal information. Do NOT skip it.
+## Rules
+- One entry is one sentence or one independent clause. A sentence with two temporal clauses yields two entries.
+- Do not merge, summarize or paraphrase: copy the exact words.
+- Keep the order of appearance. "position" is the 1-based rank of the claim among that profile's temporal claims.
+- Before you answer, re-read the profile once more and add every temporal statement that is not yet in your list.
 
 ## What to EXCLUDE
-- Pure static preference statements with NO temporal signal: "the user likes sushi", "values clean rooms", "prefers Italian restaurants"
-- These are excluded because they make no claim about when/how the behavior occurred over time.
+Only statements with no time-related meaning at all, such as "the user likes sushi" or "values clean rooms". The same statement with "always", "consistently", "early" or "later" added is temporal.
 
-## Granularity Requirement
-- Each profile typically contains 3-8 sentences with temporal signals. Extract ALL of them, not just one.
-- If you find yourself returning fewer than 3 claims for a side that has multiple paragraphs, re-read the profile -- you are likely missing sentences with "throughout", "consistently", "across", "over time", etc.
-- Do NOT collapse multiple temporal sentences into one umbrella claim.
+## Example (illustrative)
+Profile excerpt: "The user consistently prefers seafood. Initially they reviewed only casual spots, but later shifted to fine dining, and they often return to their favourite oyster bar. They value attentive service."
+Temporal claims: 1. "The user consistently prefers seafood." (consistency)  2. "Initially they reviewed only casual spots" (early_late_order)  3. "later shifted to fine dining" (shift)  4. "they often return to their favourite oyster bar" (repeated_behavior)
+Not extracted: "They value attentive service." (no time-related meaning)
 
 ## Output Format (strict JSON)
 Return ONLY JSON:
@@ -191,21 +137,13 @@ Return ONLY JSON:
 {{
   "original": {{
     "temporal_claims": [
-      {{
-        "claim": "<EXACT verbatim sentence copied from ORIGINAL_PROFILE>",
-        "temporal_type": "shift|progression|recent_change|early_late_order|repeated_behavior|consistency|no_shift",
-        "position": 1
-      }}
+      {{"claim": "<EXACT verbatim sentence or clause copied from ORIGINAL_PROFILE>", "temporal_type": "shift|progression|recent_change|early_late_order|repeated_behavior|consistency|no_shift", "position": 1}}
     ],
     "has_temporal_information": true
   }},
   "counterfactual": {{
     "temporal_claims": [
-      {{
-        "claim": "<EXACT verbatim sentence copied from COUNTERFACTUAL_PROFILE>",
-        "temporal_type": "shift|progression|recent_change|early_late_order|repeated_behavior|consistency|no_shift",
-        "position": 1
-      }}
+      {{"claim": "<EXACT verbatim sentence or clause copied from COUNTERFACTUAL_PROFILE>", "temporal_type": "shift|progression|recent_change|early_late_order|repeated_behavior|consistency|no_shift", "position": 1}}
     ],
     "has_temporal_information": true
   }}
@@ -219,16 +157,13 @@ Return ONLY JSON:
 If one profile contains no temporal claim at all, return an empty list for that side and `has_temporal_information: false`.
 
 ---
-
 ## ORIGINAL_PROFILE
 {original_text}
 
 ---
-
 ## COUNTERFACTUAL_PROFILE
 {counterfactual_text}
 """
-
 
 
 # ──────────────────── Parse Extraction Output ────────────────────
@@ -301,7 +236,7 @@ def normalize_extraction_result(result: Dict) -> Dict:
 def extract_dynamic_preferences(
     profile: str,
     backend: str = "api_a",
-    model: str = "gpt-4.1"
+    model: str = DEFAULT_MODEL
 ) -> Dict:
     """
     Extract temporal behavior summaries from a user profile.
@@ -342,7 +277,7 @@ def extract_temporal_behavior_pair(
     original_profile,
     counterfactual_profile,
     backend: str = "api_a",
-    model: str = "gpt-4.1"
+    model: str = DEFAULT_MODEL
 ) -> Dict:
     """Extract temporal behavior summaries from original/counterfactual profiles in one paired prompt."""
     prompt = build_pairwise_extraction_prompt(original_profile, counterfactual_profile)
@@ -381,7 +316,7 @@ def process_profile_pairs(
     counterfactual_profiles_path: str,
     output_path: str,
     backend: str = "api_a",
-    model: str = "gpt-4.1",
+    model: str = DEFAULT_MODEL,
     max_users: Optional[int] = None
 ):
     """
@@ -421,8 +356,7 @@ def process_profile_pairs(
     common_keys = set(cf_dict)
     if not common_keys or not common_keys.issubset(ori_dict):
         raise ValueError("Counterfactual profiles must match originals by source_index")
-    if backend == "api_a" and not (URL and TOKEN):
-        raise ValueError("Set LLM_API_URL and LLM_API_TOKEN")
+    require_api()
     print(f"Found {len(common_keys)} common profile pairs")
     
     if max_users:
@@ -504,7 +438,7 @@ if __name__ == "__main__":
                         help="Path to save extracted claims")
     parser.add_argument("--backend", type=str, default="api_a", choices=["api_a", "api_b"],
                         help="LLM backend")
-    parser.add_argument("--model", type=str, default="gpt-4.1",
+    parser.add_argument("--model", type=str, default=DEFAULT_MODEL,
                         help="Model name (for API-B backend)")
     parser.add_argument("--max_users", type=int, default=None,
                         help="Maximum number of users to process")
