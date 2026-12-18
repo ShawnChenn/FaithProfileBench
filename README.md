@@ -1,8 +1,9 @@
 <div align="center">
   <h1>FaithProfile-Bench<br>Evaluating Faithfulness in LLM-Generated User Profiles</h1>
 
-  <!-- Add the arXiv URL when the paper is available. -->
-  <img src="https://img.shields.io/badge/Paper-Coming_Soon-A42C25?style=for-the-badge&logo=arxiv&logoColor=white" alt="Paper coming soon">
+  <a href="https://arxiv.org/abs/2612.28814">
+    <img src="https://img.shields.io/badge/Paper-2612.28814-A42C25?style=for-the-badge&logo=arxiv&logoColor=white" alt="Paper on arXiv">
+  </a>
   <a href="https://github.com/ShawnChenn/FaithProfileBench">
     <img src="https://img.shields.io/badge/FaithProfileBench-000000?style=for-the-badge&logo=github&logoColor=white" alt="GitHub repository">
   </a>
@@ -131,7 +132,7 @@ The default model is `openai/gpt-4o`. The key is read from the environment only.
 
 ### Test CTF on three profiles
 
-Run the following blocks in the same Bash session from the repository root. The example selects one profile per dataset and sends review text to OpenRouter. To check the pipeline offline, run `python -m unittest -v test_release` instead.
+Run the following blocks in the same Bash session from the repository root. The example selects one profile per dataset and sends review text to OpenRouter.
 
 ```bash
 B=causal_faithfulness/baselines
@@ -215,14 +216,6 @@ python causal_faithfulness/baselines/alignscore_baseline.py --strict \
   --ckpt_path ./AlignScore-base.ckpt --model roberta-base --threshold 0.5
 ```
 
-### Offline tests
-
-```bash
-python -m unittest -v test_release
-```
-
-The tests simulate model responses. The three-file consistency check is skipped when the optional `data/evidence.jsonl` is absent.
-
 ## Project Structure
 
 ```text
@@ -245,4 +238,4 @@ FaithProfileBench/
 
 ## Citation
 
-We will add the arXiv link and BibTeX entry when the paper is available.
+[FaithProfile-Bench on arXiv (2612.28814)](https://arxiv.org/abs/2612.28814)
