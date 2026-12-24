@@ -241,13 +241,10 @@ FaithProfileBench/
 [FaithProfile-Bench on arXiv (2612.28814)](https://arxiv.org/abs/2612.28814)
 
 ```bibtex
-@misc{chen2026faithprofilebenchbenchmarkingfaithfulnessllmgenerated,
+@article{chen2026faithprofile,
   title={FaithProfile-Bench: Benchmarking Faithfulness in LLM-Generated Natural-Language User Profiles for Recommendation},
-  author={Xiao Chen and Xiangmeng Wang and Haitao Li and Changyi Ma and Hongzhi Yin and Qing Li},
-  year={2026},
-  eprint={2612.28814},
-  archivePrefix={arXiv},
-  primaryClass={cs.IR},
-  url={https://arxiv.org/abs/2612.28814},
+  author={Chen, Xiao and Wang, Xiangmeng and Li, Haitao and Ma, Changyi and Yin, Hongzhi and Li, Qing},
+  journal={arXiv preprint arXiv:2612.28814},
+  year={2026}
 }
 ```
