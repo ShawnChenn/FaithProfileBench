@@ -192,7 +192,6 @@ def process_one_user(user_record: Dict, backend: str, model: str,
         **({"source_index": user_record["source_index"]} if "source_index" in user_record else {}),
         "original_profiling_model": user_record.get('original_profiling_model', ''),
         "dataset": user_record.get('dataset', ''),
-        "active_patterns": user_record.get('active_patterns', []),
         "original": {
             "grounded_sequence": ori.get('grounded_sequence', []),
             "event_sequence": ori.get('event_sequence', []),
@@ -253,6 +252,8 @@ def main(argv=None):
     results = []
     if args.resume and Path(args.output).exists():
         results = json.loads(Path(args.output).read_text(encoding="utf-8"))
+    for previous in results:
+        previous.pop("active_patterns", None)  # Migrate older checkpoints.
     done_keys = set(map(key, results))
     if len(done_keys) != len(results) or not done_keys.issubset(set(map(key, data))):
         raise ValueError("Incompatible resume file")

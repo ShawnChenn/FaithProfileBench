@@ -242,34 +242,29 @@ def aggregate_temporal_verdict(result: Dict, threshold: float = 0.5) -> Dict:
 # ══════════════════════════════════════════════════════════════
 
 def load_ctf_data(input_path: Path) -> List[Dict]:
-    """Load CTF profiles and prepare evaluation items."""
-    with open(input_path, "r", encoding="utf-8") as f:
-        profiles = json.load(f)
+    """Project the legacy input onto inference fields only."""
+    profiles = json.loads(input_path.read_text(encoding="utf-8"))
+    return [{"source_index": int(p.get("source_index", i)),
+             "user_id": p["user_id"], "dataset": p["dataset"],
+             "profiling_model": p["original_profiling_model"],
+             "profile": p["profile"], "history": p["interaction_history"]}
+            for i, p in enumerate(profiles)]
 
-    items = []
-    for p in profiles:
-        # GT labels
-        active_patterns = p.get("active_patterns", [])
-        is_temporal_faithful = p.get("is_temporal_faithful", len(active_patterns) == 0)
 
-        gt_p4 = "P4" in active_patterns
-        gt_p5 = "P5" in active_patterns
-        gt_label = 1 if is_temporal_faithful else 0  # 1=faithful, 0=unfaithful
-
-        items.append({
-            "user_id": p["user_id"],
-            "dataset": p["dataset"],
-            "profiling_model": p["original_profiling_model"],
-            "profile": p["profile"],
-            "history": p["interaction_history"],
-            "gt_label": gt_label,
-            "gt_p4": gt_p4,
-            "gt_p5": gt_p5,
-            "active_patterns": active_patterns,
-            "is_temporal_faithful": is_temporal_faithful,
-        })
-
-    return items
+def score_completed(input_path, results):
+    """Attach reference flags in memory only, after all predictions are saved."""
+    profiles = json.loads(input_path.read_text(encoding="utf-8"))
+    refs = {int(p.get("source_index", i)): p for i, p in enumerate(profiles)}
+    scored = []
+    for row in results:
+        ref = refs[row["source_index"]]
+        if "active_patterns" not in ref:
+            print("No reference annotations. Saved predictions only.")
+            return
+        p4 = "P4" in ref["active_patterns"]
+        p5 = "P5" in ref["active_patterns"]
+        scored.append(dict(row, gt_p4=p4, gt_p5=p5, gt_label=int(not (p4 or p5))))
+    compute_metrics(scored)
 
 
 def _save_results(results: List[Dict], output_path: Path, model: str, n_total: int):
@@ -289,9 +284,10 @@ def _save_results(results: List[Dict], output_path: Path, model: str, n_total: i
 
 
 def run_evaluation(items: List[Dict], model: str, concurrency: int,
-                   output_path: Path, max_hist_chars: int = 14000) -> List[Dict]:
+                   output_path: Path, max_hist_chars: int = 14000, previous=None) -> List[Dict]:
     """Run temporal faithfulness evaluation on all items."""
-    results = []
+    results = list(previous or [])
+    n_total = len(results) + len(items)
     lock = Lock()
     errors = 0
 
@@ -319,10 +315,7 @@ def run_evaluation(items: List[Dict], model: str, concurrency: int,
             "user_id": item["user_id"],
             "dataset": item["dataset"],
             "profiling_model": item["profiling_model"],
-            "gt_label": item["gt_label"],
-            "gt_p4": item["gt_p4"],
-            "gt_p5": item["gt_p5"],
-            "active_patterns": item["active_patterns"],
+            "source_index": item["source_index"],
             "pred_label": verdict["pred_label"],
             "P4_pred": verdict["P4_pred"],
             "P5_pred": verdict["P5_pred"],
@@ -338,13 +331,11 @@ def run_evaluation(items: List[Dict], model: str, concurrency: int,
                 with lock:
                     results.append(result)
                     # Save after each
-                    _save_results(results, output_path, model, len(items))
+                    _save_results(results, output_path, model, n_total)
 
                     status = "FAITHFUL" if result["pred_label"] == 1 else "UNFAITHFUL"
-                    gt_status = "faithful" if result["gt_label"] == 1 else f"unfaithful({','.join(result['active_patterns'])})"
-                    match = "OK" if result["pred_label"] == result["gt_label"] else "MISS"
                     n_claims = result["details"].get("total_claims", 0)
-                    print(f"  [{i}/{len(items)}] {result['user_id'][:12]}... | pred={status} gt={gt_status} [{match}] claims={n_claims}")
+                    print(f"  [{i}/{len(items)}] {result['user_id'][:12]}... | pred={status} claims={n_claims}")
             except Exception as e:
                 errors += 1
                 if errors <= 5:
@@ -482,50 +473,30 @@ def main():
     # Load data
     items = load_ctf_data(input_path)
     print(f"\n  Loaded {len(items)} profiles")
-    n_faithful = sum(1 for it in items if it["gt_label"] == 1)
-    n_unfaithful = sum(1 for it in items if it["gt_label"] == 0)
-    print(f"    Faithful (P4=0,P5=0): {n_faithful}")
-    print(f"    Unfaithful (P4/P5):   {n_unfaithful}")
-
     if args.max_samples:
         items = items[:args.max_samples]
         print(f"  Limited to {args.max_samples} samples")
 
-    # Resume
+    indices = {row["source_index"] for row in items}
+    if not indices or len(indices) != len(items):
+        raise ValueError("Empty or duplicate inputs")
+    results = []
     if args.resume and output_path.exists():
-        with open(output_path, "r", encoding="utf-8") as f:
-            existing = json.load(f)
-        done_ids = {r["user_id"] for r in existing.get("results", [])}
-        before = len(items)
-        items = [it for it in items if it["user_id"] not in done_ids]
-        print(f"  [resume] Skipping {before - len(items)} done, {len(items)} remaining")
-
-    if not items:
-        print("\n  All items already completed. Computing metrics from existing output...")
-        with open(output_path, "r", encoding="utf-8") as f:
-            existing = json.load(f)
-        compute_metrics(existing["results"])
-        return
-
-    # Run evaluation
-    results = run_evaluation(items, model=args.model, concurrency=args.concurrency,
-                             output_path=output_path, max_hist_chars=args.max_hist_chars)
-
-    # If resumed, merge with existing
-    if args.resume and output_path.exists():
-        with open(output_path, "r", encoding="utf-8") as f:
-            existing = json.load(f)
-        # The results already contain all (including newly added from this run)
-        # But we should reload to get the full set
-        all_results = existing.get("results", [])
-    else:
-        all_results = results
-
-    # Compute metrics
-    if all_results:
-        compute_metrics(all_results)
-    else:
-        print("[WARN] No results to evaluate")
+        saved = json.loads(output_path.read_text(encoding="utf-8"))
+        results = saved["results"]
+        if saved["metadata"]["model"] != args.model or any("gt_label" in r for r in results):
+            raise ValueError("Incompatible checkpoint. Start a new run.")
+    done = {row["source_index"] for row in results}
+    if not done <= indices or len(done) != len(results):
+        raise ValueError("Incompatible source IDs in checkpoint")
+    todo = [row for row in items if row["source_index"] not in done]
+    if todo:
+        results = run_evaluation(todo, model=args.model, concurrency=args.concurrency,
+                                 output_path=output_path, max_hist_chars=args.max_hist_chars,
+                                 previous=results)
+    if len(results) != len(items):
+        raise RuntimeError("Incomplete predictions. Retry with --resume before scoring.")
+    score_completed(input_path, results)
 
 
 if __name__ == "__main__":

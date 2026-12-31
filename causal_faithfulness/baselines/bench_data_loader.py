@@ -30,6 +30,13 @@ def read_rows(path):
             raise ValueError(f"Empty dataset: {path}")
 
 
+def inference_fields(row):
+    """Allow only identifiers, profile text and interaction history into temporal inference."""
+    fields = ("source_index", "user_id", "dataset", "history_id", "profiling_model",
+              "original_profiling_model", "generation_model", "profile", "interaction_history_text")
+    return {key: row[key] for key in fields if key in row}
+
+
 def split_history(text):
     """Keep continuation lines with their review, including embedded blank lines."""
     parts = re.split(r"(?m)^\[(\d+)\] (?=(?:Hotel|Business|Title):)", text)

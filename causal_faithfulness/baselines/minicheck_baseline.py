@@ -61,7 +61,7 @@ def main():
                         choices=["roberta-large", "deberta-v3-large", "flan-t5-large",
                                  "Bespoke-MiniCheck-7B"],
                         help="MiniCheck model name")
-    parser.add_argument("--threshold", type=float, default=0.5,
+    parser.add_argument("--threshold", type=float, default=0.55,
                         help="Profile-level score threshold: >= threshold → faithful")
     parser.add_argument("--aggregation", type=str, default="mean",
                         choices=["mean", "min"],

@@ -30,7 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from openrouter_client import DEFAULT_MODEL, chat, require_api
-from bench_data_loader import GT_FILE, read_rows, render_history, split_history
+from bench_data_loader import GT_FILE, inference_fields, read_rows, render_history, split_history
 
 PROFILE_PROMPT = """You will serve as an assistant to generate a natural language user profile based on the user's sequential interaction history to understand their interests.
 
@@ -60,7 +60,7 @@ def main():
     args = parser.parse_args()
     require_api()
 
-    rows = list(read_rows(args.gt_file))
+    rows = [inference_fields(r) for r in read_rows(args.gt_file)]
     if args.indices_file:
         wanted = set(json.loads(Path(args.indices_file).read_text(encoding="utf-8")))
         rows = [r for r in rows if r["source_index"] in wanted]
@@ -80,8 +80,12 @@ def main():
             if line.strip():
                 r = json.loads(line)
                 if "profile" in r:
-                    done[r["source_index"]] = r
-    finished = {r["history_id"] for r in done.values()}
+                    done[r["source_index"]] = inference_fields(r)
+    selected = {r["source_index"]: r["history_id"] for r in rows}
+    if not selected or any(selected.get(k) != v["history_id"] or v.get("generation_model") != args.model
+                           for k, v in done.items()):
+        raise ValueError("Empty selection or incompatible checkpoint. Use a fresh output path.")
+    finished = {h for h, group in by_history.items() if all(r["source_index"] in done for r in group)}
     todo = [h for h in by_history if h not in finished]
     print(f"histories to generate: {len(todo)} (already done: {len(finished)})")
 

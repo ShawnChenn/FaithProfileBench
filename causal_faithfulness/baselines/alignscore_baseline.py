@@ -57,7 +57,7 @@ def main():
     parser.add_argument("--evaluation_mode", type=str, default="nli_sp",
                         choices=["nli", "nli_sp", "bin", "bin_sp"],
                         help="AlignScore evaluation mode")
-    parser.add_argument("--threshold", type=float, default=0.5,
+    parser.add_argument("--threshold", type=float, default=0.60,
                         help="AlignScore threshold: >= threshold → faithful, < → unfaithful")
     parser.add_argument("--batch_size", type=int, default=32)
     parser.add_argument("--device", type=str, default="cuda:0")

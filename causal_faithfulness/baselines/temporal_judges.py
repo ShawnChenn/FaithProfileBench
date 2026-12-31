@@ -12,7 +12,7 @@ Three judges, all through the shared OpenRouter client:
 
 Each judge labels every profile of the release (or of a JSON list of
 ``source_index`` values). The output is a JSON file with one row per profile:
-``source_index``, ``dataset``, ``gt_label`` and the predicted ``P4`` / ``P5``.
+``source_index``, ``dataset``, and the predicted ``P4`` / ``P5``.
 
 Usage:
     export OPENROUTER_API_KEY="xxxx"
@@ -32,7 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from openrouter_client import DEFAULT_MODEL, chat, require_api
-from bench_data_loader import GT_FILE, read_rows
+from bench_data_loader import GT_FILE, inference_fields, read_rows
 
 import ctf_stepjudge_baseline as temporal_step
 
@@ -151,24 +151,31 @@ def main():
         return
     require_api()
 
-    rows = [dict(r, history=r["interaction_history_text"]) for r in read_rows(args.gt_file)]
+    rows = [dict(inference_fields(r), history=r["interaction_history_text"]) for r in read_rows(args.gt_file)]
     if args.indices_file:
         wanted = set(json.loads(Path(args.indices_file).read_text(encoding="utf-8")))
         rows = [r for r in rows if r["source_index"] in wanted]
+    selected = {row["source_index"] for row in rows}
+    if not selected:
+        raise ValueError("No matching profiles")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()
     for method in args.methods:
         out = args.output_dir / f"{method}.json"
         done = {}
         if args.resume and out.exists():
-            done = {r["source_index"]: r for r in json.loads(out.read_text(encoding="utf-8"))["results"]}
+            saved = json.loads(out.read_text(encoding="utf-8"))
+            done = {r["source_index"]: r for r in saved["results"]}
+            if not done.keys() <= selected or saved["metadata"]["model"] != args.model:
+                raise ValueError("Checkpoint contains a different model or profile set")
+        for previous in done.values():
+            previous.pop("gt_label", None)
         todo = [r for r in rows if r["source_index"] not in done]
 
         def work(row):
             try:
                 flags = judge(method, row, args.model)
                 return {"source_index": row["source_index"], "dataset": row["dataset"],
-                        "gt_label": int(row["binary_label"] == "faithful"),
                         "P4": flags["P4"], "P5": flags["P5"]}, None
             except Exception as exc:  # noqa: BLE001 - reported per profile
                 return None, f"{type(exc).__name__}: {exc}"

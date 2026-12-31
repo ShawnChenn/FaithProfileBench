@@ -289,7 +289,6 @@ def process_one_user(user_record: Dict, all_histories: Dict,
         "dataset": dataset,
         **({"source_index": user_record["source_index"]} if "source_index" in user_record else {}),
         "original_profiling_model": user_record.get('original_profiling_model', ''),
-        "active_patterns": user_record.get('active_patterns', []),
         "grounding_model": model,
         "original": {
             "dynamic_claims": ori_claims,
@@ -337,9 +336,9 @@ def main(argv=None):
         data = json.load(f)
 
     if data and "source_index" in data[0]:
-        from bench_data_loader import read_rows
+        from bench_data_loader import inference_fields, read_rows
         path = args.history or Path(args.base_dir) / "data" / "faithprofile_1021.jsonl"
-        all_histories = {r["source_index"]: r for r in read_rows(path)}
+        all_histories = {r["source_index"]: inference_fields(r) for r in read_rows(path)}
     else:
         all_histories = load_all_histories(args.base_dir)
     if not all_histories:
@@ -356,6 +355,8 @@ def main(argv=None):
     results = []
     if args.resume and Path(args.output).exists():
         results = json.loads(Path(args.output).read_text(encoding="utf-8"))
+    for previous in results:
+        previous.pop("active_patterns", None)  # Migrate older checkpoints.
     done_keys = set(map(key, results))
     if len(done_keys) != len(results) or not done_keys.issubset(set(map(key, data))):
         raise ValueError("Incompatible resume file")

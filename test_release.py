@@ -86,10 +86,58 @@ class ReleaseTests(unittest.TestCase):
         result = self.root / "step3_ctf_scores.json"
         scores = json.loads(result.read_text(encoding="utf-8"))
         self.assertEqual([r["source_index"] for r in scores], [0, 17])
-        self.assertTrue(patterns.load_gt_from_ctf_results(scores)[17]["P4"])
-        with patch.object(sys, "argv", ["eval", "--gt_from_ctf", "--ctf_results", str(result),
-                                        "--ablation", "hybrid_p4valid"]):
+        for path in self.root.glob("step*.json"):
+            for row in json.loads(path.read_text(encoding="utf-8")):
+                self.assertFalse(set(row) & {"active_patterns", "binary_label", "P4", "P5", "gt_label"})
+        labels = self.root / "labels.csv"
+        labels.write_text("source_index,P4,P5\n0,0,0\n17,1,0\n", encoding="utf-8")
+        self.assertEqual(patterns.load_gt_patterns(labels, {0, 17})[17], {"P4": True, "P5": False})
+        with patch.object(sys, "argv", ["eval", "--labels", str(labels), "--ctf_results", str(result)]):
             patterns.main()
+
+    def test_ctf_label_independence(self):
+        row = dict(source_index=17, ctf_scores={"S_sens": 0.8},
+                   original={"p4_rate": 0.05, "p5_rate": 0.6},
+                   counterfactual={"p4_rate": 1, "p5_rate": 0})
+        before = patterns.ctf_to_pattern_predictions([row])
+        self.assertEqual(before[17], {"P4": False, "P5": True})
+        row.update(active_patterns=["P4"], P4=1, P5=0, gt_label=0)
+        self.assertEqual(before, patterns.ctf_to_pattern_predictions([row]))
+        self.assertEqual(loader.inference_fields(self.rows[1]),
+                         loader.inference_fields(dict(self.rows[1], binary_label="faithful", P4=0)))
+        with self.assertRaises(ValueError):
+            patterns.load_gt_patterns(self.path, {99})
+
+    def test_ctf_reference_order(self):
+        result = self.root / "scores.json"
+        result.write_text(json.dumps([dict(source_index=17, active_patterns=["P5"],
+                                          ctf_scores={"S_sens": 1.0},
+                                          original={"p4_rate": 1, "p5_rate": 0})]), encoding="utf8")
+        calls = []
+        predict = patterns.ctf_to_pattern_predictions
+        def record_prediction(rows, ablation):
+            decisions = predict(rows, ablation)
+            calls.append(decisions)
+            return decisions
+
+        def read_reference(path, keys):
+            self.assertEqual(calls, [{17: {"P4": True, "P5": False}}])
+            return {17: {"P4": False, "P5": True}}
+
+        with patch.object(sys, "argv", ["eval", "--ctf_results", str(result)]), \
+             patch.object(patterns, "ctf_to_pattern_predictions", side_effect=record_prediction), \
+             patch.object(patterns, "load_gt_patterns", side_effect=read_reference) as labels:
+            patterns.main()
+            labels.assert_called_once()
+        self.assertEqual(len(calls), 1)
+
+    def test_ctf_no_tuning_flags(self):
+        from contextlib import redirect_stderr
+        for option in ("--sweep", "--gt_from_ctf", "--gated_threshold_p4", "--gated_beta_p5"):
+            with patch.object(sys, "argv", ["eval", "--ctf_results", "unused", option]), redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as error:
+                    patterns.main()
+                self.assertEqual(error.exception.code, 2)
 
     def test_stepjudge_resume(self):
         rows = runner.load_items(gt_file=self.path)
@@ -151,16 +199,29 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn("step.json", output.getvalue())
         self.assertIn("judged 1.000", " ".join(output.getvalue().split()))
 
+    def test_fixed_ctf_boundaries(self):
+        def classify(sens, p4, p5):
+            row = dict(source_index=1, ctf_scores={"S_sens": sens},
+                       original={"p4_rate": p4, "p5_rate": p5},
+                       counterfactual={"p4_rate": 1, "p5_rate": 1})
+            return patterns.ctf_to_pattern_predictions([row])[1]
+
+        self.assertEqual(classify(0.65, 0.05, 0.15), {"P4": False, "P5": False})
+        self.assertEqual(classify(1.0, 0.051, 0.151), {"P4": True, "P5": True})
+        self.assertEqual(classify(0.649, 0, 0), {"P4": True, "P5": False})
+        self.assertEqual(classify(0.30, 0, 0), {"P4": True, "P5": False})
+        self.assertEqual(classify(0.299, 0, 0), {"P4": True, "P5": True})
+
     def test_gated_rule(self):
-        base = {"ctf_scores": {"S_sens": 0.8, "abstain": False}, "original": {"p4_rate": 0.0, "p5_rate": 0.3},
-                "counterfactual": {"p4_rate": 0.0, "p5_rate": 0.5}}
+        base = {"ctf_scores": {"S_sens": 0.8, "abstain": False}, "original": {"p4_rate": 0.0, "p5_rate": 0.6},
+                "counterfactual": {"p4_rate": 0.0, "p5_rate": 0.8}}
         sensitive = dict(base, source_index=0)
         insensitive = json.loads(json.dumps(base))
         insensitive["source_index"] = 1
-        insensitive["ctf_scores"]["S_sens"] = 0.1          # 1 - S_sens = 0.9 > beta_P5 = 0.70
+        insensitive["ctf_scores"]["S_sens"] = 0.1          # 1 - S_sens = 0.9 > 0.70
         abstained = {"source_index": 2, "ctf_scores": {"abstain": True}}
         preds = patterns.ctf_to_pattern_predictions([sensitive, insensitive, abstained])
-        # sensitive profile: the counterfactual P5 rate is ignored, the original one (0.3 > 0.15) counts
+        # sensitive profile: the counterfactual P5 rate is ignored, the original one (0.6 > 0.15) counts
         self.assertEqual(preds[0], {"P4": False, "P5": True})
         self.assertEqual(preds[1], {"P4": False, "P5": True})
         self.assertEqual(preds[2], {"P4": False, "P5": False})
@@ -172,8 +233,8 @@ class ReleaseTests(unittest.TestCase):
         only_cf_insensitive["source_index"] = 4
         only_cf_insensitive["ctf_scores"]["S_sens"] = 0.0
         self.assertEqual(patterns.ctf_to_pattern_predictions([only_cf_insensitive])[4]["P5"], True)
-        # legacy modes still use threshold_p4 / threshold_p5
-        legacy = patterns.ctf_to_pattern_predictions([insensitive], 0.5, 0.5, "hybrid_p4valid")
+        insensitive["ctf_scores"].update(S_valid=1.0, p5_score=0.8)
+        legacy = patterns.ctf_to_pattern_predictions([insensitive], ablation="hybrid_p4valid")
         self.assertEqual(legacy[1], {"P4": False, "P5": True})
 
     def test_grounding_and_judges(self):

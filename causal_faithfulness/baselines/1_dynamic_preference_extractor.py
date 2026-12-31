@@ -331,7 +331,7 @@ def process_profile_pairs(
         max_users: Maximum number of users to process
     """
     print(f"Loading profiles...")
-    from bench_data_loader import SHORT_P, read_rows
+    from bench_data_loader import inference_fields, read_rows
     def profiles(path):
         if Path(path).suffix == ".jsonl":
             return list(read_rows(path))
@@ -344,7 +344,7 @@ def process_profile_pairs(
                 row["user_id"], row["original_profiling_model"])
             if key in result or not row["profile"].strip():
                 raise ValueError(f"Duplicate key or empty profile: {key}")
-            result[key] = row
+            result[key] = inference_fields(row)
         return result
 
     if not Path(counterfactual_profiles_path).is_file():
@@ -388,8 +388,6 @@ def process_profile_pairs(
             "dataset": ori_record.get("dataset"),
             "original_profiling_model": profiling_model,
             "generation_model": ori_record.get("generation_model"),
-            "active_patterns": ([p for p in SHORT_P if ori_record[p]] if "P1" in ori_record
-                                else ori_record.get("active_patterns", [])),
             "original": {
                 "profile": ori_profile,
                 "temporal_claims": ori_result.get("temporal_claims", []),
